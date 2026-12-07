@@ -8,10 +8,10 @@ try{(function(){
   function open(i){cur=(i+list.length)%list.length;var g=list[cur];document.getElementById("memo-img").src=g.s;document.getElementById("memo-img").alt=g.t;document.getElementById("memo-cap").textContent=g.t+" · Acervo ANAP";if(!lb.open)lb.showModal();}
   grid.addEventListener("click",function(e){var b=e.target.closest(".memo-it");if(b)open(+b.dataset.i);});
   document.querySelectorAll(".memo-chips button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll(".memo-chips button").forEach(function(x){x.setAttribute("aria-pressed",x===b);});cat=b.dataset.c;shown=24;render();});});
-  document.getElementById("memo-more").addEventListener("click",function(){shown+=24;render();});
-  document.getElementById("memo-x").addEventListener("click",function(){lb.close();});
-  document.getElementById("memo-prev").addEventListener("click",function(){open(cur-1);});
-  document.getElementById("memo-next").addEventListener("click",function(){open(cur+1);});
+  (document.getElementById("memo-more")||document.createElement("i")).addEventListener("click",function(){shown+=24;render();});
+  (document.getElementById("memo-x")||document.createElement("i")).addEventListener("click",function(){lb.close();});
+  (document.getElementById("memo-prev")||document.createElement("i")).addEventListener("click",function(){open(cur-1);});
+  (document.getElementById("memo-next")||document.createElement("i")).addEventListener("click",function(){open(cur+1);});
   lb.addEventListener("click",function(e){if(e.target===lb)lb.close();});
   lb.addEventListener("keydown",function(e){if(e.key==="ArrowLeft")open(cur-1);if(e.key==="ArrowRight")open(cur+1);});
   render();

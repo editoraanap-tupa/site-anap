@@ -53,7 +53,7 @@ try{(function () {
   var view = new Date(now.getFullYear(), now.getMonth(), 1), selected = null;
   var dated = EVENTOS.filter(function (e) { return e.inicio; });
 
-  document.getElementById("cal-legend").innerHTML = Object.keys(SERIES).map(function (k) {
+  (document.getElementById("cal-legend")||{}).innerHTML = Object.keys(SERIES).map(function (k) {
     return '<span><i style="--c:' + SERIES[k].cor + '"></i>' + SERIES[k].curto + "</span>";
   }).join("");
 
@@ -112,9 +112,9 @@ try{(function () {
     });
     renderList();
   }
-  document.getElementById("cal-prev").addEventListener("click", function () { view.setMonth(view.getMonth() - 1); selected = null; render(); });
-  document.getElementById("cal-next").addEventListener("click", function () { view.setMonth(view.getMonth() + 1); selected = null; render(); });
-  document.getElementById("cal-today").addEventListener("click", function () { view = new Date(now.getFullYear(), now.getMonth(), 1); selected = null; render(); });
+  (document.getElementById("cal-prev")||document.createElement("i")).addEventListener("click", function () { view.setMonth(view.getMonth() - 1); selected = null; render(); });
+  (document.getElementById("cal-next")||document.createElement("i")).addEventListener("click", function () { view.setMonth(view.getMonth() + 1); selected = null; render(); });
+  (document.getElementById("cal-today")||document.createElement("i")).addEventListener("click", function () { view = new Date(now.getFullYear(), now.getMonth(), 1); selected = null; render(); });
   render();
 })();
 }catch(_e){console.warn("ANAP:",_e&&_e.message)}
@@ -280,15 +280,15 @@ try{(function () {
     render();
   });
   render();
-  document.getElementById("shelf-prev").addEventListener("click", function () { shelf.scrollBy({ left: -shelf.clientWidth * 0.8, behavior: "smooth" }); });
-  document.getElementById("shelf-next").addEventListener("click", function () { shelf.scrollBy({ left: shelf.clientWidth * 0.8, behavior: "smooth" }); });
+  (document.getElementById("shelf-prev")||document.createElement("i")).addEventListener("click", function () { shelf.scrollBy({ left: -shelf.clientWidth * 0.8, behavior: "smooth" }); });
+  (document.getElementById("shelf-next")||document.createElement("i")).addEventListener("click", function () { shelf.scrollBy({ left: shelf.clientWidth * 0.8, behavior: "smooth" }); });
 
   /* Detalhes do livro */
   var modal = document.getElementById("book-modal");
   shelf.addEventListener("click", function (ev) {
     var it = ev.target.closest(".shelf-item"); if (!it) return;
     var b = LIVROS[+it.dataset.i], t = TEMAS[b.tema];
-    document.getElementById("bm-cover").innerHTML = coverHTML(b);
+    (document.getElementById("bm-cover")||{}).innerHTML = coverHTML(b);
     var tag = document.getElementById("bm-tema"); tag.textContent = t.nome; tag.style.setProperty("--c", t.cor);
     document.getElementById("bm-title").textContent = b.titulo;
     document.getElementById("bm-autores").textContent = b.autores;
@@ -298,7 +298,7 @@ try{(function () {
     if (modal.showModal) modal.showModal(); else modal.setAttribute("open", "");
   });
   function closeModal() { if (modal.close) modal.close(); else modal.removeAttribute("open"); }
-  document.getElementById("bm-close").addEventListener("click", closeModal);
+  (document.getElementById("bm-close")||document.createElement("i")).addEventListener("click", closeModal);
   modal.addEventListener("click", function (ev) { if (ev.target === modal) closeModal(); });
 
   /* Catálogo pesquisável */
@@ -335,8 +335,8 @@ try{(function () {
     if (!paused && !reduce) { root.classList.add("playing"); timer = setTimeout(function () { show(i + 1); }, DUR); }
   }
   dotEls.forEach(function (d, k) { d.addEventListener("click", function () { show(k); }); });
-  document.getElementById("sl-prev").addEventListener("click", function () { show(i - 1); });
-  document.getElementById("sl-next").addEventListener("click", function () { show(i + 1); });
+  (document.getElementById("sl-prev")||document.createElement("i")).addEventListener("click", function () { show(i - 1); });
+  (document.getElementById("sl-next")||document.createElement("i")).addEventListener("click", function () { show(i + 1); });
   var pb = document.getElementById("sl-pause");
   pb.addEventListener("click", function () {
     paused = !paused;
@@ -374,7 +374,7 @@ try{(function () {
   toggler("cat-more", "cat-list", "Mostrar mais títulos", "Mostrar menos");
   var q = document.getElementById("cat-search"), l = document.getElementById("cat-list"), b = document.getElementById("cat-more");
   q.addEventListener("input", function () { var s = q.value.trim() !== ""; if (s) l.classList.add("all"); else if (b.getAttribute("aria-expanded") !== "true") l.classList.remove("all"); b.parentNode.hidden = s; });
-  document.getElementById("filters").addEventListener("click", function () { var tl = document.getElementById("timeline"); setTimeout(function () { document.getElementById("hist-more").parentNode.hidden = tl.querySelectorAll(".year").length <= 2; }, 0); });
+  (document.getElementById("filters")||document.createElement("i")).addEventListener("click", function () { var tl = document.getElementById("timeline"); setTimeout(function () { document.getElementById("hist-more").parentNode.hidden = tl.querySelectorAll(".year").length <= 2; }, 0); });
 })();
 }catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
@@ -452,7 +452,7 @@ try{(function () {
     var tag = dias === 0 ? "<b>Hoje</b>último dia" : "<b>" + dias + "</b>" + (dias === 1 ? "dia" : "dias");
     return '<article class="c-card"><div class="c-top"><h3>' + esc(c.orgao) + " · " + c.uf + "<small>" + esc(c.nome) + '</small></h3><span class="c-days' + (dias <= 7 ? " urg" : "") + '">' + tag + '</span></div><dl><dt>Cargos</dt><dd>' + esc(c.cargos) + "</dd><dt>Vagas</dt><dd>" + esc(c.vagas) + "</dd><dt>Salário</dt><dd>" + esc(c.salario) + "</dd><dt>Inscrições</dt><dd>até " + br(c.ate) + "</dd><dt>Prova</dt><dd>" + esc(c.prova) + "</dd><dt>Banca</dt><dd>" + esc(c.banca) + '</dd></dl><a class="btn ghost" href="' + c.link + '" target="_blank" rel="noopener">Ver edital na banca ↗</a></article>';
   }).join("") || '<p class="radar-empty">No momento não há concursos com inscrições abertas no radar. Confira os previstos abaixo.</p>';
-  document.getElementById("radar-prev").innerHTML = CONCURSOS_PREVISTOS.map(function (p) { return "<li><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + ". " + esc(p[2]) + ".</span></li>"; }).join("");
+  (document.getElementById("radar-prev")||{}).innerHTML = CONCURSOS_PREVISTOS.map(function (p) { return "<li><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + ". " + esc(p[2]) + ".</span></li>"; }).join("");
 })();
 }catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
@@ -1763,10 +1763,10 @@ try{(function () {
 
   /* ----- home do site ----- */
   var chips = Object.keys(PN_EDITORIAS).map(function (k) { return '<a href="#/noticias/' + k + '" style="--c:' + PN_EDITORIAS[k].cor + '">' + e(PN_EDITORIAS[k].nome) + '</a>'; }).join("") + '<a href="#/biomas" style="--c:#0c3527">Painel dos biomas</a>';
-  document.getElementById("pn-home-chips").innerHTML = chips;
+  (document.getElementById("pn-home-chips")||{}).innerHTML = chips;
   var tops = A.filter(function (a) { return a.destaque; }).sort(function (a, b) { return a.destaque - b.destaque; });
   var rest = A.filter(function (a) { return a !== tops[0]; }).slice(0, 4);
-  document.getElementById("pn-home-grid").innerHTML = card(tops[0], true) + '<div class="pn-list">' + rest.map(li).join("") + '</div>';
+  (document.getElementById("pn-home-grid")||{}).innerHTML = card(tops[0], true) + '<div class="pn-list">' + rest.map(li).join("") + '</div>';
 
   /* ----- portal ----- */
   var main = document.getElementById("inicio"), portal = document.getElementById("portal"), view = document.getElementById("pn-view");
@@ -1906,7 +1906,7 @@ try{(function () {
     }
   }
   window.addEventListener("hashchange", route); route();
-  document.getElementById("pn-search").addEventListener("submit", function (ev) { ev.preventDefault(); var q = document.getElementById("pn-q").value.trim(); if (q) location.hash = "#/busca/" + encodeURIComponent(q); });
+  (document.getElementById("pn-search")||document.createElement("i")).addEventListener("submit", function (ev) { ev.preventDefault(); var q = document.getElementById("pn-q").value.trim(); if (q) location.hash = "#/busca/" + encodeURIComponent(q); });
 
   /* interações: copiar link, abas dos biomas, tooltip */
   var tip = document.getElementById("pn-tip");
