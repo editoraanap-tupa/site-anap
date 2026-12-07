@@ -218,7 +218,7 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:1.5rem 1rem 2.
   gC.append('g').selectAll('path').data(C.est.features).join('path').attr('d',path).attr('fill',f=>f.properties.s==='SP'?'#f6f7f3':'#e9ece6').attr('stroke','none');
   gC.append('g').selectAll('path').data(C.mun.features.filter(f=>f.properties.c!==own)).join('path').attr('d',path).attr('fill','none').attr('stroke','#b3bcb5').attr('stroke-width',.7).attr(ns,'non-scaling-stroke');
   gC.append('g').selectAll('path').data(C.est.features).join('path').attr('d',path).attr('fill','none').attr('stroke','#5b6a62').attr('stroke-width',1.6).attr('stroke-dasharray','7 3 2 3').attr(ns,'non-scaling-stroke');
-  {const gH=gC.append('g').attr('class','ctx-hidro');fetch(CTX_URL.replace('contexto.json','hidro_sp.json')).then(r=>r.json()).then(H=>{gH.selectAll('path').data(H.features.filter(f=>f.properties.m!==own)).join('path').attr('d',path).attr('fill','none').attr('stroke','#4a90c8').attr('stroke-width',f=>f.properties.r?1.5:.7).attr('opacity',.9).attr(ns,'non-scaling-stroke').attr('stroke-linecap','round')}).catch(()=>{})}
+  {const gH=gC.append('g').attr('class','ctx-hidro').attr('display',window.CTX_HID===false?'none':null);window.ctxHidro=v=>{window.CTX_HID=v;d3.selectAll('.ctx-hidro').attr('display',v?null:'none')};fetch(CTX_URL.replace('contexto.json','hidro_sp.json')).then(r=>r.json()).then(H=>{gH.selectAll('path').data(H.features.filter(f=>f.properties.m!==own)).join('path').attr('d',path).attr('fill','none').attr('stroke','#4a90c8').attr('stroke-width',f=>f.properties.r?1.5:.7).attr('opacity',.9).attr(ns,'non-scaling-stroke').attr('stroke-linecap','round')}).catch(()=>{})}
   gC.append('g').selectAll('path').data(C.mun.features.filter(f=>f.properties.c===own)).join('path').attr('d',path).attr('fill','none').attr('stroke','#c0392b').attr('stroke-width',2.6).attr(ns,'non-scaling-stroke');
   const me=C.mun.features.find(f=>f.properties.c===own),mc=me?d3.geoCentroid(me):null;
   const near=C.mun.features.filter(f=>f.properties.c!==own&&(!mc||d3.geoDistance(d3.geoCentroid(f),mc)<0.016));
@@ -307,7 +307,7 @@ function init(P){
  on.nomes=false;on.rios=true;
  $('vecs').innerHTML=VL.filter(l=>V[l[0]]&&V[l[0]].features.length).map(l=>'<label class="lay"><input type="checkbox" data-l="'+l[0]+'"'+(on[l[0]]?' checked':'')+'><i style="background:'+l[2]+'"></i>'+l[1]+'</label>').join('')+
    '<div class="sub2">Rótulos</div><label class="lay"><input type="checkbox" data-l="rios" checked>Nomes dos rios e córregos</label><label class="lay"><input type="checkbox" data-l="nomes">Nomes dos bairros</label>';
- $('vecs').querySelectorAll('input').forEach(i=>i.onchange=()=>{on[i.dataset.l]=i.checked;drawVec();overlay()});
+ $('vecs').querySelectorAll('input').forEach(i=>i.onchange=()=>{on[i.dataset.l]=i.checked;if(i.dataset.l==='hidro'){window.ctxHidro?ctxHidro(i.checked):(window.CTX_HID=i.checked)}drawVec();overlay()});
  const RL=Object.keys(R);
  $('rast').innerHTML='<label class="lay"><input type="radio" name="r" value="" checked>Nenhuma (só os setores)</label>'+RL.map(k=>'<label class="lay"><input type="radio" name="r" value="'+k+'">'+esc(R[k].titulo)+'</label>').join('');
  $('rast').querySelectorAll('input').forEach(i=>i.onchange=()=>{rcur=i.value||null;drawRaster();paint();overlay()});
