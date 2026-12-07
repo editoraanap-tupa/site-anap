@@ -1,0 +1,1 @@
+(function(){var r=document.getElementById("edc-row");if(!r)return;document.querySelectorAll(".edc-btn").forEach(function(b){b.addEventListener("click",function(){var c=r.querySelector(".edc");r.scrollBy({left:(+b.dataset.d)*(c?c.offsetWidth+18:300)*2,behavior:"smooth"});});});})();
