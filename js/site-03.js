@@ -84,7 +84,7 @@ try{(function () {
       html += "<h4>Em " + MESES[view.getMonth()] + " de " + view.getFullYear() + "</h4>";
       html += inMonth.length ? inMonth.map(item).join("") : '<p class="ag-empty">Nenhum evento com data marcada neste mês. Use as setas para navegar ou veja o histórico abaixo.</p>';
     }
-    list.innerHTML = html;
+    if (list) list.innerHTML = html;
     var clr = document.getElementById("ag-clear");
     if (clr) clr.addEventListener("click", function () { selected = null; render(); });
   }
@@ -106,7 +106,7 @@ try{(function () {
         html += '<span class="' + cls + '">' + day.getDate() + "</span>";
       }
     }
-    grid.innerHTML = html;
+    if (grid) grid.innerHTML = html;
     grid.querySelectorAll("button.day").forEach(function (b) {
       b.addEventListener("click", function () { selected = new Date(+b.dataset.day); render(); });
     });
@@ -126,14 +126,14 @@ try{(function () {
   var active = "todos";
   var counts = {}; past.forEach(function (e) { counts[e.serie] = (counts[e.serie] || 0) + 1; });
   var chips = [{ k: "todos", nome: "Todos", n: past.length }].concat(Object.keys(SERIES).filter(function (k) { return counts[k]; }).map(function (k) { return { k: k, nome: SERIES[k].curto, n: counts[k], cor: SERIES[k].cor }; }));
-  filtersEl.innerHTML = chips.map(function (c) {
+  if (filtersEl) filtersEl.innerHTML = chips.map(function (c) {
     return '<button type="button" class="chip" data-k="' + c.k + '" aria-pressed="' + (c.k === active) + '"' + (c.cor ? ' style="--c:' + c.cor + '"' : "") + ">" + (c.cor ? "<i></i>" : "") + c.nome + ' <span class="n">' + c.n + "</span></button>";
   }).join("");
   function render() {
     var items = past.filter(function (e) { return active === "todos" || e.serie === active; });
     var byYear = {};
     items.forEach(function (e) { (byYear[e.ano] = byYear[e.ano] || []).push(e); });
-    tl.innerHTML = Object.keys(byYear).sort(function (a, b) { return b - a; }).map(function (y) {
+    if (tl) tl.innerHTML = Object.keys(byYear).sort(function (a, b) { return b - a; }).map(function (y) {
       return '<div class="year"><h3>' + y + "</h3><ul>" + byYear[y].map(function (e) {
         var links = "";
         if (e.anais) links += '<a href="' + e.anais + '" target="_blank" rel="noopener">Anais</a>';
@@ -258,16 +258,16 @@ function coverHTML(b) {
 try{(function () {
   /* Leque de capas no banner */
   var fan = document.getElementById("fan");
-  fan.innerHTML = LIVROS.slice(0, 5).map(coverHTML).join("");
+  if (fan) fan.innerHTML = LIVROS.slice(0, 5).map(coverHTML).join("");
 
   /* Vitrine */
   var shelf = document.getElementById("shelf"), filters = document.getElementById("book-filters"), active = "todos";
   var counts = {}; LIVROS.forEach(function (b) { counts[b.tema] = (counts[b.tema] || 0) + 1; });
-  filters.innerHTML = [{ k: "todos", nome: "Todos", n: LIVROS.length }].concat(Object.keys(TEMAS).filter(function (k) { return counts[k]; }).map(function (k) { return { k: k, nome: TEMAS[k].nome, n: counts[k], cor: TEMAS[k].cor }; })).map(function (c) {
+  if (filters) filters.innerHTML = [{ k: "todos", nome: "Todos", n: LIVROS.length }].concat(Object.keys(TEMAS).filter(function (k) { return counts[k]; }).map(function (k) { return { k: k, nome: TEMAS[k].nome, n: counts[k], cor: TEMAS[k].cor }; })).map(function (c) {
     return '<button type="button" class="chip" data-k="' + c.k + '" aria-pressed="' + (c.k === active) + '"' + (c.cor ? ' style="--c:' + c.cor + '"' : "") + ">" + (c.cor ? "<i></i>" : "") + c.nome + ' <span class="n">' + c.n + "</span></button>";
   }).join("");
   function render() {
-    shelf.innerHTML = LIVROS.map(function (b, i) { return { b: b, i: i }; }).filter(function (x) { return active === "todos" || x.b.tema === active; }).map(function (x) {
+    if (shelf) shelf.innerHTML = LIVROS.map(function (b, i) { return { b: b, i: i }; }).filter(function (x) { return active === "todos" || x.b.tema === active; }).map(function (x) {
       var b = x.b;
       return '<li><button type="button" class="shelf-item" data-i="' + x.i + '">' + coverHTML(b) + "<b>" + esc(b.titulo) + '</b><span class="m">' + (b.ano || "") + (b.ano ? " · " : "") + TEMAS[b.tema].nome + "</span></button></li>";
     }).join("");
@@ -307,7 +307,7 @@ try{(function () {
   function renderCat() {
     var t = norm(q.value.trim());
     var items = CATALOGO.filter(function (c) { return !t || norm(c[0]).indexOf(t) > -1; });
-    list.innerHTML = items.map(function (c) { return '<li><a href="' + (c[1] || "https://www.estantedaanap.org/bookstore") + '" target="_blank" rel="noopener">' + esc(c[0]) + "</a></li>"; }).join("") || '<li>Nenhum título encontrado aqui. Procure na Estante completa.</li>';
+    if (list) list.innerHTML = items.map(function (c) { return '<li><a href="' + (c[1] || "https://www.estantedaanap.org/bookstore") + '" target="_blank" rel="noopener">' + esc(c[0]) + "</a></li>"; }).join("") || '<li>Nenhum título encontrado aqui. Procure na Estante completa.</li>';
     cnt.textContent = items.length + " de " + CATALOGO.length + " títulos listados aqui · 221 obras publicadas pela Editora ANAP";
   }
   q.addEventListener("input", renderCat); renderCat();
@@ -320,7 +320,7 @@ try{(function () {
   var i = 0, timer = null, DUR = 7000, paused = false;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.style.setProperty("--dur", DUR / 1000 + "s");
-  dots.innerHTML = slides.map(function (s, k) { return '<button type="button" class="dot" role="tab" aria-selected="' + (k === 0) + '" aria-label="Destaque ' + (k + 1) + '"></button>'; }).join("");
+  if (dots) dots.innerHTML = slides.map(function (s, k) { return '<button type="button" class="dot" role="tab" aria-selected="' + (k === 0) + '" aria-label="Destaque ' + (k + 1) + '"></button>'; }).join("");
   var dotEls = Array.prototype.slice.call(dots.children);
   function show(n) {
     i = (n + slides.length) % slides.length;
@@ -447,7 +447,7 @@ try{(function () {
   function dd(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function br(s) { var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
   var abertos = CONCURSOS.filter(function (c) { return dd(c.ate) >= hoje; }).sort(function (a, b) { return a.ate < b.ate ? -1 : 1; });
-  box.innerHTML = abertos.map(function (c) {
+  if (box) box.innerHTML = abertos.map(function (c) {
     var dias = Math.round((dd(c.ate) - hoje) / 864e5);
     var tag = dias === 0 ? "<b>Hoje</b>último dia" : "<b>" + dias + "</b>" + (dias === 1 ? "dia" : "dias");
     return '<article class="c-card"><div class="c-top"><h3>' + esc(c.orgao) + " · " + c.uf + "<small>" + esc(c.nome) + '</small></h3><span class="c-days' + (dias <= 7 ? " urg" : "") + '">' + tag + '</span></div><dl><dt>Cargos</dt><dd>' + esc(c.cargos) + "</dd><dt>Vagas</dt><dd>" + esc(c.vagas) + "</dd><dt>Salário</dt><dd>" + esc(c.salario) + "</dd><dt>Inscrições</dt><dd>até " + br(c.ate) + "</dd><dt>Prova</dt><dd>" + esc(c.prova) + "</dd><dt>Banca</dt><dd>" + esc(c.banca) + '</dd></dl><a class="btn ghost" href="' + c.link + '" target="_blank" rel="noopener">Ver edital na banca ↗</a></article>';
@@ -1893,7 +1893,7 @@ try{(function () {
     else if (parts[0] === "busca") { var q = decodeURIComponent(parts.slice(1).join("/")); var qq = q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); h = vList("Resultados para “" + q + "”", "Busca", "", A.filter(function (a) { return JSON.stringify([a.titulo, a.linha, a.corpo, a.fonte.veiculo]).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").indexOf(qq) >= 0; })); nav = ""; }
     else if (parts[0] === "biomas") { h = vBiomas(); tt = "Painel dos biomas · ANAP Notícias"; }
     else { h = vHome(); nav = "noticias"; }
-    view.innerHTML = h; setNav(nav); document.title = tt;
+    if (view) view.innerHTML = h; setNav(nav); document.title = tt;
   }
   function route() {
     var hs = location.hash;
