@@ -1,5 +1,5 @@
 
-{
+try{{
   const pages=[...document.querySelectorAll('.page')],main=document.getElementById('inicio');
   const names={sobre:'Quem somos',eventos:'Eventos',publicacoes:'Publicações',educacao:'Educação',instituto:'Instituto ANAP',contato:'Contato'};
   const PX={sobre:['Quem somos','img/anap/floresta-neblina.jpg','Nossa história desde 2003'],eventos:['Eventos','img/anap/g-auditorio-cheio.jpg','Congressos, simpósios e fóruns'],publicacoes:['Publicações','img/livros/mosaico-capas.jpg','Livros, e-books e revistas'],educacao:['Educação','img/educa/ed20.jpg','EducaANAP e cursos da EDAN'],instituto:['Instituto ANAP','img/atlas/atlas-tela2.jpg','Pesquisa interdisciplinar'],contato:['Contato','img/anap/hero-araras.jpg','Fale com a ANAP']};
@@ -21,3 +21,4 @@
   }
   window.addEventListener('hashchange',show);show();
 }
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}

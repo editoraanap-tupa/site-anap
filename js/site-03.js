@@ -47,7 +47,7 @@ function fmtRange(e) {
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
 /* Calendário */
-(function () {
+try{(function () {
   var grid = document.getElementById("cal-grid"), title = document.getElementById("cal-title"), list = document.getElementById("agenda-list");
   var now = new Date(); now.setHours(0, 0, 0, 0);
   var view = new Date(now.getFullYear(), now.getMonth(), 1), selected = null;
@@ -117,9 +117,10 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&
   document.getElementById("cal-today").addEventListener("click", function () { view = new Date(now.getFullYear(), now.getMonth(), 1); selected = null; render(); });
   render();
 })();
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
 /* Histórico */
-(function () {
+try{(function () {
   var past = EVENTOS.filter(function (e) { return e.status === "realizado"; });
   var filtersEl = document.getElementById("filters"), tl = document.getElementById("timeline");
   var active = "todos";
@@ -151,8 +152,9 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&
   });
   render();
 })();
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
-(function () {
+try{(function () {
   /* Menu */
   var btn = document.getElementById("menu-btn"), nav = document.getElementById("nav-main");
   btn.addEventListener("click", function () { var open = nav.classList.toggle("open"); btn.setAttribute("aria-expanded", open ? "true" : "false"); });
@@ -231,6 +233,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&
     note.className = "form-note ok"; note.textContent = "Formulário pronto. O envio será ativado na versão publicada; por enquanto, escreva para editoraanap@gmail.com.";
   });
 })();
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
 /* ===== Livros =====
    Para incluir um livro na vitrine, acrescente um item nesta lista.
@@ -252,7 +255,7 @@ function coverHTML(b) {
     (b.capa ? '<img src="' + b.capa + '" alt="Capa: ' + esc(b.titulo) + '" loading="lazy"' + (b.fit ? ' style="object-fit:contain;background:#2b3a2a"' : '') + ' onerror="this.remove()">' : "") + "</div>";
 }
 
-(function () {
+try{(function () {
   /* Leque de capas no banner */
   var fan = document.getElementById("fan");
   fan.innerHTML = LIVROS.slice(0, 5).map(coverHTML).join("");
@@ -309,9 +312,10 @@ function coverHTML(b) {
   }
   q.addEventListener("input", renderCat); renderCat();
 })();
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
 /* Banner rotativo */
-(function () {
+try{(function () {
   var root = document.getElementById("destaques"), slides = Array.prototype.slice.call(root.querySelectorAll(".slide")), dots = document.getElementById("dots");
   var i = 0, timer = null, DUR = 7000, paused = false;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -350,16 +354,18 @@ function coverHTML(b) {
   if (reduce) { paused = true; pb.querySelector("use").setAttribute("href", "#i-play2"); pb.setAttribute("aria-label", "Retomar troca automática"); }
   show(0);
 })();
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
 /* ===== Animações ao rolar e barra de progresso ===== */
-(function () {
+try{(function () {
   var bar = document.getElementById("progress");
   function onScroll() { var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")"; }
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 })();
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
 /* Histórico e catálogo: mostrar mais */
-(function () {
+try{(function () {
   function toggler(btnId, listId, more, less) {
     var b = document.getElementById(btnId), l = document.getElementById(listId);
     b.addEventListener("click", function () { var on = !l.classList.contains("all"); l.classList.toggle("all", on); b.setAttribute("aria-expanded", on); b.textContent = on ? less : more; if (!on) l.scrollIntoView({ block: "start" }); });
@@ -370,15 +376,17 @@ function coverHTML(b) {
   q.addEventListener("input", function () { var s = q.value.trim() !== ""; if (s) l.classList.add("all"); else if (b.getAttribute("aria-expanded") !== "true") l.classList.remove("all"); b.parentNode.hidden = s; });
   document.getElementById("filters").addEventListener("click", function () { var tl = document.getElementById("timeline"); setTimeout(function () { document.getElementById("hist-more").parentNode.hidden = tl.querySelectorAll(".year").length <= 2; }, 0); });
 })();
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
 /* Diretoria (janela) */
-(function () {
+try{(function () {
   var m = document.getElementById("board-modal");
   document.querySelectorAll("[data-open-board]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); if (m.showModal) m.showModal(); else m.setAttribute("open", ""); }); });
   function close() { if (m.close) m.close(); else m.removeAttribute("open"); }
   m.querySelector("[data-close]").addEventListener("click", close);
   m.addEventListener("click", function (e) { if (e.target === m) close(); });
 })();
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
 /* ===== Radar dos concursos =====
    Concursos com data "ate" (fim das inscrições) já passada somem sozinhos da lista. */
@@ -433,7 +441,7 @@ var CONCURSOS = [
  }
 ];
 var CONCURSOS_PREVISTOS = [["MMA", "Ministério do Meio Ambiente", "Pedido de 400 vagas de Analista Ambiental"], ["SEMAS-PA", "Secretaria de Meio Ambiente do Pará", "479 vagas previstas"], ["SEMA-MA", "Secretaria de Meio Ambiente do Maranhão", "113 vagas e cadastro reserva, banca FCC"], ["SEMA-BA", "Secretaria do Meio Ambiente da Bahia", "110 vagas, comissão formada"], ["IBRAM-DF", "Instituto Brasília Ambiental", "100 vagas, aguarda autorização"], ["Campinas-SP", "Prefeitura de Campinas", "18 vagas na área ambiental, banca FCC"]];
-(function () {
+try{(function () {
   if (!document.getElementById("radar-list")) return;
   var box = document.getElementById("radar-list"), hoje = new Date(); hoje.setHours(0, 0, 0, 0);
   function dd(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -446,6 +454,7 @@ var CONCURSOS_PREVISTOS = [["MMA", "Ministério do Meio Ambiente", "Pedido de 40
   }).join("") || '<p class="radar-empty">No momento não há concursos com inscrições abertas no radar. Confira os previstos abaixo.</p>';
   document.getElementById("radar-prev").innerHTML = CONCURSOS_PREVISTOS.map(function (p) { return "<li><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + ". " + esc(p[2]) + ".</span></li>"; }).join("");
 })();
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
 /* ===== ANAP Notícias: portal com matérias completas =====
    Para atualizar: edite portal_data.py (ou os arrays PN_ARTIGOS e PN_BIOMAS abaixo).
@@ -1728,7 +1737,7 @@ var PN_ARTIGOS = [
 }
 ];
 var PN_BIOMAS = {"atualizado": "4 de dezembro de 2026", "anos": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "total": [1220095, 1639444, 1873709, 2115078, 1839012, 1240933, 984794], "lista": [{"k": "amazonia", "nome": "Amazônia", "territorio": 49.5, "serie": [772714, 882939, 1112225, 1246786, 454251, 378254, 289478], "var": -23.5, "txt": "Maior floresta tropical do mundo, regula as chuvas de boa parte do país pelos chamados rios voadores. Em 2026, o Prodes registrou a menor taxa de desmatamento da história (3.335 km²), mas novembro teve o pior índice de queimadas em 22 anos."}, {"k": "cerrado", "nome": "Cerrado", "territorio": 23.3, "serie": [400412, 636007, 583886, 662031, 1107275, 650370, 540614], "var": -16.9, "txt": "Savana mais biodiversa do planeta e berço das nascentes de grandes bacias, como São Francisco, Paraná e Tocantins. É hoje o bioma mais desmatado do Brasil, com mais da metade da área perdida em 2025, concentrada no Matopiba."}, {"k": "caatinga", "nome": "Caatinga", "territorio": 10.1, "serie": [13632, 66623, 114953, 140100, 204469, 174119, 128947], "var": -25.9, "txt": "Único bioma exclusivamente brasileiro, adaptado ao semiárido. O desmatamento cresceu quase dez vezes entre 2019 e 2023 e começou a cair, mas continua alto, e é concentrado em Piauí, Bahia e Maranhão."}, {"k": "mata", "nome": "Mata Atlântica", "territorio": 13.0, "serie": [10916, 24030, 30055, 30331, 13261, 13553, 12912], "var": -4.7, "txt": "Bioma onde vive a maior parte da população brasileira, incluindo o oeste paulista. Restam fragmentos da cobertura original, e cada hectare perdido pesa na água e no clima das cidades."}, {"k": "pantanal", "nome": "Pantanal", "territorio": 1.8, "serie": [21795, 28580, 30162, 32722, 58235, 23756, 12260], "var": -48.4, "txt": "Maior planície alagável do mundo e refúgio de onças-pintadas, ariranhas e aves aquáticas. Teve a maior queda proporcional do desmatamento em 2025 (48,4%)."}, {"k": "pampa", "nome": "Pampa", "territorio": 2.3, "serie": [626, 1265, 2427, 3108, 1521, 880, 583], "var": -33.8, "txt": "Campos do sul do Rio Grande do Sul. É o bioma com menor área desmatada em números absolutos, mas os campos nativos sofrem com a conversão em lavouras."}], "estados": [["Maranhão", 154294], ["Piauí", 150001], ["Bahia", 110616], ["Tocantins", 101233], ["Mato Grosso", 100511], ["Pará", 93237], ["Amazonas", 67986]], "prodes": {"amz": [3335, -41.8, 5731], "cer": [5516.69, -23.8, 7235.27]}};
-(function () {
+try{(function () {
   var MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function dl(s) { var p = s.split("-"); return +p[2] + " de " + MES[+p[1] - 1] + " de " + p[0]; }
@@ -1914,3 +1923,4 @@ var PN_BIOMAS = {"atualizado": "4 de dezembro de 2026", "anos": [2019, 2020, 202
   });
   view.addEventListener("keydown", function (ev) { var b = ev.target.closest("[data-bio]"); if (b && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); pickBio(+b.dataset.bio); } });
 })();
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}

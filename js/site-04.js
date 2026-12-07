@@ -1,5 +1,5 @@
 
-{
+try{{
   const list=document.getElementById("figs-list"),img=document.getElementById("figs-img"),cap=document.getElementById("figs-cap"),dlg=document.getElementById("fig-zoom");
   if(list&&img){
     list.addEventListener("click",e=>{const b=e.target.closest("button[data-src]");if(!b)return;
@@ -11,3 +11,4 @@
     dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
   }
 }
+}catch(_e){console.warn("ANAP:",_e&&_e.message)}
