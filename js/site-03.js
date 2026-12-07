@@ -1815,8 +1815,46 @@ try{(function () {
   var chips = Object.keys(PN_EDITORIAS).map(function (k) { return '<a href="#/noticias/' + k + '" style="--c:' + PN_EDITORIAS[k].cor + '">' + e(PN_EDITORIAS[k].nome) + '</a>'; }).join("") + '<a href="#/biomas" style="--c:#0c3527">Painel dos biomas</a>';
   (document.getElementById("pn-home-chips")||{}).innerHTML = chips;
   var tops = A.filter(function (a) { return a.destaque; }).sort(function (a, b) { return a.destaque - b.destaque; });
-  var rest = A.filter(function (a) { return a !== tops[0]; }).slice(0, 4);
-  (document.getElementById("pn-home-grid")||{}).innerHTML = card(tops[0], true) + '<div class="pn-list">' + rest.map(li).join("") + '</div>';
+  /* Vitrine da home: manchete = matéria mais recente com foto; depois duas com foto e a coluna "Últimas". */
+  var comFoto = A.filter(function (a) { return ph(a); });
+  var man = comFoto[0] || A[0], sub = comFoto.filter(function (a) { return a !== man; }).slice(0, 2);
+  var ult = A.filter(function (a) { return a !== man && sub.indexOf(a) < 0; }).slice(0, 5);
+  function sm(a) { var E = ed(a), F = ph(a); return '<a class="pnh-sm" href="' + link(a) + '" style="--c:' + E.cor + '">' + (F ? '<figure class="pn-ph"><img src="' + F.src + '" alt="' + e(F.leg) + '" loading="lazy"></figure>' : '') + '<span class="pn-kick">' + e(E.nome) + ' · ' + RG(a) + '</span><h3>' + e(a.titulo) + '</h3><span class="m">' + ds(a.data) + ' · ' + e(a.fonte.veiculo) + '</span></a>'; }
+  function lt(a) { var E = ed(a); return '<li><a href="' + link(a) + '" style="--c:' + E.cor + '"><time datetime="' + a.data + '">' + ds(a.data) + '</time><span class="k">' + e(E.nome) + '</span><b>' + e(a.titulo) + '</b></a></li>'; }
+  var hg = document.getElementById("pn-home-grid");
+  if (hg) {
+    hg.innerHTML = '<div class="pnh-man">' + card(man, true) + '</div><div class="pnh-sub">' + sub.map(sm).join("") + '</div>' +
+      '<aside class="pnh-ult"><h3>Últimas</h3><ol>' + ult.map(lt).join("") + '</ol><a class="pnh-all" href="#/noticias">Todas as notícias →</a></aside>';
+    var up = document.getElementById("pnh-upd"); if (up && A[0]) up.textContent = "Atualizado em " + dl(A[0].data) + ".";
+    var IN = A.filter(function (a) { return a.regiao === "interior" && a !== man && sub.indexOf(a) < 0; }).slice(0, 3);
+    var hi = document.getElementById("pnh-int");
+    if (hi && IN.length) hi.innerHTML = '<div class="pnh-int-h"><h3>Interior de SP</h3><a href="#/regiao/interior">Ver todas →</a></div><div class="pnh-int-g">' + IN.map(sm).join("") + '</div>';
+  }
+  /* Faixa "Últimas" logo abaixo do menu, em todas as páginas */
+  try {
+    var hdr = document.querySelector("header.site");
+    if (hdr && !document.getElementById("pn-bar") && A.length) {
+      var L5 = A.slice(0, 5), bi = 0;
+      var bar = document.createElement("div"); bar.className = "pn-bar"; bar.id = "pn-bar";
+      bar.innerHTML = '<div class="wrap"><a class="pn-bar-k" href="#/noticias">ANAP Notícias</a><span class="pn-bar-l" aria-live="off"></span><a class="pn-bar-all" href="#/noticias">Últimas →</a></div>';
+      hdr.parentNode.insertBefore(bar, hdr.nextSibling);
+      var slot = bar.querySelector(".pn-bar-l"), hold = false;
+      var showB = function () { var a = L5[bi]; slot.innerHTML = '<a href="' + link(a) + '"><time datetime="' + a.data + '">' + ds(a.data) + '</time> ' + e(a.titulo) + '</a>'; };
+      showB();
+      bar.addEventListener("mouseenter", function () { hold = true; }); bar.addEventListener("mouseleave", function () { hold = false; });
+      bar.addEventListener("focusin", function () { hold = true; }); bar.addEventListener("focusout", function () { hold = false; });
+      if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) setInterval(function () { if (hold || document.hidden) return; bi = (bi + 1) % L5.length; slot.classList.remove("in"); void slot.offsetWidth; showB(); slot.classList.add("in"); }, 6000);
+    }
+  } catch (x) {}
+  /* Bloco de notícias no fim das páginas internas */
+  try {
+    var pgEl = document.querySelector('.page[data-page]:not([data-page="home"])');
+    if (pgEl && !window.PN_STATIC && A.length) {
+      var sec = document.createElement("section"); sec.className = "pn-more"; sec.setAttribute("aria-label", "ANAP Notícias");
+      sec.innerHTML = '<div class="wrap"><div class="pnh-int-h"><h3><a href="#/noticias">ANAP <em>Notícias</em></a></h3><a href="#/noticias">Todas as notícias →</a></div><div class="pnh-int-g">' + comFoto.slice(0, 3).map(sm).join("") + '</div></div>';
+      pgEl.appendChild(sec);
+    }
+  } catch (x) {}
 
   /* ----- portal ----- */
   var main = document.getElementById("inicio"), portal = document.getElementById("portal"), view = document.getElementById("pn-view");

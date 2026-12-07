@@ -93,7 +93,109 @@ footer a{display:inline-flex;align-items:center;min-height:32px}
 /* Impressão: nada fica escondido por animação */
 @media print{.rv{opacity:1!important;transform:none!important}.topbar,.progress,.slider-ui{display:none!important}}
 .ev-card .ev-card-h dt{padding:0}
-.day.out{color:color-mix(in srgb,var(--muted) 80%,transparent)}
+.day.out{color:var(--muted)}
 /* Etiquetas coloridas do EducaANAP com contraste suficiente (mesma cor, um tom mais escuro) */
 .edc-t em{background:color-mix(in srgb,var(--c) 64%,#000)}
 .ed-cap em{background:#b4570f}
+
+/* ===== ANAP Notícias com mais destaque ===== */
+.pn-home{border-top:4px solid var(--ink,#14251c)}
+.pnh-mast h2{margin:0;font-family:var(--f-display);font-size:clamp(2.2rem,1.6rem + 2.4vw,3.6rem);font-weight:600;line-height:1;letter-spacing:-.01em}
+.pnh-mast h2 a{color:inherit;text-decoration:none}
+.pnh-mast h2 em{color:#17603f;font-weight:500}
+.pnh-mast p{margin:.6rem 0 0;color:var(--muted,#5b6b62);max-width:44rem}
+.pnh-upd{display:inline-block;font-weight:600;color:#17603f}
+.pnh-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,.9fr);gap:1.6rem;align-items:start;margin-top:1.2rem}
+.pnh-man .pn-card{height:100%}
+.pnh-sub{display:grid;gap:1.4rem}
+.pnh-sm{display:grid;gap:.35rem;text-decoration:none;color:inherit}
+.pnh-sm .pn-ph{aspect-ratio:16/9;border-radius:6px;margin-bottom:.3rem}
+.pnh-sm .pn-kick{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--c)}
+.pnh-sm h3{margin:0;font-family:var(--f-display);font-size:1.22rem;line-height:1.2}
+.pnh-sm:hover h3{text-decoration:underline;text-underline-offset:3px}
+.pnh-sm:hover .pn-ph img{transform:scale(1.04)}
+.pnh-sm .m{font-size:.8rem;color:var(--muted,#5b6b62)}
+.pnh-ult{border-top:3px solid #17603f;padding-top:.6rem}
+.pnh-ult h3{margin:0 0 .4rem;font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#17603f}
+.pnh-ult ol{list-style:none;margin:0;padding:0;counter-reset:u}
+.pnh-ult li{border-bottom:1px solid var(--line,#e3e6e1)}
+.pnh-ult li a{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;padding:.75rem 0;text-decoration:none;color:inherit}
+.pnh-ult time{grid-row:1/3;font-family:var(--f-mono);font-size:.74rem;color:var(--muted,#5b6b62);padding-top:.15rem}
+.pnh-ult .k{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.pnh-ult b{font-weight:600;font-size:.98rem;line-height:1.3}
+.pnh-ult li a:hover b{text-decoration:underline;text-underline-offset:3px}
+.pnh-all{display:inline-block;margin-top:.8rem;font-weight:700;color:#17603f;text-decoration:none}
+.pnh-int{margin-top:2.4rem}
+.pnh-int-h{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-top:3px solid #17603f;padding-top:.6rem;margin-bottom:1rem}
+.pnh-int-h h3{margin:0;font-family:var(--f-display);font-size:1.5rem}
+.pnh-int-h h3 a{color:inherit;text-decoration:none}.pnh-int-h h3 em{color:#17603f}
+.pnh-int-h>a{font-weight:700;color:#17603f;text-decoration:none}
+.pnh-int-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem}
+@media (max-width:1100px){.pnh-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.pnh-ult{grid-column:1/-1}}
+@media (max-width:760px){.pnh-grid,.pnh-int-g{grid-template-columns:1fr}.pnh-sub{grid-template-columns:1fr}}
+/* Faixa "Últimas" abaixo do menu */
+.pn-bar{background:#0d2b3e;color:#fff;font-size:.9rem}
+.pn-bar .wrap{display:flex;align-items:center;gap:1rem;min-height:40px}
+.pn-bar-k{flex:none;background:#c0392b;color:#fff;font-weight:800;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .6rem;border-radius:3px;text-decoration:none}
+.pn-bar-l{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pn-bar-l a{color:#fff;text-decoration:none}
+.pn-bar-l a:hover{text-decoration:underline}
+.pn-bar-l time{color:#f5d68a;font-family:var(--f-mono);font-size:.78rem;margin-right:.3rem}
+.pn-bar-l.in{animation:pnbar .5s ease}
+@keyframes pnbar{from{opacity:0;transform:translateY(6px)}}
+.pn-bar-all{flex:none;color:#f5d68a;font-weight:700;text-decoration:none;font-size:.85rem}
+@media (max-width:600px){.pn-bar{font-size:.84rem}.pn-bar-all{display:none}}
+/* Notícias no fim das páginas internas */
+.pn-more{padding:3rem 0 3.5rem;background:#fff;border-top:1px solid var(--line,#e3e6e1)}
+
+/* ===== Celular: revisão do layout (07/12/2026) ===== */
+.tl .tl-tags li{position:static;padding-left:.55rem}
+.tl .tl-tags li::before{content:none;display:none}
+@media (max-width:760px){
+  /* Banner: indicadores numa linha só */
+  .dots{flex-wrap:nowrap;gap:.3rem}
+  .dots .dot{min-width:0;width:22px}
+  /* Números: faixa compacta que desliza para o lado */
+  .impact ul{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;scrollbar-width:none}
+  .impact ul::-webkit-scrollbar{display:none}
+  .impact li,.impact li:first-child{flex:0 0 40%;scroll-snap-align:start;padding:1rem .9rem 1rem 0;border-top:0;border-left:0;border-right:1px solid var(--line)}
+  .impact li:last-child{grid-column:auto;border-right:0}
+  .impact b{font-size:1.8rem}
+  .impact span{font-size:.8rem}
+  /* Editorias das notícias: uma linha que desliza */
+  .pn-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--gutter,1rem) * -1);padding-inline:var(--gutter,1rem);margin-bottom:1.2rem}
+  .pn-chips::-webkit-scrollbar{display:none}
+  .pn-chips a{flex:none}
+  .pnh-mast h2{font-size:2.3rem}
+  .pn-home-head{gap:1rem}
+  .pn-home-head .btn{width:100%;justify-content:center}
+  /* Interior de SP e notícias no fim das páginas: lista compacta com miniatura */
+  .pnh-int-g{gap:0}
+  .pnh-int-g .pnh-sm{grid-template-columns:112px minmax(0,1fr);column-gap:.8rem;row-gap:.2rem;padding:.9rem 0;border-bottom:1px solid var(--line,#e3e6e1);align-items:start}
+  .pnh-int-g .pnh-sm .pn-ph{grid-row:1/4;aspect-ratio:4/3;margin:0;border-radius:4px}
+  .pnh-int-g .pnh-sm h3{font-size:1.02rem}
+  .pnh-int-g .pnh-sm .pn-kick{font-size:.64rem}
+  .pnh-sub .pnh-sm h3{font-size:1.15rem}
+  /* Projetos: imagem em cima e texto embaixo, sem texto sobre a foto */
+  .pjx-stage{min-height:0;display:block;background:#0c3527}
+  .pjx-stage img{position:relative;inset:auto;height:auto;aspect-ratio:16/10;display:none;transform:none}
+  .pjx-stage img.on{display:block}
+  .pjx-stage::after{display:none}
+  .pjx-cap{padding:1.1rem 1.2rem 1.3rem}
+  .pjx-cap h3{font-size:1.5rem}
+  .pjx-cap p{font-size:.95rem}
+  /* Quem somos: "O que fazemos" em duas colunas */
+  .acoes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .acoes li:nth-child(n){border-right:1px solid var(--line);border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:.5rem;padding:.9rem;font-size:.88rem}
+  .acoes li:nth-child(2n){border-right:0}
+  .acoes li:nth-last-child(-n+2){border-bottom:0}
+  /* Publicações: revistas em duas colunas */
+  #journal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+  #journal-grid .journal>*:not(.j-cover){margin-left:.75rem;margin-right:.75rem}
+  #journal-grid .journal b{font-size:1rem}
+  #journal-grid .journal span.d{display:none}
+  #journal-grid .journal .acr{font-size:.62rem}
+  /* Rodapé em duas colunas */
+  .foot-grid{grid-template-columns:1fr 1fr;gap:1.5rem 1rem}
+  .foot-grid>:first-child{grid-column:1/-1}
+}
