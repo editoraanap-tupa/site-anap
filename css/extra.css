@@ -4,7 +4,7 @@
 .pjx{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:clamp(1.25rem,3vw,2.5rem);align-items:stretch}
 .pjx-list{display:flex;flex-direction:column;gap:.35rem;margin:0;padding:0;list-style:none}
 .pjx-tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:.15rem;width:100%;padding:.85rem 1rem .85rem 1.15rem;border-radius:10px;position:relative;overflow:hidden;transition:background .2s,color .2s}
-.pjx-tab small{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a8781c}
+.pjx-tab small{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#84600f}
 .pjx-tab b{font-family:var(--f-display);font-weight:500;font-size:1.2rem;color:#14231b;line-height:1.2}
 .pjx-tab::before{content:"";position:absolute;left:0;top:.7rem;bottom:.7rem;width:3px;border-radius:3px;background:#d6e0da;transition:background .2s}
 .pjx-tab:hover{background:#fff}
@@ -42,10 +42,10 @@
 .subnav .wrap{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;padding-block:.6rem}
 .subnav .wrap::-webkit-scrollbar{display:none}
 .subnav a{flex:none;display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .9rem;border-radius:999px;font-size:.88rem;font-weight:600;color:var(--muted);text-decoration:none;border:1px solid transparent;transition:background .2s,color .2s,border-color .2s}
-.subnav a i{font-style:normal;font-family:var(--f-mono);font-size:.7rem;color:#a8781c}
+.subnav a i{font-style:normal;font-family:var(--f-mono);font-size:.7rem;color:#84600f}
 .subnav a:hover{background:var(--green-soft);color:var(--green)}
 .subnav a.on{background:#17603f;color:#fff}
-.subnav a.on i{color:#e2b04a}
+.subnav a.on i{color:#f5d68a}
 .page section[id]{scroll-margin-top:calc(var(--hdr,76px) + 4rem)}
 
 /* --- Topo das páginas: entrada suave --- */
@@ -74,3 +74,26 @@
 #phz-dl,.memo-dl{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border-radius:6px;border:1px solid rgb(255 255 255/.4);color:#fff;text-decoration:none;font-weight:600}
 .memo-dl{margin-left:.6rem;min-height:36px}
 #phz-dl:hover,.memo-dl:hover{background:rgb(255 255 255/.12)}
+
+/* Nome da associação visível também no celular e no tablet */
+@media (max-width:1180px){
+  header.site .brand .bn{display:grid}
+  header.site .brand .bn small{display:none}
+}
+@media (max-width:600px){
+  header.site .brand .bn{padding-left:.7rem}
+  header.site .brand .bn b{font-size:1rem}
+}
+@media (max-width:360px){ header.site .brand .bn b{font-size:.9rem} }
+
+/* Áreas de toque maiores (barra de contato, rodapé) */
+.topbar a{display:inline-flex;align-items:center;min-height:32px}
+footer a{display:inline-flex;align-items:center;min-height:32px}
+
+/* Impressão: nada fica escondido por animação */
+@media print{.rv{opacity:1!important;transform:none!important}.topbar,.progress,.slider-ui{display:none!important}}
+.ev-card .ev-card-h dt{padding:0}
+.day.out{color:color-mix(in srgb,var(--muted) 80%,transparent)}
+/* Etiquetas coloridas do EducaANAP com contraste suficiente (mesma cor, um tom mais escuro) */
+.edc-t em{background:color-mix(in srgb,var(--c) 64%,#000)}
+.ed-cap em{background:#b4570f}

@@ -1511,7 +1511,7 @@ header.site .brand .bn .bn-s{font-size:.66rem;letter-spacing:.12em;text-transfor
 .eixo-1 .eixo-img img{object-position:62% center}
 .eixo-body{display:flex;flex-direction:column;gap:.45rem;padding:1.5rem 1.5rem 1.4rem}
 .eixo-n{align-self:flex-start;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .6rem;border-radius:4px;color:#fff}
-.eixo-1 .eixo-n{background:#e07a1f}.eixo-2 .eixo-n{background:#17603f}
+.eixo-1 .eixo-n{background:#b4570f}.eixo-2 .eixo-n{background:#17603f}
 .eixo strong{font-family:var(--f-display);font-size:clamp(1.35rem,1.1rem + .8vw,1.7rem);line-height:1.15;color:#0d2b3e}
 .eixo-who{font-weight:700;font-size:.92rem;color:#17603f}
 .eixo-1 .eixo-who{color:#b65a0c}
@@ -1702,7 +1702,7 @@ header.site .brand .bn .bn-s{font-size:.66rem;letter-spacing:.12em;text-transfor
 .pj-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .pj:hover .pj-img img{transform:scale(1.04)}
 .pj-body{display:flex;flex-direction:column;gap:.45rem;padding:1.2rem 1.35rem 1.3rem;flex:1}
-.pj-tag{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a8781c}
+.pj-tag{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#84600f}
 .pj h3{margin:0;font-size:1.35rem;line-height:1.2;color:#0d2b3e}
 .pj p{margin:0;color:#4f5d56;font-size:.94rem;line-height:1.55;flex:1}
 .pj-url{margin-top:.6rem;padding-top:.8rem;border-top:1px solid #e2e7e3;font-weight:700;font-size:.85rem;color:#17603f}
@@ -1741,7 +1741,7 @@ header.site .brand .bn .bn-s{font-size:.66rem;letter-spacing:.12em;text-transfor
 .atl2-img img{width:100%;height:100%;object-fit:cover;display:block}
 .atl2-img.sp{background:#f3f6f2}.atl2-img.sp img{object-fit:contain;padding:1rem}
 .atl2-body{display:flex;flex-direction:column;gap:.5rem;padding:1.5rem 1.6rem 1.6rem;flex:1}
-.atl2-body>small{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a8781c}
+.atl2-body>small{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#84600f}
 .atl2-body>b{font-family:var(--f-display);font-size:1.55rem;line-height:1.2;color:#0d2b3e;font-weight:600}
 .atl2-body>span{color:#4f5d56;font-size:.95rem;line-height:1.55}
 .atl2-body ul{list-style:none;margin:.6rem 0 0;padding:.9rem 0 0;border-top:1px solid #e2e7e3;display:flex;gap:1.6rem;font-size:.8rem;color:#5d6b64}

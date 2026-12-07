@@ -23,7 +23,7 @@
       if (items.length > 1) {
         var wrap = document.createElement("div"); wrap.className = "pjx";
         var list = document.createElement("div"); list.className = "pjx-list"; list.setAttribute("role", "tablist"); list.setAttribute("aria-label", "Projetos da ANAP");
-        var stage = document.createElement("a"); stage.className = "pjx-stage"; stage.id = "pjx-stage"; stage.setAttribute("role", "tabpanel");
+        var stage = document.createElement("a"); stage.className = "pjx-stage"; stage.id = "pjx-stage";
         var imgs = items.map(function (it, i) { var im = new Image(); im.alt = it.alt; im.loading = i ? "lazy" : "eager"; im.decoding = "async"; im.src = it.src; stage.appendChild(im); return im; });
         var cap = document.createElement("div"); cap.className = "pjx-cap"; stage.appendChild(cap);
         var tabs = items.map(function (it, i) {
