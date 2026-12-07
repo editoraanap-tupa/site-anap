@@ -5,7 +5,7 @@
    serie: clads | sbau | forum | clima | outros
    status: "aberto" (inscrições abertas) ou "realizado". */
 var EVENTOS = [
-  { titulo: "IV Simpósio Brasileiro de Águas Urbanas", serie: "sbau", ano: 2026, inicio: "2026-12-09", fim: "2026-12-11", status: "aberto", formato: "Online", nota: "Inscrição de ouvintes até 9/12", link: "https://www.even3.com.br/iv-simposio-brasileiro-de-aguas-urbanas-744462/" },
+  { titulo: "IV Simpósio Brasileiro de Águas Urbanas", serie: "sbau", ano: 2026, inicio: "2026-12-09", fim: "2026-12-11", status: "aberto", formato: "Online", nota: "Inscrição de ouvintes até 9/12", resumo: "Drenagem, saneamento, rios urbanos e cidades resilientes", link: "https://www.even3.com.br/iv-simposio-brasileiro-de-aguas-urbanas-744462/" },
   { titulo: "V Congresso Latino-americano de Desenvolvimento Sustentável", serie: "clads", ano: 2026, inicio: "2026-10-28", fim: "2026-10-30", status: "realizado", formato: "Online", link: "https://www.even3.com.br/v-congresso-latino-americano-de-desenvolvimento-sustentavel-744461/" },
   { titulo: "III Congresso Brasileiro Mudanças Climáticas e a Resiliência Urbana", serie: "clima", ano: 2026, inicio: "2026-09-23", fim: "2026-09-25", status: "realizado", formato: "Online", link: "https://www.even3.com.br/iii-congresso-brasileiro-mudancas-climaticas-e-a-resiliencia-urbana-741291/" },
   { titulo: "City, Architecture and Sustainability 2026", serie: "outros", ano: 2026, inicio: "2026-08-26", fim: "2026-08-28", status: "realizado", formato: "Online", link: "https://www.even3.com.br/city-architecture-and-sustainability-2026-715004/" },
@@ -36,6 +36,56 @@ var SERIES = {
 };
 var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 var MES3 = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+
+/* ===== Destaques que se atualizam sozinhos =====
+   O status de cada evento é calculado pela data: depois do último dia ele vira "realizado".
+   Na página inicial, o card "Próximo evento" mostra o próximo evento com data marcada;
+   sem nenhum, mostra o último realizado com link para o site do evento.
+   O slide do banner com data-fim muda para "Evento realizado" e encaminha para o site
+   do evento; 30 dias depois do fim ele sai do banner. */
+try{(function () {
+  var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  function dt(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  EVENTOS.forEach(function (e) { if (e.fim && dt(e.fim) < hoje) e.status = "realizado"; });
+  var datados = EVENTOS.filter(function (e) { return e.inicio && e.fim; });
+  var prox = datados.filter(function (e) { return dt(e.fim) >= hoje; }).sort(function (a, b) { return dt(a.inicio) - dt(b.inicio); });
+  var feitos = datados.filter(function (e) { return dt(e.fim) < hoje; }).sort(function (a, b) { return dt(b.fim) - dt(a.fim); });
+  function h(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function dias(e) { var a = dt(e.inicio), b = dt(e.fim); return a.getMonth() === b.getMonth() ? (a.getDate() === b.getDate() ? a.getDate() : a.getDate() + "–" + b.getDate()) : a.getDate() + "/" + (a.getMonth() + 1) + "–" + b.getDate() + "/" + (b.getMonth() + 1); }
+  function mesAno(e) { var b = dt(e.fim); return MES3[b.getMonth()] + " " + b.getFullYear(); }
+  function site(e) { return e.link || e.anais || "https://www.eventoanap.org.br/"; }
+
+  var card = document.querySelector(".hag-ev"), past = document.querySelector(".hag-past");
+  if (card) {
+    var e = prox[0] || feitos[0], aberto = !!prox[0];
+    if (e) {
+      card.href = site(e);
+      card.innerHTML = '<span class="hag-date"><b>' + dias(e) + "</b>" + mesAno(e) + '</span><span class="hag-body"><small>' +
+        h(aberto ? (e.formato || "Online") + (e.nota && dt(e.inicio) >= hoje ? " · " + e.nota.charAt(0).toLowerCase() + e.nota.slice(1) : "") : "Realizado em " + MESES[dt(e.fim).getMonth()] + " de " + dt(e.fim).getFullYear()) +
+        "</small><strong>" + h(e.titulo) + "</strong><em>" + h(aberto ? (e.resumo || "Evento científico " + (e.formato || "online").toLowerCase()) : "Anais, certificados e gravações no site do evento") +
+        '</em></span><span class="hag-go">' + (aberto ? "Inscreva-se →" : "Acessar o site do evento →") + "</span>";
+      var h2 = document.getElementById("hag-h"); if (h2 && !aberto) h2.textContent = "Último evento";
+    }
+    var p = aberto ? feitos[0] : feitos[1];
+    if (past && p) {
+      past.href = site(p); past.target = "_blank"; past.rel = "noopener";
+      past.innerHTML = "<small>Realizado em " + MESES[dt(p.fim).getMonth()] + "</small><strong>" + h(p.titulo) + "</strong><span>Acessar o site do evento →</span>";
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".slide[data-fim]"), function (sl) {
+    var fim = dt(sl.getAttribute("data-fim"));
+    if (fim >= hoje) return;
+    if ((hoje - fim) / 864e5 > 30) { sl.parentNode.removeChild(sl); return; }
+    var k = sl.querySelector(".kicker"); if (k) k.innerHTML = '<span>Evento realizado</span><span class="sep">' + h(sl.getAttribute("data-datas") || "") + "</span>";
+    var tx = sl.querySelector(".slide-text p"); if (tx) tx.textContent = "Obrigado a todos que participaram. Anais, certificados e gravações estão no site do evento.";
+    var b = sl.querySelector(".actions .btn"); if (b) b.firstChild.nodeValue = "Acessar o site do evento ";
+    Array.prototype.forEach.call(sl.querySelectorAll(".ev-card [data-ate]"), function (r) { r.parentNode.removeChild(r); });
+    var c = sl.querySelector(".ev-card [data-cert] dd"); if (c) c.textContent = "No site do evento";
+  });
+  var first = document.querySelector("#slides .slide");
+  if (first && !first.classList.contains("is-active")) { first.classList.add("is-active"); first.hidden = false; }
+})();}catch(_e){console.warn("ANAP:",_e&&_e.message)}
 
 function d(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
 function fmtRange(e) {
