@@ -1,0 +1,70 @@
+/* ===== Camada interativa (páginas separadas, dez/2026) ===== */
+
+/* --- Explorador de projetos (home) --- */
+.pjx{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:clamp(1.25rem,3vw,2.5rem);align-items:stretch}
+.pjx-list{display:flex;flex-direction:column;gap:.35rem;margin:0;padding:0;list-style:none}
+.pjx-tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:.15rem;width:100%;padding:.85rem 1rem .85rem 1.15rem;border-radius:10px;position:relative;overflow:hidden;transition:background .2s,color .2s}
+.pjx-tab small{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a8781c}
+.pjx-tab b{font-family:var(--f-display);font-weight:500;font-size:1.2rem;color:#14231b;line-height:1.2}
+.pjx-tab::before{content:"";position:absolute;left:0;top:.7rem;bottom:.7rem;width:3px;border-radius:3px;background:#d6e0da;transition:background .2s}
+.pjx-tab:hover{background:#fff}
+.pjx-tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pjx-tab[aria-selected="true"]{background:#fff;box-shadow:0 12px 28px -22px rgb(0 0 0/.45)}
+.pjx-tab[aria-selected="true"]::before{background:#17603f}
+.pjx-tab .pjx-bar{position:absolute;left:0;bottom:0;height:2px;width:0;background:#e2b04a}
+.pjx-tab[aria-selected="true"] .pjx-bar{animation:pjxbar var(--pjx-t,7s) linear forwards}
+.pjx.paused .pjx-tab .pjx-bar{animation-play-state:paused}
+@keyframes pjxbar{to{width:100%}}
+.pjx-stage{position:relative;display:grid;border-radius:14px;overflow:hidden;background:#0c3527;min-height:26rem;color:#fff;text-decoration:none;isolation:isolate}
+.pjx-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transform:scale(1.04);transition:opacity .6s ease,transform 6s ease}
+.pjx-stage img.on{opacity:1;transform:scale(1)}
+.pjx-stage::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(7 30 23/0) 30%,rgb(7 30 23/.88) 100%)}
+.pjx-cap{align-self:end;padding:clamp(1.25rem,3vw,2.25rem);display:grid;gap:.5rem;max-width:40rem}
+.pjx-cap small{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#e2b04a}
+.pjx-cap h3{margin:0;font-family:var(--f-display);font-weight:500;font-size:clamp(1.6rem,1.2rem + 1.4vw,2.3rem);line-height:1.1;color:#fff}
+.pjx-cap p{margin:0;color:#dfeae4;font-size:1rem;line-height:1.55}
+.pjx-go{justify-self:start;margin-top:.5rem;display:inline-flex;gap:.5rem;align-items:center;background:#fff;color:#0c3527;font-weight:700;font-size:.9rem;padding:.65rem 1.05rem;border-radius:6px;transition:background .2s,transform .2s}
+.pjx-stage:hover .pjx-go{background:#e2b04a;transform:translateX(3px)}
+.pjx-cap > *{animation:pjxin .45s ease both}
+.pjx-cap > *:nth-child(2){animation-delay:.05s}.pjx-cap > *:nth-child(3){animation-delay:.1s}.pjx-cap > *:nth-child(4){animation-delay:.15s}
+@keyframes pjxin{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:820px){
+  .pjx{grid-template-columns:1fr}
+  .pjx-list{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.25rem;gap:.5rem}
+  .pjx-tab{flex:0 0 auto;width:auto;scroll-snap-align:start;padding:.6rem .9rem;background:#fff;border:1px solid #e2e7e3}
+  .pjx-tab b{font-size:1rem;white-space:nowrap}
+  .pjx-tab::before{display:none}
+  .pjx-stage{min-height:22rem}
+}
+
+/* --- Submenu da página (páginas internas) --- */
+.subnav{position:sticky;top:var(--hdr,76px);z-index:15;background:rgb(255 255 255/.94);backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.subnav .wrap{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;padding-block:.6rem}
+.subnav .wrap::-webkit-scrollbar{display:none}
+.subnav a{flex:none;display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .9rem;border-radius:999px;font-size:.88rem;font-weight:600;color:var(--muted);text-decoration:none;border:1px solid transparent;transition:background .2s,color .2s,border-color .2s}
+.subnav a i{font-style:normal;font-family:var(--f-mono);font-size:.7rem;color:#a8781c}
+.subnav a:hover{background:var(--green-soft);color:var(--green)}
+.subnav a.on{background:#17603f;color:#fff}
+.subnav a.on i{color:#e2b04a}
+.page section[id]{scroll-margin-top:calc(var(--hdr,76px) + 4rem)}
+
+/* --- Topo das páginas: entrada suave --- */
+@media (prefers-reduced-motion:no-preference){
+  .page-hero .ph-bg{animation:phzoom 14s ease-out both}
+  .page-hero .wrap > *{animation:phup .7s cubic-bezier(.2,.7,.2,1) both}
+  .page-hero .wrap > *:nth-child(2){animation-delay:.08s}
+  .page-hero .wrap > *:nth-child(3){animation-delay:.16s}
+  .page-hero .wrap > *:nth-child(4){animation-delay:.24s}
+  .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+}
+@keyframes phzoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes phup{from{opacity:0;transform:translateY(14px)}}
+
+/* --- Cartões: reação ao mouse --- */
+.pnx-card,.hag-ev,.hag-past{transition:transform .25s,box-shadow .25s}
+.pnx-card:hover,.hag-past:hover{transform:translateY(-3px);box-shadow:0 20px 36px -26px rgb(0 0 0/.5)}
+.hag-ev:hover{transform:translateY(-2px)}
+
+/* --- Transição entre páginas --- */
+@view-transition{navigation:auto}
