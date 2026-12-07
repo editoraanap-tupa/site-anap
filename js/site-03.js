@@ -1798,7 +1798,7 @@ try{(function () {
   function ed(a) { return PN_EDITORIAS[a.ed] || { nome: "", cor: "#17603f" }; }
   function words(a) { var n = 0; a.corpo.forEach(function (b) { n += (typeof b === "string" ? b : b[1]).split(/\s+/).length; }); return n; }
   function mins(a) { return Math.max(2, Math.round(words(a) / 200)); }
-  function link(a) { return "#/noticia/" + a.slug; }
+  function link(a) { return "noticias/" + a.slug + ".html"; }
   function ph(a) { return PN_FOTOS[a.slug]; }
   function card(a, lead) {
     var E = ed(a), F = ph(a);
@@ -1857,7 +1857,7 @@ try{(function () {
       if (b[0] === "q") return "<blockquote><p>" + e(b[1]) + "</p><cite>" + e(b[2]) + "</cite></blockquote>";
       return "";
     }).join("");
-    var url = location.href.split("#")[0] + "#/noticia/" + a.slug;
+    var url = new URL("noticias/" + a.slug + ".html", document.baseURI).href;
     var rel = A.filter(function (x) { return x !== a && x.ed === a.ed; }).concat(A.filter(function (x) { return x !== a && x.ed !== a.ed && x.regiao === a.regiao; })).slice(0, 3);
     var f = a.fonte;
     var h = '<p class="pn-crumb"><a href="#/noticias">ANAP Notícias</a> › <a href="#/noticias/' + a.ed + '">' + e(E.nome) + '</a></p>' +
@@ -1936,6 +1936,7 @@ try{(function () {
   var TITLE = document.title;
   function render(r) {
     var parts = r.split("/"), h = "", nav = r, tt = "ANAP Notícias";
+    if (parts[0] === "noticia" && BY[parts[1]] && window.PN_STATIC !== parts[1]) { location.replace("noticias/" + parts[1] + ".html"); return; }
     if (parts[0] === "noticia" && BY[parts[1]]) { var a = BY[parts[1]]; h = vArt(a); nav = "noticias/" + a.ed; tt = a.titulo + " · ANAP Notícias"; }
     else if (parts[0] === "noticias" && parts[1] && PN_EDITORIAS[parts[1]]) { var E = PN_EDITORIAS[parts[1]]; h = vList(E.nome, "Editoria", E.desc, A.filter(function (a) { return a.ed === parts[1]; }), E.cor); tt = E.nome + " · ANAP Notícias"; }
     else if (parts[0] === "regiao" && parts[1] === "interior") { h = vList("Interior de SP", "Região", "Meio ambiente no interior paulista: oeste, Alta Paulista, Pontal do Paranapanema e as bacias do Tietê, Aguapeí, Peixe e Paranapanema.", A.filter(function (a) { return a.regiao === "interior"; }), "#17603f"); }
@@ -1946,7 +1947,7 @@ try{(function () {
     if (view) view.innerHTML = h; setNav(nav); document.title = tt;
   }
   function route() {
-    var hs = location.hash;
+    var hs = location.hash || (window.PN_STATIC ? "#/noticia/" + window.PN_STATIC : "");
     if (hs.indexOf("#/") === 0) {
       main.hidden = true; portal.hidden = false; render(hs.slice(2)); window.scrollTo(0, 0);
       try { view.focus({ preventScroll: true }); } catch (x) {}
