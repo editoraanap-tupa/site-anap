@@ -145,6 +145,7 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:1.5rem 1rem 2.
       <span class="tmsg" id="tmsg" aria-live="polite"></span>
     </div>
     <svg id="map" viewBox="0 0 900 700" role="img" aria-label="Mapa do município por setor censitário"></svg>
+    <div id="legp"></div>
     <div class="hint">Passe o mouse para ver o valor · clique num setor para abrir a ficha · Ctrl + roda do mouse aproxima, arraste para mover</div>
   </section>
   <aside class="card ficha" id="ficha" aria-live="polite"></aside>
@@ -155,6 +156,7 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:1.5rem 1rem 2.
 <div class="tip" id="tip"></div>
 <div id="printimg"></div>
 <div class="load" id="load">Carregando o município…</div>
+<script src="legp.js"></script>
 <script src="lista.js"></script>
 <script>function MT(o){/* barra de ferramentas do mapa */
  const svg=o.svg,node=svg.node(),R=6371.0088;
@@ -283,7 +285,7 @@ function init(P){
  $('ind').innerHTML=GR.map(g=>{const ks=g[1].filter(avail);return ks.length?'<optgroup label="'+g[0]+'">'+ks.map(k=>'<option value="'+k+'">'+esc(lab(k))+'</option>').join('')+'</optgroup>':''}).join('');
  let cur=avail('iv')?'iv':$('ind').value,sel=null,rcur=null;
  const dec=v=>{if(v==null||isNaN(v))return 1;return Math.abs(v)<10?1:0};
- const fmt=(k,v)=>{if(v==null)return 'sem dado';if(k==='ivc'||k==='iec')return IVCL[v-1]||v;const u=uni(k);if(/R\$/.test(u))return 'R$ '+nf(v,0);if(u==='m')return v>=1000?nf(v/1000,1)+' km':nf(v,0)+' m';return nf(v,dec(v))+(u==='%'||u.startsWith('%')?'%':u?' '+u:'')};
+ const fmt=(k,v)=>{if(v==null)return 'sem dado';if(k==='ivc'||k==='iec')return IVCL[v-1]||v;const u=uni(k);if(/^índice/.test(u))return nf(v,1);if(/R\$/.test(u))return 'R$ '+nf(v,0);if(u==='m')return v>=1000?nf(v/1000,1)+' km':nf(v,0)+' m';return nf(v,dec(v))+(u==='%'||u.startsWith('%')?'%':u?' '+u:'')};
  // ===== mapa =====
  const W=900,H=700,FR={x:30,y:24,w:840,h:652};
  const svg=d3.select('#map');
@@ -332,9 +334,25 @@ function init(P){
   if(cur==='ivc'||cur==='iec'){col=v=>v==null?null:BAD[v-1];LEG=IVCL.map((c,i)=>[BAD[i],c]);return}
   const qs=[...new Set([.2,.4,.6,.8].map(p=>d3.quantile(vals,p)))];const ed=[vals[0],...qs,vals[vals.length-1]];
   col=v=>{if(v==null)return null;const i=d3.bisectRight(qs,v);return r[Math.round(i*(4/Math.max(1,qs.length)))]};
-  LEG=[];for(let i=0;i<ed.length-1;i++)LEG.push([r[Math.round(i*(4/Math.max(1,qs.length)))],fmt(cur,ed[i])+' a '+fmt(cur,ed[i+1])]);
+  LEG=[];for(let i=0;i<ed.length-1;i++)LEG.push([r[Math.round(i*(4/Math.max(1,qs.length)))],fmt(cur,ed[i])+' – '+fmt(cur,ed[i+1])]);
   if(S.some(f=>f.properties[cur]==null))LEG.push(['#ffffff','sem dado (hachurado)'])}
- function paint(){mkScale();const rr=!!rcur;
+ let CMP=null,LSIG='';fetch('comparativo.json').then(r=>r.json()).then(j=>{CMP=j;LSIG='';legp()}).catch(()=>{});
+ function legp(){const sig=cur+'|'+rcur+'|'+JSON.stringify(on)+'|'+!!CMP;if(sig===LSIG)return;LSIG=sig;const rr=!!rcur;
+  const sd=sentido(cur),note=rr?'':(cur==='iv'||cur==='ivc'||cur==='ie'||cur==='iec'?'Vermelho = mais vulnerável; amarelo = menos vulnerável.':sd<0?'Vermelho = pior condição; amarelo = melhor.':sd>0?'Verde-escuro = melhor condição; verde-claro = pior.':'Azul mais escuro = valores maiores.');
+  const ov=[];if(on.hidro){ov.push(['thick','#2a7fc1','Rio'],['thin','#2a7fc1','Córrego / canal'],['fill','#9cc9ec','Espelho d’água'])}
+  if(on.rios&&on.hidro)ov.push(['abc','#1d5d93','Nomes de rios e córregos']);if(on.nomes)ov.push(['abc','#1d2b24','Nomes dos bairros']);
+  VL.forEach(l=>{if(!on[l[0]]||l[0]==='hidro'||!V[l[0]])return;const t={fcu:'fill',app:'fill',subbacias:'dash',microbacias:'dot',utm:'thin'}[l[0]]||'line';ov.push([t,l[2],l[1]])});
+  ov.push(['dash','#0d2b3e','Divisa municipal']);
+  let comp=null;if(CMP&&CMP.mun[COD]){const me=CMP.mun[COD],rg=CMP.rgi[me.rg];const k=me[cur]!=null&&!rr&&!/^i[ev]/.test(cur)?cur:'p';
+   const short=x=>{const t=lab(x).replace(/\s*\(.*?\)\s*/g,' ').trim();return t.length>22?t.slice(0,21)+'…':t};
+   const ab=n=>n.replace(/^Nossa Senhora/,'N. Sra.').replace(/^Santo /,'Sto. ').replace(/^Santa /,'Sta. ').replace(/^São /,'S. ');
+   const iv=v=>v==null?'—':nf(v,1),vv=(o)=>o[k]==null?'—':(k==='ie'?nf(o[k],1):fmt(k,o[k]));
+   const ms=Object.entries(CMP.mun).filter(([c,m])=>m.rg===me.rg&&c!==String(COD)).sort((a,b)=>(b[1].p||0)-(a[1].p||0));
+   comp={title:'Comparativo municipal',cols:['Município',short(k),'IVSA'],rows:[{n:'Região Imediata de '+rg.n,v:[vv(rg),iv(rg.ivsa)],rg:1},{n:me.n,v:[vv(me),iv(me.ivsa)],me:1}].concat(ms.map(([c,m])=>({n:ab(m.n),v:[vv(m),iv(m.ivsa)]}))),
+    foot:'Valor municipal = média dos setores ponderada (domicílios, moradores, responsáveis ou área, conforme o indicador). IVSA = índice municipal do Atlas do Estado (0–100, maior = mais vulnerável).'}}
+  const vals=rr?[]:S.map(f=>f.properties[cur]).filter(v=>typeof v==='number');
+  LEGP($('legp'),{classes:rr?(R[rcur].legenda||[]).map(x=>[x.cor,x.classe]):LEG.map(l=>[l[0],String(l[1]).replace(' (hachurado)','')]),note,values:cur==='ivc'||cur==='iec'?[]:vals,colorOf:col,fmt:v=>fmt(cur,v),unit:'setores',overlays:ov,comp})}
+ function paint(){mkScale();const rr=!!rcur;legp();
   sp.attr('fill',f=>{if(rr)return 'none';const c=col(f.properties[cur]);return c||'url(#hatch)'}).attr('stroke',rr?'#1d2b24':'#fff').attr('stroke-width',(rr?.35:.4)/ZT.k).attr('stroke-opacity',rr?.55:1).style('pointer-events',rr?'all':null);
   gSel.selectAll('*').remove();if(sel)gSel.append('path').datum(sel).attr('d',path).attr('fill','none').attr('stroke','#000').attr('stroke-width',2.4/ZT.k).style('pointer-events','none');
   $('t-ind').textContent=rr?R[rcur].titulo:lab(cur)+(uni(cur)&&!/%|R\$/.test(uni(cur))?' ('+uni(cur)+')':'');
@@ -396,6 +414,7 @@ function init(P){
   grid:b=>{const i=document.querySelector('#vecs input[data-l=utm]');if(i){i.click();b.setAttribute('aria-pressed',String(i.checked))}},
   mountT:'Imagem de fundo: vegetação, temperatura, relevo/inundação e solos',mount:say=>{const r=$('rast');const ins=[...r.querySelectorAll('input')];const i=ins.findIndex(x=>x.checked);const nx=ins[(i+1)%ins.length];nx.click();const lb=nx.closest('label');say('Imagem de fundo: <b>'+(lb?lb.textContent.trim():'nenhuma')+'</b>. Clique de novo para trocar.')},
   globeT:'Ver o entorno: municípios vizinhos, estado e Brasil',globe:()=>svg.transition().duration(700).call(ZB.transform,d3.zoomIdentity.translate(W/2,H/2).scale(.1).translate(-W/2,-H/2))});
+ $('map').classList.add('mt-noleg');
  $('z-mun').onclick=()=>svg.transition().duration(600).call(ZB.transform,d3.zoomIdentity);
  if(!urb.length)$('z-urb').remove();else $('z-urb').onclick=()=>{const b=path.bounds({type:'FeatureCollection',features:urb});const k=Math.min(40,.9/Math.max((b[1][0]-b[0][0])/FR.w,(b[1][1]-b[0][1])/FR.h));const cx=(b[0][0]+b[1][0])/2,cy=(b[0][1]+b[1][1])/2;svg.transition().duration(700).call(ZB.transform,d3.zoomIdentity.translate(W/2-k*cx,H/2-k*cy).scale(k))};
  // ficha do setor

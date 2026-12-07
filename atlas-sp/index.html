@@ -4,17 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atlas Socioambiental do Estado de São Paulo – Instituto ANAP</title>
-<meta name="description" content="Atlas Socioambiental do Estado de São Paulo: os 645 municípios em 18 indicadores do Censo 2022, MapBiomas, INPE, DATASUS e SINISA, com mapas para imprimir e baixar.">
-<link rel="canonical" href="https://amigosdanatureza.org/atlas-sp/">
-<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Atlas Socioambiental do Estado de São Paulo – Instituto ANAP"><meta property="og:description" content="Atlas Socioambiental do Estado de São Paulo: os 645 municípios em 18 indicadores do Censo 2022, MapBiomas, INPE, DATASUS e SINISA, com mapas para imprimir e baixar.">
-<meta property="og:url" content="https://amigosdanatureza.org/atlas-sp/"><meta property="og:image" content="https://amigosdanatureza.org/img/og/atlas-sp.jpg">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-<script src="../vendor/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="legp.js"></script>
 <style>
 :root{--g:#17603f;--g2:#0f4a30;--navy:#0d2b3e;--gold:#c9952b;--ink:#14231b;--mut:#5d6b64;--line:#e2e7e3;--bg:#f4f6f3;--f-d:'Source Serif 4',Georgia,serif;--f-b:Inter,system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -179,6 +172,7 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:1.5rem 1rem 2.
       </div>
       <svg id="map" viewBox="0 0 900 640" role="img" aria-label="Mapa dos municípios de São Paulo"></svg>
       <div class="leg" id="leg"></div>
+      <div id="legp"></div>
       <div id="printimg" aria-hidden="true"></div>
     </section>
 
@@ -385,6 +379,7 @@ function overlay(){ov.selectAll('*').remove();const t=ZT;
   ov.append('text').attr('x',FR.x+FR.w-8).attr('y',FR.y+FR.h-8).attr('text-anchor','end').attr('font-size',8.5).attr('fill','#5d6b64').text('Malha municipal: IBGE, 2022 · Elaboração: Instituto ANAP, 2026');
 }
 const ZB=d3.zoom();svg.call(ZB.scaleExtent([1,10]).translateExtent([[0,0],[W,H]]).filter(e=>e.type==='wheel'?e.ctrlKey||e.metaKey:!e.button&&e.type!=='touchstart'||(e.touches&&e.touches.length>1)).on('zoom',e=>{ZT=e.transform;g.attr('transform',e.transform);if(window.MTz)MTz();paths.attr('stroke-width',.35/e.transform.k);grat.attr('stroke-width',.5/e.transform.k);overlay()}));
+document.getElementById('map').classList.add('mt-noleg');
 window.MTi=MT({svg,ZB,getZT:()=>ZT,getProj:()=>proj,getZoomG:()=>g,layersEl:()=>document.querySelector('.side'),searchEl:()=>document.getElementById('q'),fsEl:()=>document.querySelector('.mapbox'),
  globeT:'Ir para o Atlas do Brasil',globe:()=>{location.href='../atlas-brasil/index.html'},
  mountT:'Imagens de satélite, relevo e solos (mapa do município)',mount:say=>{if(sel)location.href='municipio.html#'+sel;else say('Escolha um município no mapa: as imagens de satélite, o relevo (inundação) e os solos ficam no mapa por setor censitário de cada município.')}});
@@ -401,8 +396,22 @@ function mkScale(){const m=M[cur],vals=DATA.map(d=>d[cur]).filter(v=>v!=null).so
   const L=[];for(let i=0;i<5;i++)L.push([r[i],fmt(m,ed[i])+' a '+fmt(m,ed[i+1])]);
   if(DATA.some(d=>d[cur]==null))L.push(['#d9d9d9','sem dado']);
   return L}
+function aggS(arr,k){const W=arr.filter(d=>d[k]!=null);if(!W.length)return null;if(k==='desmat')return d3.sum(W,d=>d[k]);if(k==='dens')return d3.sum(arr,d=>d.pop)/d3.sum(arr,d=>d.area);const p=d3.sum(W,d=>d.pop);return p?d3.sum(W,d=>d[k]*d.pop)/p:null}
+function legpS(L){const m=M[cur];const k2=cur==='ivsa'?null:'ivsa';const c2=k2?'IVSA':'População';
+  const v2=a=>k2?nf(aggS(a,'ivsa'),1):nf(d3.sum(a,d=>d.pop),0),v2d=d=>k2?nf(d.ivsa,1):nf(d.pop,0);
+  const sh=t=>{if(/IVSA/.test(t))return 'IVSA';t=t.replace(/\s*\(.*?\)\s*/g,' ').trim();return t.length>22?t.slice(0,21)+'…':t};
+  let rows,title,foot;
+  if(sel){const d=by.get(sel),A=DATA.filter(x=>x.ri===d.ri);title='Comparativo municipal';
+    rows=[{n:'Região Imediata '+d.ri,v:[fmt(m,aggS(A,cur)),v2(A)],rg:1},{n:d.n,v:[fmt(m,d[cur]),v2d(d)],me:1}].concat(A.filter(x=>x.c!==sel).sort((a,b)=>b.pop-a.pop).map(x=>({n:x.n,v:[fmt(m,x[cur]),v2d(x)]})))}
+  else{title='Comparativo regional';const R=[...new Set(DATA.map(d=>d.rg))].sort((a,b)=>a.localeCompare(b,'pt'));
+    rows=[{n:'Estado de São Paulo',v:[fmt(m,aggS(DATA,cur)),v2(DATA)],rg:1}].concat(R.map(r=>{const A=DATA.filter(d=>d.rg===r);return {n:r,v:[fmt(m,aggS(A,cur)),v2(A)],me:r===reg}}))}
+  foot='Regiões: média dos municípios ponderada pela população'+(cur==='desmat'?' (desmatamento: soma)':cur==='dens'?' (densidade: população ÷ área)':'')+'. Clique num município no mapa para comparar com a sua região imediata.';
+  let colorOf;if(cur==='ivsa'){const cut=IVCL.map(c=>d3.max(DATA.filter(d=>d.cl===c),d=>d.ivsa));colorOf=v=>{const i=cut.findIndex(x=>v<=x);return L[i<0?4:i][0]}}else colorOf=v=>scale({[cur]:v});
+  LEGP(document.getElementById('legp'),{classes:L.map(l=>[l[0],String(l[1]).replace(' a ',' – ')]),note:m.d<0?'Vermelho = pior condição; amarelo = melhor.':m.d>0?'Verde-escuro = melhor condição; verde-claro = pior.':'Azul mais escuro = valores maiores.',
+   values:DATA.filter(d=>!reg||d.rg===reg).map(d=>d[cur]),colorOf,fmt:v=>fmt(m,v),unit:'municípios',
+   overlays:[['thin','#8a958f','Limite municipal'],['thick','#1d2b24','Divisa estadual'],['line','#000000','Município selecionado']],comp:{title,cols:['Município',sh(m.l),c2],rows,foot}})}
 function paint(){const L=mkScale();paths.attr('fill',f=>scale(by.get(f.properties.c))).classed('dim',f=>reg&&by.get(f.properties.c).rg!==reg).classed('sel',f=>f.properties.c===sel);
-  LEG=L;overlay();document.getElementById('leg').innerHTML='<span>Passe o mouse para ver o valor · clique para abrir a ficha · Ctrl + roda do mouse aproxima, arraste para mover</span>';}
+  LEG=L;overlay();legpS(L);document.getElementById('leg').innerHTML='<span>Passe o mouse para ver o valor · clique para abrir a ficha · Ctrl + roda do mouse aproxima, arraste para mover</span>';}
 function setInd(k){cur=k;const m=M[k];document.querySelectorAll('.ind').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
   document.getElementById('t-ind').textContent=m.l+(m.u&&m.u!=='%'&&m.u!=='R$'&&m.u!=='0–100'?' ('+m.u+')':'');document.getElementById('t-desc').textContent=m.ds;paint();ranks();if(sel)ficha()}
 function ranks(){const m=M[cur];const arr=DATA.filter(d=>d[cur]!=null&&(!reg||d.rg===reg)).sort((a,b)=>b[cur]-a[cur]);
@@ -445,7 +454,7 @@ function ficha(){const d=by.get(sel),F=document.getElementById('ficha'),m=M[cur]
 F0();function F0(){document.getElementById('ficha').innerHTML='<h2>Ficha do município</h2><p class="empty">Clique em um município no mapa, ou busque pelo nome, para abrir o mapa dele por setor censitário (como o de Tupã). A ficha mostra o tema escolhido no mapa, comparado com a mediana do estado e da região.</p>'}
 // ===== Imprimir e baixar =====
 const msg=t=>{document.getElementById('tmsg').textContent=t||''};
-function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../vendor/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('jsPDF'));document.head.appendChild(s)})}
+function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('jsPDF'));document.head.appendChild(s)})}
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function layoutSVG(){
   const m=M[cur],node=document.getElementById('map').cloneNode(true);
@@ -466,19 +475,19 @@ function layoutSVG(){
    '<text x="40" y="1132" font-size="13.5" fill="#33413a">Declinação magnética: NOAA/NCEI, World Magnetic Model WMM-2025. Dados acessados em 6 dez. 2026. Elaboração: Instituto ANAP, Associação Amigos da Natureza da Alta Paulista, Tupã-SP.</text>'+
    '<text x="40" y="1160" font-size="12" fill="#7a8780">Gerado em '+new Date().toLocaleDateString('pt-BR')+' · Atlas Socioambiental do Estado de São Paulo</text></svg>';
   return {svg:out,w:PW,h:PH}}
-function toCanvas(sc){const L=layoutSVG();const svg=L.svg;const tries=[sc,1.5,1].filter((v,i,a)=>v<=sc&&a.indexOf(v)===i);const one=s=>new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=Math.round(L.w*s);c.height=Math.round(L.h*s);const x=c.getContext("2d");if(!x)throw new Error("canvas");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);x.getImageData(0,0,1,1);URL.revokeObjectURL(u);ok(c)}catch(e){URL.revokeObjectURL(u);no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("render"))};im.src=u});return tries.reduce((p,s)=>p.catch(()=>one(s)),Promise.reject())}
+function toCanvas(sc){const L=layoutSVG();return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=L.w*sc;c.height=L.h*sc;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);ok(c)};img.onerror=()=>no(new Error('render'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(L.svg)})}
 function fname(ext){const m=M[cur];const b=('atlas-sp-'+m.k+(reg?'-'+reg:'')+(sel?'-'+by.get(sel).n:'')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9-]+/g,'-').toLowerCase();return b+'.'+ext}
 function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
-document.getElementById('b-png').onclick=async()=>{msg('Gerando imagem…');try{const c=await toCanvas(2.1);c.toBlob(b=>{dl(b?URL.createObjectURL(b):c.toDataURL('image/png'),fname('png'));msg('Imagem pronta.')},'image/png')}catch(e){msg('Não foi possível gerar a imagem.')}};
-document.getElementById('b-pdf').onclick=async()=>{msg('Gerando PDF…');try{await loadJsPDF();const c=await toCanvas(2.1);const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});doc.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,297,210);doc.save(fname('pdf'));msg('PDF pronto.')}catch(e){msg('Não foi possível gerar o PDF.')}};
-document.getElementById('b-print').onclick=async()=>{msg('Preparando impressão…');try{const c=await toCanvas(2.1);const P=document.getElementById('printimg');P.innerHTML='<img alt="" src="'+c.toDataURL('image/png')+'">';setTimeout(()=>{msg('');window.print()},150)}catch(e){msg('Não foi possível preparar a impressão.')}};
+document.getElementById('b-png').onclick=async()=>{msg('Gerando imagem…');try{const c=await toCanvas(1.5);c.toBlob(b=>{dl(URL.createObjectURL(b),fname('png'));msg('Imagem pronta.')},'image/png')}catch(e){msg('Não foi possível gerar a imagem.')}};
+document.getElementById('b-pdf').onclick=async()=>{msg('Gerando PDF…');try{await loadJsPDF();const c=await toCanvas(1.5);const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,297,210);doc.save(fname('pdf'));msg('PDF pronto.')}catch(e){msg('Não foi possível gerar o PDF.')}};
+document.getElementById('b-print').onclick=async()=>{msg('Preparando impressão…');try{const c=await toCanvas(1.5);const P=document.getElementById('printimg');P.innerHTML='<img alt="" src="'+c.toDataURL('image/png')+'">';setTimeout(()=>{msg('');window.print()},150)}catch(e){msg('Não foi possível preparar a impressão.')}};
 document.getElementById('b-det').onclick=()=>{if(!sel){msg('Clique em um município no mapa (ou busque pelo nome) para abrir o mapa por setor censitário.');return}location.href='municipio.html#'+sel};
 document.getElementById('b-fpdf').onclick=async()=>{if(!sel){msg('Escolha um município no mapa primeiro.');return}msg('Gerando ficha…');try{await loadJsPDF();const {jsPDF}=window.jspdf;const d=by.get(sel);const doc=new jsPDF({unit:'mm',format:'a4'});
   let y=18;doc.setFillColor(23,96,63);doc.rect(0,0,210,5,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(168,120,28);doc.text('INSTITUTO ANAP · ATLAS SOCIOAMBIENTAL DO ESTADO DE SÃO PAULO',15,y);
   y+=10;doc.setFontSize(20);doc.setTextColor(13,43,62);doc.text(d.n,15,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(80,90,85);
   doc.text('Região imediata de '+d.ri+' · Região intermediária de '+d.rg,15,y);y+=5;doc.text(d.pop.toLocaleString('pt-BR')+' habitantes (Censo 2022) · '+nf(d.area,0)+' km²'+(d.bio?' · '+d.bio:''),15,y);
   y+=5;doc.text('Vulnerabilidade socioambiental: '+d.cl+' ('+d.rk+'º mais vulnerável de 645) · Declinação magnética: '+dms(d.dec)+' (WMM-2025)',15,y);
-  try{const c=await toCanvas(1.6);doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',15,y+4,180,127.3);y+=136}catch(e){y+=6}
+  try{const c=await toCanvas(1);doc.addImage(c.toDataURL('image/jpeg',.85),'JPEG',15,y+4,180,127.3);y+=136}catch(e){y+=6}
   groups.forEach(gr=>{if(y>270){doc.addPage();y=18}doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(15,74,48);doc.text(gr.toUpperCase(),15,y);y+=5;
     META.filter(m=>m.g===gr).forEach(m=>{if(y>280){doc.addPage();y=18}doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(30,40,35);doc.text(m.l+(m.u&&m.u!=='%'&&m.u!=='R$'?' ('+m.u+')':''),15,y);
       doc.setFont('helvetica','bold');doc.text(fmt(m,d[m.k]),150,y,{align:'right'});doc.setFont('helvetica','normal');doc.setTextColor(110,120,115);doc.text('mediana SP: '+fmt(m,med[m.k].md),195,y,{align:'right'});y+=5.2});y+=2});

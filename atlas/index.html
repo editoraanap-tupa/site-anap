@@ -1846,9 +1846,19 @@ function scaleBar(k){
 }
 const zoom = d3.zoom().scaleExtent([.004,60]).on('zoom',e=>{ g.attr('transform',e.transform); if(window.CTXk)CTXk(e.transform.k); if(window.MTz)MTz(); placeLabels(e.transform.k); placeEq(e.transform.k); scaleBar(e.transform.k); placeBac(e.transform.k); schedUTM(); });
 svg.call(zoom);
+(function(){try{const mw=document.querySelector('.mapwrap'),lg=mw.querySelector('details.legend');if(!lg)return;
+ const P=document.createElement('div');P.className='legp tlegp';P.id='legp';
+ P.innerHTML='<div class="lp-l"><div class="lp-top"><div class="t-bins"><h4>Legenda</h4></div><div class="t-hist"></div></div><div class="lp-sec t-ov"><h4>Camadas sobrepostas</h4><div class="t-ovi"></div></div></div><div class="lp-r"><h4>Comparativo por distrito</h4></div>';
+ const $=id=>document.getElementById(id);['bins','hint','ramp'].forEach(i=>$(i)&&P.querySelector('.t-bins').appendChild($(i)));
+ P.querySelector('.t-hist').appendChild($('hist'));lg.querySelectorAll('.hidleg').forEach(h=>P.querySelector('.t-ovi').appendChild(h));
+ const ch=document.querySelector('.cmp-h');if(ch)ch.remove();P.querySelector('.lp-r').appendChild($('cmp'));
+ mw.after(P);lg.remove();try{drawHist()}catch(e){}
+ let rw=0;new ResizeObserver(()=>{const w=$('hist').clientWidth;if(Math.abs(w-rw)>4){rw=w;try{drawHist()}catch(e){}}}).observe(P.querySelector('.t-hist'));
+ new MutationObserver(()=>{const ov=P.querySelector('.t-ov');ov.hidden=![...P.querySelectorAll('.t-ovi .hidleg')].some(h=>!h.hidden)}).observe(P.querySelector('.t-ovi'),{attributes:true,subtree:true});
+}catch(e){console.warn(e)}})();
 window.MTi=MT({svg,ZB:zoom,host:document.querySelector('.mapwrap'),getZT:()=>d3.zoomTransform(svg.node()),getProj:()=>proj,getZoomG:()=>g,
  layersEl:()=>{document.querySelector('[data-pane=cam]')?.click();return document.querySelector('.side')},searchEl:()=>document.getElementById('q'),fsEl:()=>document.querySelector('.mapcard'),
- legend:b=>{const l=document.querySelector('.mapwrap .legend');if(l){l.hidden=!l.hidden;b.setAttribute('aria-pressed',String(l.hidden))}},
+ legend:b=>{const l=document.getElementById('legp');if(l){l.hidden=!l.hidden;b.setAttribute('aria-pressed',String(l.hidden))}},
  grid:b=>{const u=document.getElementById('utm-on');if(u){u.click();b.setAttribute('aria-pressed',String(u.checked))}},
  mountT:'Imagens de fundo: vegetação, temperatura, inundação, solos',mount:say=>{document.querySelector('[data-pane=cam]')?.click();const s=document.querySelector('.side');s.scrollIntoView({behavior:'smooth',block:'center'});s.classList.remove('mt-flash');void s.offsetWidth;s.classList.add('mt-flash');say('Escolha a imagem de fundo na aba <b>Camadas</b>, à esquerda.')},
  globeT:'Ver o entorno: municípios vizinhos, rios, estado e Brasil',globe:()=>svg.transition().duration(700).call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(.03).translate(-W/2,-H/2)),
@@ -3284,4 +3294,6 @@ window.addEventListener('resize',()=>{ drawHist(); scaleBar(d3.zoomTransform(svg
 
 
 
+<style>.tlegp .bin{display:flex;align-items:center;gap:6px}.tlegp .sw{width:15px;height:15px;border-radius:2px;border:1px solid var(--line);flex:none}.tlegp .bins{display:grid;gap:5px 14px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));font-size:13px}.tlegp .hint{margin-top:8px;font-size:12.5px;color:var(--muted)}.tlegp #hist{height:80px}.tlegp .t-ovi{display:flex;flex-direction:column;gap:6px}.tlegp .hidleg{font-size:13px;color:var(--fg)}.tlegp .cmp{margin-top:0}.tlegp .cmp td:first-child,.tlegp .cmp th:first-child{text-align:left}.tlegp .lp-r{background:var(--panel)}.tlegp{background:var(--panel);border-color:var(--line)}.tlegp h4{color:var(--muted)}.tlegp .ramp{margin-top:6px}</style>
+<script src="../atlas-sp/legp.js"></script>
 </body></html>

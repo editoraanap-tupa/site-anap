@@ -14,6 +14,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="../atlas-sp/legp.js"></script>
 <script src="../vendor/d3.min.js"></script>
 <style>
 :root{--g:#17603f;--g2:#0f4a30;--navy:#0d2b3e;--gold:#a8781c;--ink:#14231b;--mut:#5d6b64;--line:#e2e7e3;--bg:#f4f6f3;--f-d:'Source Serif 4',Georgia,serif;--f-b:Inter,system-ui,sans-serif}
@@ -113,6 +114,7 @@ details.outros{margin-top:1rem;border-top:1px solid var(--line);padding-top:.6re
       <span class="tmsg" id="tmsg"></span>
     </div>
     <svg id="map" viewBox="0 0 900 760" role="img" aria-label="Mapa"></svg>
+    <div id="legp"></div>
     <div class="hint">Passe o mouse para ver o valor · clique para abrir a ficha · clique num estado do mapa do Brasil para recortá-lo · Ctrl + roda do mouse aproxima</div>
   </section>
   <aside class="card ficha" id="ficha"></aside>
@@ -252,6 +254,7 @@ function init(){rw(BR);rw(EST);
  svg.append('rect').attr('x',FR.x).attr('y',FR.y).attr('width',FR.w).attr('height',FR.h).attr('fill','#eef3f6');
  z=svg.append('g').attr('clip-path','url(#cf)').append('g');gG=z.append('g').attr('class','mt-grid');gU=z.append('g');gM=z.append('g');gS=z.append('g');ov=svg.append('g');
  svg.call(ZB.scaleExtent([1,30]).translateExtent([[0,0],[W,H]]).filter(e=>e.type==='wheel'?e.ctrlKey||e.metaKey:!e.button&&e.type!=='touchstart'||(e.touches&&e.touches.length>1)).on('zoom',e=>{ZT=e.transform;z.attr('transform',ZT);if(window.MTz)MTz();gU.selectAll('text.cx').attr('font-size',13/ZT.k).attr('stroke-width',3.5/ZT.k);gM.selectAll('path').attr('stroke-width',(uf?.4:.15)/ZT.k);gU.selectAll('path').attr('stroke-width',1.1/ZT.k);gG.select('path').attr('stroke-width',.5/ZT.k);overlay()}));
+ svg.node().classList.add('mt-noleg');
  window.MTi=MT({svg,ZB,getZT:()=>ZT,getProj:()=>proj,getZoomG:()=>z,layersEl:()=>document.querySelector('.side'),searchEl:()=>$('q'),fsEl:()=>document.querySelector('.mapbox'),
   globeT:'Ver o Brasil inteiro',globe:()=>{$('uf').value='';setUF('')},
   mountT:'Imagens de satélite, relevo e solos (mapa do município)',mount:say=>{if(sel&&sel.properties.cod_uf==='35')location.href='../atlas-sp/municipio.html#'+sel.properties.cod_ibge;else say('As imagens de satélite, o relevo (inundação) e os solos ficam no mapa por setor censitário dos municípios de São Paulo. Escolha um município paulista e clique aqui de novo.')}});
@@ -286,10 +289,30 @@ function mkScale(){const m=M[cur],vals=feats.map(f=>val(f.properties,cur)).filte
  if(cur==='ivsa'){col=p=>{const i=IVCL.indexOf(cls(p));return i<0?null:BAD[i]};LEG=IVCL.map((c,i)=>[BAD[i],c]);return}
  const qs=[...new Set([.2,.4,.6,.8].map(p=>d3.quantile(vals,p)))],ed=[vals[0],...qs,vals[vals.length-1]],ix=i=>r[Math.round(i*(4/Math.max(1,qs.length)))];
  col=p=>{const v=val(p,cur);return v==null?null:ix(d3.bisectRight(qs,v))};LEG=[];for(let i=0;i<ed.length-1;i++)LEG.push([ix(i),fmt(m,ed[i])+' a '+fmt(m,ed[i+1])])}
+function aggB(P,k){const SUMK=/^prodes|^focos_media/;if(SUMK.test(k))return d3.sum(P,p=>p[k]||0);if(k==='dens'){const a=d3.sum(P,p=>p.dens>0?p.pop/p.dens:0);return a?d3.sum(P,p=>p.pop)/a:null}
+ const W=P.filter(p=>val(p,k)!=null),t=d3.sum(W,p=>p.pop);return t?d3.sum(W,p=>val(p,k)*p.pop)/t:null}
+function legpB(){const m=M[cur],k2=cur==='ivsa'?null:'ivsa',c2=k2?'IVSA':'População',P=feats.map(f=>f.properties);
+ const sh=t=>{if(/IVSA/.test(t))return 'IVSA';t=t.replace(/\s*\(.*?\)\s*/g,' ').trim();return t.length>22?t.slice(0,21)+'…':t};
+ const r2=A=>k2?nf(aggB(A,'ivsa'),1):nf(d3.sum(A,p=>p.pop),0),d2=p=>k2?nf(val(p,'ivsa'),1):nf(p.pop,0);
+ const grp=(A,key)=>{const G=d3.group(A,p=>p[key]);return [...G].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'pt'))};
+ let rows,title,c0='Município';
+ if(!uf){title='Comparativo por estado';c0='Unidade';const nm=Object.fromEntries(EST.features.map(f=>[f.properties.cod_uf,f.properties.nm_uf]));
+  rows=[{n:'Brasil',v:[fmt(m,aggB(P,cur)),r2(P)],rg:1}].concat(grp(P,'cod_uf').map(([c,A])=>({n:nm[c]||c,v:[fmt(m,aggB(A,cur)),r2(A)]})).sort((a,b)=>a.n.localeCompare(b.n,'pt')))}
+ else if(sel&&sel.properties.nm_rgi){const p0=sel.properties,A=P.filter(p=>p.nm_rgi===p0.nm_rgi);title='Comparativo municipal';
+  rows=[{n:'Região Imediata '+p0.nm_rgi,v:[fmt(m,aggB(A,cur)),r2(A)],rg:1},{n:p0.municipio,v:[fmt(m,val(p0,cur)),d2(p0)],me:1}].concat(A.filter(p=>p!==p0).sort((a,b)=>b.pop-a.pop).map(p=>({n:p.municipio,v:[fmt(m,val(p,cur)),d2(p)]})))}
+ else{const st=EST.features.find(f=>f.properties.cod_uf===uf).properties;title='Comparativo regional';c0='Região intermediária';
+  rows=[{n:st.nm_uf,v:[fmt(m,aggB(P,cur)),r2(P)],rg:1}].concat(grp(P,'nm_rgint').filter(g=>g[0]).map(([r,A])=>({n:r,v:[fmt(m,aggB(A,cur)),r2(A)],me:sel&&sel.properties.nm_rgint===r})))}
+ const vals=P.map(p=>val(p,cur));let colorOf;
+ if(cur==='ivsa'){const cut=IVCL.map(c=>d3.max(P.filter(p=>cls(p)===c),p=>val(p,'ivsa')));colorOf=v=>{const i=cut.findIndex(x=>x!=null&&v<=x);return BAD[i<0?4:i]}}else colorOf=v=>col(Object.assign({},{[cur]:v}));
+ LEGP($('legp'),{classes:LEG.map(l=>[l[0],String(l[1]).replace(' a ',' – ')]).concat(P.some(p=>val(p,cur)==null)?[['#d0d5d9','sem dado']]:[]),
+  note:m.d<0?'Vermelho = pior condição; amarelo = melhor.':m.d>0?'Verde-escuro = melhor condição; verde-claro = pior.':'Azul mais escuro = valores maiores.',
+  values:vals,colorOf,fmt:v=>fmt(m,v),unit:'municípios',
+  overlays:[['thin','#8a958f','Limite municipal'],['thick','#1d2b24','Divisa estadual']].concat(uf?[['fill','#e7eae6','Estados vizinhos']]:[]).concat(sel?[['line','#000000','Município selecionado']]:[]),
+  comp:{title,cols:[c0,sh(m.l),c2],rows,foot:(uf?'':'IVSA nacional. ')+'Agregados: média dos municípios ponderada pela população (focos e desmatamento: soma; densidade: população ÷ área).'+(uf&&!sel?' Clique num município para compará-lo com a sua região imediata.':'')}})}
 function paint(){mkScale();const m=M[cur];document.querySelectorAll('.ind').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));
  gM.selectAll('path.m').attr('fill',f=>col(f.properties)||'url(#hatch)');
  gS.selectAll('*').remove();if(sel)gS.append('path').datum(sel).attr('d',path).attr('fill','none').attr('stroke','#000').attr('stroke-width',2.2/ZT.k);
- $('t-ind').textContent=m.l+(m.u&&!/%|R\$/.test(m.u)?' ('+m.u+')':'');$('t-desc').textContent=m.ds;overlay()}
+ $('t-ind').textContent=m.l+(m.u&&!/%|R\$/.test(m.u)?' ('+m.u+')':'');$('t-desc').textContent=m.ds;overlay();legpB()}
 function edgeTicks(){const out=[];const t=ZT;const P=(lo,la)=>{const q=proj([lo,la]);return [t.applyX(q[0]),t.applyY(q[1])]};const st=uf?1:5;
  for(let lo=-80;lo<=-30;lo+=st){let prev=null;for(let la=10;la>=-38;la-=.05){const p=P(lo,la);if(prev){for(const [yE,side] of [[FR.y,'t'],[FR.y+FR.h,'b']])if((prev[1]-yE)*(p[1]-yE)<=0&&p[0]>FR.x+16&&p[0]<FR.x+FR.w-16)out.push({x:p[0],y:yE,s:side,t:Math.abs(lo)+'°O'})}prev=p}}
  for(let la=10;la>=-38;la-=st){let prev=null;for(let lo=-80;lo<=-30;lo+=.05){const p=P(lo,la);if(prev){for(const [xE,side] of [[FR.x,'l'],[FR.x+FR.w,'r']])if((prev[0]-xE)*(p[0]-xE)<=0&&p[1]>FR.y+16&&p[1]<FR.y+FR.h-16)out.push({x:xE,y:p[1],s:side,t:(la===0?'0°':Math.abs(la)+'°'+(la<0?'S':'N'))})}prev=p}}
