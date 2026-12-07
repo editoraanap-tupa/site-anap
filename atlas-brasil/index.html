@@ -14,7 +14,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="../vendor/d3.min.js"></script>
 <style>
 :root{--g:#17603f;--g2:#0f4a30;--navy:#0d2b3e;--gold:#a8781c;--ink:#14231b;--mut:#5d6b64;--line:#e2e7e3;--bg:#f4f6f3;--f-d:'Source Serif 4',Georgia,serif;--f-b:Inter,system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;font-family:var(--f-b);color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}a{color:var(--g)}
@@ -232,7 +232,7 @@ const ufcache={};
 const val=(p,k)=>k==='ivsa'?(uf?p.ivsa_uf:p.ivsa_br):p[k];
 const cls=p=>uf?p.ivsa_uf_classe:p.ivsa_br_classe;
 const fmt=(m,v)=>v==null?'sem dado':m.u==='R$'?'R$ '+nf(v,0):nf(v,m.dec)+(m.u==='%'||m.u==='% do território'?'%':'');
-Promise.all(['data/brasil/municipios_simplificado.geojson','data/brasil/estados.geojson','data/brasil/meta.json'].map(u=>fetch(u).then(r=>r.json()))).then(async([a,b,c])=>{BR=a;EST=b;META=c;
+Promise.all(['data/brasil/municipios.json','data/brasil/estados.geojson','data/brasil/meta.json'].map(u=>fetch(u).then(r=>r.json()))).then(async([a,b,c])=>{BR=a;EST=b;META=c;
  try{DECL=await fetch('data/brasil/declinacao.json').then(r=>r.ok?r.json():null)}catch(e){}
  init()}).catch(e=>{$('load').textContent='Não foi possível carregar o mapa ('+e.message+').'});
 function rw(fc){fc.features.forEach(f=>{const g=f.geometry;if(!g)return;if(d3.geoArea(f)>2*Math.PI){if(g.type==='Polygon')g.coordinates.forEach(r=>r.reverse());else g.coordinates.forEach(p=>p.forEach(r=>r.reverse()))}});return fc}
@@ -337,7 +337,7 @@ function ficha(){const F=$('ficha');if(!sel){F.innerHTML='<h2>Ficha do municípi
 function D0(p){const f=feats.find(x=>x.properties.cod_ibge===p.cod_ibge);if(!f)return '';const c=d3.geoCentroid(f);const d=decl(c[0],c[1]);return d==null?'':dms(d)+' (WMM-2025)'}
 // exportar
 const msg=t=>$('tmsg').textContent=t||'';
-function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('jsPDF'));document.head.appendChild(s)})}
+function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../vendor/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('jsPDF'));document.head.appendChild(s)})}
 function layout(){const node=$('map').cloneNode(true);node.setAttribute('x',30);node.setAttribute('y',105);node.setAttribute('width',1110);node.setAttribute('height',937);
  const PW=1684,PH=1191,m=M[cur],st=uf?EST.features.find(f=>f.properties.cod_uf===uf).properties:null;
  let side='<text x="1180" y="150" font-size="14" font-weight="700" fill="#a8781c" letter-spacing="1">RECORTE</text><text x="1180" y="184" font-size="26" font-weight="700" fill="#0d2b3e">'+esc(st?st.nm_uf:'Brasil')+'</text><text x="1180" y="210" font-size="14" fill="#5d6b64">'+feats.length.toLocaleString('pt-BR')+' municípios</text>';
@@ -353,9 +353,9 @@ function layout(){const node=$('map').cloneNode(true);node.setAttribute('x',30);
 function toCanvas(sc){const L=layout();return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=L.w*sc;c.height=L.h*sc;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c)};im.onerror=()=>no(new Error('render'));im.src=URL.createObjectURL(new Blob([L.svg],{type:'image/svg+xml'}))})}
 const fname=e=>('atlas-brasil-'+(uf?EST.features.find(f=>f.properties.cod_uf===uf).properties.sigla_uf+'-':'')+cur).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9-]+/g,'-').toLowerCase()+'.'+e;
 const dl=(u,n)=>{const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove()};
-$('b-png').onclick=async()=>{msg('Gerando imagem…');try{const c=await toCanvas(1.5);c.toBlob(b=>{dl(URL.createObjectURL(b),fname('png'));msg('Imagem pronta.')})}catch(e){msg('Não foi possível gerar a imagem.')}};
-$('b-pdf').onclick=async()=>{msg('Gerando PDF…');try{await loadJsPDF();const c=await toCanvas(1.5);const d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});d.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,297,210);d.save(fname('pdf'));msg('PDF pronto.')}catch(e){msg('Não foi possível gerar o PDF.')}};
-$('b-print').onclick=async()=>{msg('Preparando impressão…');try{const c=await toCanvas(1.5);$('printimg').innerHTML='<img alt="" src="'+c.toDataURL('image/png')+'">';setTimeout(()=>{msg('');print()},150)}catch(e){msg('Não foi possível preparar a impressão.')}};
+$('b-png').onclick=async()=>{msg('Gerando imagem…');try{const c=await toCanvas(2.1);c.toBlob(b=>{dl(URL.createObjectURL(b),fname('png'));msg('Imagem pronta.')})}catch(e){msg('Não foi possível gerar a imagem.')}};
+$('b-pdf').onclick=async()=>{msg('Gerando PDF…');try{await loadJsPDF();const c=await toCanvas(2.1);const d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});d.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,297,210);d.save(fname('pdf'));msg('PDF pronto.')}catch(e){msg('Não foi possível gerar o PDF.')}};
+$('b-print').onclick=async()=>{msg('Preparando impressão…');try{const c=await toCanvas(2.1);$('printimg').innerHTML='<img alt="" src="'+c.toDataURL('image/png')+'">';setTimeout(()=>{msg('');print()},150)}catch(e){msg('Não foi possível preparar a impressão.')}};
 })();
 </script>
 </body>
