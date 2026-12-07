@@ -5,7 +5,7 @@ try{(function(){
   function render(){ list=G.filter(function(g){return !cat||g.c===cat;});
     if (grid) grid.innerHTML =list.slice(0,shown).map(function(g,i){return '<button type="button" class="memo-it'+(i%7===0?' big':'')+'" data-i="'+i+'"><img src="'+g.s+'" alt="'+g.t.replace(/"/g,"&quot;")+'" loading="lazy"><span>'+g.t+'</span></button>';}).join("");
     document.getElementById("memo-more").hidden=list.length<=shown; }
-  function open(i){cur=(i+list.length)%list.length;var g=list[cur];document.getElementById("memo-img").src=g.s;document.getElementById("memo-img").alt=g.t;document.getElementById("memo-cap").textContent=g.t+" · Acervo ANAP";if(!lb.open)lb.showModal();}
+  function open(i){cur=(i+list.length)%list.length;var g=list[cur];document.getElementById("memo-img").src=g.s;var dl=document.getElementById("memo-dl");if(dl)dl.href=g.s;document.getElementById("memo-img").alt=g.t;document.getElementById("memo-cap").textContent=g.t+" · Acervo ANAP";if(!lb.open)lb.showModal();}
   grid.addEventListener("click",function(e){var b=e.target.closest(".memo-it");if(b)open(+b.dataset.i);});
   document.querySelectorAll(".memo-chips button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll(".memo-chips button").forEach(function(x){x.setAttribute("aria-pressed",x===b);});cat=b.dataset.c;shown=24;render();});});
   (document.getElementById("memo-more")||document.createElement("i")).addEventListener("click",function(){shown+=24;render();});

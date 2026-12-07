@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="css/extra.css"></head>
 <body>
 <script src="js/nav.js"></script>
+<script src="js/imgs.js"></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
@@ -87,7 +88,7 @@
 
 <main id="inicio">
 <div class="page" data-page="contato" id="p-contato">
-  <header class="page-hero"><img class="ph-bg" src="img/anap/floresta-neblina.jpg" alt="" fetchpriority="low">
+  <header class="page-hero"><img class="ph-bg" src="img/anap/floresta-neblina.jpg" srcset="img/anap/floresta-neblina.w800.webp 800w, img/anap/floresta-neblina.webp 1600w" sizes="100vw" alt="" fetchpriority="low">
     <div class="wrap"><nav class="crumbs" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">/</span>Contato</nav><h1>Contato</h1><p>Eventos, publicações, parcerias e associação: fale com a equipe da ANAP.</p></div>
   </header>
   <section id="contato" aria-labelledby="contato-h">
@@ -105,7 +106,7 @@
           <div class="channel"><svg aria-hidden="true"><use href="#i-clock"/></svg><span class="k">Atendimento</span><span class="v">Segunda a sexta, das 9h às 18h</span></div>
         </div>
       </div>
-      <figure class="contact-photo"><img src="img/anap/hero-araras.jpg" alt="Casal de araras-azuis em meio à vegetação" loading="lazy"><figcaption>ANAP · pela natureza, desde 2003</figcaption></figure>
+      <figure class="contact-photo"><img src="img/anap/hero-araras.jpg" srcset="img/anap/hero-araras.w800.webp 800w, img/anap/hero-araras.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw" alt="Casal de araras-azuis em meio à vegetação" loading="lazy"><figcaption>ANAP · pela natureza, desde 2003</figcaption></figure>
     </div>
   </section>
 </div>
@@ -180,7 +181,7 @@
 <script src="js/site-03.js"></script>
 <script src="js/site-04.js"></script>
 <script src="js/site-05.js"></script>
-<dialog class="ph-zoom" id="ph-zoom" aria-label="Foto ampliada"><img id="phz-img" src="" alt=""><div class="fz-bar"><span id="phz-cap"></span><button type="button" id="phz-close">Fechar</button></div></dialog>
+<dialog class="ph-zoom" id="ph-zoom" aria-label="Foto ampliada"><img id="phz-img" src="" alt=""><div class="fz-bar"><span id="phz-cap"></span><span class="fz-act"><a id="phz-dl" href="" download>Baixar foto</a><button type="button" id="phz-close">Fechar</button></span></div></dialog>
 <script src="js/site-06.js"></script>
 
 <script src="js/site-07.js"></script>

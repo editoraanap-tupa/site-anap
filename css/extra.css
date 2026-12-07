@@ -68,3 +68,9 @@
 
 /* --- Transição entre páginas --- */
 @view-transition{navigation:auto}
+
+/* Baixar foto em qualidade total (lightbox) */
+.fz-act{display:flex;gap:.5rem;align-items:center}
+#phz-dl,.memo-dl{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border-radius:6px;border:1px solid rgb(255 255 255/.4);color:#fff;text-decoration:none;font-weight:600}
+.memo-dl{margin-left:.6rem;min-height:36px}
+#phz-dl:hover,.memo-dl:hover{background:rgb(255 255 255/.12)}
