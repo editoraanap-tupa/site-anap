@@ -5,14 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="img/anap/logo-anap.jpg">
 <title>Eventos · ANAP</title>
-<meta name="description" content="Associação Amigos da Natureza da Alta Paulista (ANAP). Desde 2003 em Tupã-SP: eventos científicos, publicações de acesso aberto, educação ambiental e pesquisa pelo meio ambiente.">
+<meta name="description" content="Calendário e histórico dos eventos científicos da ANAP: Congresso Latino-americano de Desenvolvimento Sustentável, Simpósio Brasileiro de Águas Urbanas, fóruns e anais.">
+<link rel="canonical" href="https://amigosdanatureza.org/eventos.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amigos da Natureza – ANAP">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Eventos · ANAP">
+<meta property="og:description" content="Calendário e histórico dos eventos científicos da ANAP: Congresso Latino-americano de Desenvolvimento Sustentável, Simpósio Brasileiro de Águas Urbanas, fóruns e anais.">
+<meta property="og:url" content="https://amigosdanatureza.org/eventos.html">
+<meta property="og:image" content="https://amigosdanatureza.org/img/og/eventos.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#17603f">
+<link rel="apple-touch-icon" href="img/anap/logo-anap.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Public+Sans:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/extra.css"></head>
+<link rel="stylesheet" href="css/extra.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Event", "name": "IV Simpósio Brasileiro de Águas Urbanas", "startDate": "2026-12-09", "endDate": "2026-12-11", "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "VirtualLocation", "url": "https://www.even3.com.br/iv-simposio-brasileiro-de-aguas-urbanas-744462/"}, "image": "https://amigosdanatureza.org/img/anap/cidade-rio.jpg", "description": "Recursos hídricos, drenagem, saneamento e a gestão das águas nas cidades brasileiras.", "organizer": {"@type": "NGO", "name": "Associação Amigos da Natureza da Alta Paulista (ANAP)", "url": "https://amigosdanatureza.org/"}}</script>
+</head>
 <body>
 <script src="js/nav.js"></script>
+<script src="js/imgs.js"></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
@@ -74,7 +89,7 @@
 
 <main id="inicio">
 <div class="page" data-page="eventos" id="p-eventos">
-  <header class="page-hero"><img class="ph-bg" src="img/anap/auditorio.jpg" alt="" fetchpriority="low">
+  <header class="page-hero"><img class="ph-bg" src="img/anap/auditorio.jpg" srcset="img/anap/auditorio.w800.webp 800w, img/anap/auditorio.webp 1600w" sizes="100vw" alt="" fetchpriority="low">
     <div class="wrap"><nav class="crumbs" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">/</span>Eventos</nav><h1>Eventos</h1><p>Congressos, simpósios e fóruns científicos online, com chamadas de trabalhos, certificados e anais publicados.</p></div>
   </header>
   <section class="events" id="eventos" aria-labelledby="ev-h">
@@ -118,7 +133,7 @@
       <div class="memo-more"><button type="button" class="btn ghost" id="memo-more">Ver mais fotos</button></div>
     </div>
     <dialog class="memo-lb" id="memo-lb" aria-label="Foto ampliada">
-      <figure><img id="memo-img" src="" alt=""><figcaption id="memo-cap"></figcaption></figure>
+      <figure><img id="memo-img" src="" alt=""><figcaption><span id="memo-cap"></span> <a class="memo-dl" id="memo-dl" href="" download>Baixar foto</a></figcaption></figure>
       <button type="button" class="memo-x" id="memo-x" aria-label="Fechar">×</button>
       <button type="button" class="memo-nav prev" id="memo-prev" aria-label="Foto anterior">‹</button>
       <button type="button" class="memo-nav next" id="memo-next" aria-label="Próxima foto">›</button>
@@ -141,7 +156,7 @@
               <button class="icon-btn" id="cal-next" type="button" aria-label="Próximo mês"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
             </div>
           </div>
-          <div class="cal-grid" id="cal-grid" role="grid" aria-labelledby="cal-title"></div>
+          <div class="cal-grid" id="cal-grid" role="group" aria-labelledby="cal-title"></div>
           <div class="cal-legend" id="cal-legend"></div>
         </div>
         <div class="agenda-list" id="agenda-list" aria-live="polite"></div>
@@ -216,7 +231,7 @@
           <li><a href="sobre.html#associacao">Quem somos</a></li>
           <li><a href="#diretoria">Diretoria</a></li>
           <li><a href="sobre.html#departamentos">Departamentos</a></li>
-          <li><a href="contato.html">Participe</a></li>
+          <li><a href="contato.html">Fale conosco</a></li>
           <li><a href="contato.html#contato">Contato</a></li>
           <li><a href="https://www.youtube.com/@anaptupa" target="_blank" rel="noopener">Palestras</a></li>
         </ul>
@@ -234,7 +249,7 @@
 <script src="js/site-03.js"></script>
 <script src="js/site-04.js"></script>
 <script src="js/site-05.js"></script>
-<dialog class="ph-zoom" id="ph-zoom" aria-label="Foto ampliada"><img id="phz-img" src="" alt=""><div class="fz-bar"><span id="phz-cap"></span><button type="button" id="phz-close">Fechar</button></div></dialog>
+<dialog class="ph-zoom" id="ph-zoom" aria-label="Foto ampliada"><img id="phz-img" src="" alt=""><div class="fz-bar"><span id="phz-cap"></span><span class="fz-act"><a id="phz-dl" href="" download>Baixar foto</a><button type="button" id="phz-close">Fechar</button></span></div></dialog>
 <script src="js/site-06.js"></script>
 
 <script src="js/site-07.js"></script>
