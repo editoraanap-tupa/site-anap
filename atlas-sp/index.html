@@ -469,7 +469,7 @@ function layoutSVG(){
    '<rect width="'+PW+'" height="'+PH+'" fill="#fff"/><rect x="0" y="0" width="'+PW+'" height="8" fill="#17603f"/>'+
    '<text x="40" y="52" font-size="15" font-weight="700" fill="#a8781c" letter-spacing="1.5">INSTITUTO ANAP · ATLAS SOCIOAMBIENTAL DO ESTADO DE SÃO PAULO</text>'+
    '<text x="40" y="92" font-size="32" font-weight="700" fill="#0d2b3e">'+esc(m.l)+(reg?' · Região de '+esc(reg):'')+'</text>'+
-   new XMLSerializer().serializeToString(node).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')+side+
+   new XMLSerializer().serializeToString(node).replace(/^<svg(?![^>]*\sxmlns=)/,'<svg xmlns="http://www.w3.org/2000/svg"')+side+
    '<line x1="40" y1="1080" x2="'+(PW-40)+'" y2="1080" stroke="#d7dfda"/>'+
    '<text x="40" y="1108" font-size="13.5" fill="#33413a">Fontes: IBGE, Censo Demográfico 2022 e malha municipal; MapBiomas, Coleção 11; INPE, Programa Queimadas; Ministério da Saúde, DATASUS (SIH, SINAN, CNES); Ministério das Cidades, SINISA 2024.</text>'+
    '<text x="40" y="1132" font-size="13.5" fill="#33413a">Declinação magnética: NOAA/NCEI, World Magnetic Model WMM-2025. Dados acessados em 6 dez. 2026. Elaboração: Instituto ANAP, Associação Amigos da Natureza da Alta Paulista, Tupã-SP.</text>'+
