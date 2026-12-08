@@ -676,7 +676,7 @@ body.pdfmode .hlp{display:none!important}
     <h1>Atlas Socioambiental de <span class="gold">Tupã</span><small>Município de Tupã · São Paulo</small></h1>
     <p class="lede">Quem mora onde, com que saneamento, renda, verde e calor, e quem vive perto dos rios, ribeirões e córregos que cortam Tupã, na sede e nos distritos de Parnaso, Universo e Varpa. <b>Escolha um indicador e clique num setor</b>: a ficha abre ao lado e os indicadores por tema logo abaixo do mapa; governança, ODS, meio físico, saúde, tabelas e metodologia ficam em páginas próprias no menu.</p>
     <div class="credits">
-      <div><div class="ck">Elaboração</div><div class="cv">Prof. Dr. Ricardo Miranda dos Santos<br>Profa. Dra. Sandra Medina Benini</div></div>
+      <div><div class="ck">Elaboração</div><div class="cv">Profa. Dra. Sandra Medina Benini<br>Prof. Dr. Ricardo Miranda dos Santos</div></div>
       <div><div class="ck">Realização</div><div class="cv">Instituto ANAP<span>Atlas digital interativo com dados públicos oficiais e método aberto, 2026</span></div></div>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -1414,20 +1414,20 @@ body.pdfmode .hlp{display:none!important}
     <div>
       <h3>Elaboração</h3>
       <div class="people">
-        <div class="person"><div class="av">RM</div><div><b>Prof. Dr. Ricardo Miranda dos Santos</b><span>Elaboração</span></div></div>
         <div class="person"><div class="av">SB</div><div><b>Profa. Dra. Sandra Medina Benini</b><span>Elaboração</span></div></div>
+        <div class="person"><div class="av">RM</div><div><b>Prof. Dr. Ricardo Miranda dos Santos</b><span>Elaboração</span></div></div>
       </div>
       <h3 style="margin-top:16px">Realização</h3>
       <p><span class="pbadge">Instituto ANAP</span></p>
       <p>Projeto do Instituto ANAP · Tupã, São Paulo.</p>
       <h3 style="margin-top:16px">Como citar</h3>
-      <div class="cite">SANTOS, Ricardo Miranda dos; BENINI, Sandra Medina. <b>Atlas Socioambiental de Tupã</b>. Tupã: Instituto ANAP, 2026. Atlas digital interativo.</div>
+      <div class="cite">BENINI, Sandra Medina; SANTOS, Ricardo Miranda dos. <b>Atlas Socioambiental de Tupã</b>. Tupã: Instituto ANAP, 2026. Atlas digital interativo.</div>
     </div>
   </div>
 </section>
 <div class="pnav"><a class="pv" href="#formulas"><small>← Anterior</small>Metodologia detalhada</a><a class="nx" href="#mapa"><small>Próxima →</small>Mapa interativo</a></div>
 </div>
-<footer><span class="inst-f"><span class="pbadge">Instituto ANAP</span><span>Atlas Socioambiental de Tupã · Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini</span></span><span>Fontes: IBGE (Censo 2022, CNEFE, BDiA, bacias); MapBiomas; ANA/UFRGS (ANADEM); Copernicus; USGS; CNES e DATASUS; OpenStreetMap · Versão de 01/10/2026</span></footer>
+<footer><span class="inst-f"><span class="pbadge">Instituto ANAP</span><span>Atlas Socioambiental de Tupã · Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos</span></span><span>Fontes: IBGE (Censo 2022, CNEFE, BDiA, bacias); MapBiomas; ANA/UFRGS (ANADEM); Copernicus; USGS; CNES e DATASUS; OpenStreetMap · Versão de 01/10/2026</span></footer>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="../vendor/d3.min.js"></script><script src="../vendor/baixar.js"></script>
@@ -1914,7 +1914,7 @@ function fontesTxt(){
   if(on('utm-on')) f.push('Grade UTM: SIRGAS 2000, fuso 22 S'+(utmStep?`, intervalo de ${utmStep>=1000?ptBR(String(utmStep/1000))+' km':utmStep+' m'}`:''));
   return f;
 }
-function setFontes(){ const el=document.getElementById('mapfontes'); if(el) el.innerHTML='<b>Fontes:</b> '+fontesTxt().map(esc).join(' · ')+' · Elaboração: Santos &amp; Benini · Instituto ANAP (2026).'; }
+function setFontes(){ const el=document.getElementById('mapfontes'); if(el) el.innerHTML='<b>Fontes:</b> '+fontesTxt().map(esc).join(' · ')+' · Elaboração: Benini &amp; Santos · Instituto ANAP (2026).'; }
 document.getElementById('pane-cam').addEventListener('change',()=>setTimeout(setFontes,0));
 function render(){
   build(); const i=byK[st.ind];
@@ -2749,7 +2749,7 @@ async function composeMap(){
   ctx.fillStyle='#56607a'; ctx.font='18px Arial'; ctx.textAlign='left';
   const foot=[...wrapText(ctx,'Fontes: '+fontesTxt().join(' · ')+'.', PW-2*PM)],
     foot2=[
-    `Projeção de Mercator, datum WGS 84. IVSA com os pesos padrão do Atlas. Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini · Instituto ANAP. Mapa gerado em ${hoje()}.`];
+    `Projeção de Mercator, datum WGS 84. IVSA com os pesos padrão do Atlas. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos · Instituto ANAP. Mapa gerado em ${hoje()}.`];
   foot.push(...foot2); const lh=foot.length>2?21:26; if(foot.length>2) ctx.font='16px Arial'; foot.forEach((t,j)=>ctx.fillText(t, PM, PH-PM+4+j*lh));
   return cv;
 }
@@ -2784,7 +2784,7 @@ function methodPDF(){
   const h2=t=>{ need(40); y-=10; para(t,{size:14,bold:true,gap:6}); ops.push(`1 0.75 0 RG 2 w ${M} ${y+2} m ${M+40} ${y+2} l S`); y-=6; };
   para('ATLAS SOCIOAMBIENTAL DE TUPÃ · INSTITUTO ANAP',{size:9,bold:true,color:'0.04 0.42 0.35',gap:2});
   para('Metodologia, fontes e dicionário de indicadores',{size:20,bold:true,gap:4});
-  para(`Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini · Instituto ANAP`,{size:9.5,bold:true,color:'0.08 0.13 0.12',gap:2});
+  para(`Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos · Instituto ANAP`,{size:9.5,bold:true,color:'0.08 0.13 0.12',gap:2});
   para('Projeto do Instituto ANAP. Atlas digital interativo do município de Tupã (SP), com indicadores por setor censitário do Censo 2022, camadas ambientais, governança territorial, ODS e saúde ambiental.',{size:9,color:'0.34 0.40 0.37',gap:2});
   para(`Documento gerado em ${hoje()} · recorte: ${filtroTxt()}`,{size:9,color:'0.34 0.38 0.48',gap:10});
   const art=[...document.querySelectorAll('section.notes article')];
@@ -2944,7 +2944,7 @@ function repHeader(ctx, p, title, page, pages, kind){
   ctx.fillText(`${p.mun} · ${kind==='b'?'setor selecionado':'setor'} ${p.id} (${p.sit.toLowerCase()}) · ${ptBR(fmt1(p.area))} km² · ${fv('pop',p.pop)} moradores · ${fv('pop',p.dppo)} domicílios${p.fcu?' · FCU: '+p.fcu:''}`, RM, 186);
   ctx.fillStyle='#56607a'; ctx.font='19px Arial';
   ctx.fillText('Fontes: IBGE, Censo 2022 (setores; CNEFE); Sentinel-2; Landsat 9; Copernicus GLO-30; ANADEM; MapBiomas; OpenStreetMap; CNES/DATASUS. IVSA com os pesos padrão do Atlas.', RM, RH-76);
-  ctx.fillText(`Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini · Instituto ANAP · gerado em ${hoje()}`, RM, RH-48); ctx.textAlign='right'; ctx.fillText(`página ${page} de ${pages}`, RW-RM, RH-48); ctx.textAlign='left';
+  ctx.fillText(`Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos · Instituto ANAP · gerado em ${hoje()}`, RM, RH-48); ctx.textAlign='right'; ctx.fillText(`página ${page} de ${pages}`, RW-RM, RH-48); ctx.textAlign='left';
 }
 function sectionTitle(ctx, t, x, y){ ctx.fillStyle='#9a6f00'; ctx.font='700 22px Arial'; ctx.textAlign='left'; ctx.fillText(t.toUpperCase(), x, y); ctx.fillStyle='#9a6f00'; ctx.fillRect(x, y+10, 50, 3); }
 function locator(ctx, f, x, y, w, h){
@@ -3202,7 +3202,7 @@ window.addEventListener('resize',()=>{ drawHist(); scaleBar(d3.zoomTransform(svg
         pdf.setDrawColor(217,151,63); pdf.setLineWidth(2); pdf.line(M,M+HD-8,PW-M,M+HD-8);
         pdf.setFont('helvetica','bold'); pdf.setFontSize(9); pdf.setTextColor(11,107,90); pdf.text('Atlas Socioambiental de Tupã · Instituto ANAP',M,M+6);
         pdf.setFont('helvetica','normal'); pdf.setTextColor(86,96,122); pdf.text(title,PW-M,M+6,{align:'right'});
-        pdf.setFontSize(8); pdf.text(`Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini · Instituto ANAP · gerado em ${dt}`,M,PH-M+6);
+        pdf.setFontSize(8); pdf.text(`Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos · Instituto ANAP · gerado em ${dt}`,M,PH-M+6);
         pdf.text(`página ${i+1} de ${slices.length}`,PW-M,PH-M+6,{align:'right'}); });
       const blob=pdf.output('blob');
       if(window.saveFile) await window.saveFile(`atlas_tupa_${pid}.pdf`,blob); else window.baixarArquivo(blob,`atlas_tupa_${pid}.pdf`);
@@ -3231,7 +3231,7 @@ window.addEventListener('resize',()=>{ drawHist(); scaleBar(d3.zoomTransform(svg
         pdf.setFont('helvetica','bold'); pdf.setFontSize(FS); pdf.setTextColor(15,29,58);
         const hl=cols.map((c,k)=>pdf.splitTextToSize(c[1],w[k]-6)); const hh=Math.max(...hl.map(l=>l.length))*LH+4;
         pdf.setFillColor(213,235,227); pdf.rect(M,y-2,avail,hh,'F'); let x=M; hl.forEach((l,k)=>{ const al=cols[k][2]==='l'; pdf.text(l,al?x+3:x+w[k]-3,y+LH-2,{align:al?'left':'right'}); x+=w[k]; }); y+=hh+2; pdf.setFont('helvetica','normal'); };
-      const foot=()=>{ pdf.setFontSize(7.5); pdf.setTextColor(86,96,122); pdf.text(`Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini · Instituto ANAP · gerado em ${dt} · ${rows.length} linhas`,M,PH-16); };
+      const foot=()=>{ pdf.setFontSize(7.5); pdf.setTextColor(86,96,122); pdf.text(`Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos · Instituto ANAP · gerado em ${dt} · ${rows.length} linhas`,M,PH-16); };
       head();
       cells.forEach((r,j)=>{ const ls=r.map((v,k)=>pdf.splitTextToSize(v,w[k]-6)); const rh=Math.max(...ls.map(l=>l.length))*LH+3;
         if(y+rh>PH-30){ foot(); pdf.addPage(); page++; head(); }

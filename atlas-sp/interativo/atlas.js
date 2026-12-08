@@ -23,7 +23,7 @@
   const st = {
     painel: null, ind: null, mun: null, rec: null, foco: null, urb: false, classe: 'qui', vis: 'estado',
     cb: localStorage.getItem('atlasSP.cb') === '1', view: null, sel: null, cmpModo: 'dist', ord: { col: 'v', dir: -1 },
-    cam: {}, opa: {}, medir: null, loc: true
+    cam: {}, opa: {}, medir: null, loc: true, ferr: null, pins: []
   };
   const A = (window.ATLAS = { st });
 
@@ -532,6 +532,7 @@
   function achaMun(lon, lat) { for (const m of MUN) { if (lon < m.bb[0] || lon > m.bb[2] || lat < m.bb[1] || lat > m.bb[3]) continue; if (dentro(lon, lat, m.pl)) return m; } return null; }
 
   async function abreMun(cod, opts = {}) {
+    if (cod !== st.mun) st.pins = [];
     cod = cod ? String(cod) : null;
     if (cod && !MUNI[cod]) cod = null;
     st.sel = null; st.foco = null;
@@ -741,7 +742,7 @@
     const r = { ctx: cx, W, H, v: { ...st.view }, u: DPR }; render(r); ultimo = r;
     snap = { v: { ...st.view } };
     if (!snap.c) { snap.c = document.createElement('canvas'); } snap.c.width = cv.width; snap.c.height = cv.height; snap.c.getContext('2d').drawImage(cv, 0, 0);
-    desenhaTopo(); legenda(r); norte(); escala(); localizador(); descricao(r); cabecalho(r);
+    desenhaTopo(); legenda(r); norte(); escala(); localizador(); descricao(r); cabecalho(r); syncBarra();
   }
   function desenhaRapido() {
     const a = snap.v, b = st.view; const f = b.s / a.s; I({ ctx: cx, u: DPR }); cx.fillStyle = '#dfe8ec'; cx.fillRect(0, 0, W, H);
@@ -756,6 +757,15 @@
     if (st.sel) { if (st.sel.tipo === 'setor' && PK) { T(r, PK.ox, PK.oy); ctt.strokeStyle = '#0d2b3e'; ctt.lineWidth = lw(r, 3.2); ctt.stroke(st.sel.f.path); ctt.strokeStyle = '#f2c766'; ctt.lineWidth = lw(r, 1.6); ctt.stroke(st.sel.f.path); } else if (st.sel.tipo === 'mun') { T(r, O[0], O[1]); ctt.strokeStyle = '#f2c766'; ctt.lineWidth = lw(r, 2.4); ctt.stroke(st.sel.f.path); } }
     if (hover && (!st.sel || hover !== st.sel.f)) { if (hover.path) { T(r, hover.p ? PK.ox : O[0], hover.p ? PK.oy : O[1]); ctt.strokeStyle = 'rgba(13,43,62,.9)'; ctt.lineWidth = lw(r, 1.6); ctt.stroke(hover.path); } }
     if (st.medir && st.medir.pts.length) { I(r); const p = P2(st.view, W, H); const pts = st.medir.pts.concat(st.medir.cursor ? [st.medir.cursor] : []); ctt.strokeStyle = '#c2410c'; ctt.lineWidth = 2; ctt.setLineDash([6, 4]); ctt.beginPath(); pts.forEach((q, i) => { const [x, y] = p(q[0], q[1]); i ? ctt.lineTo(x, y) : ctt.moveTo(x, y); }); if (st.medir.tipo === 'area' && pts.length > 2) { ctt.closePath(); ctt.fillStyle = 'rgba(194,65,12,.12)'; ctt.fill(); } ctt.stroke(); ctt.setLineDash([]); ctt.fillStyle = '#fff'; pts.forEach((q) => { const [x, y] = p(q[0], q[1]); ctt.beginPath(); ctt.arc(x, y, 3.5, 0, 7); ctt.fill(); ctt.stroke(); }); }
+    desenhaPinos(r);
+  }
+
+  function desenhaPinos(r) {
+    if (!st.pins.length) return; const c = r.ctx; I(r); const p = P2(r.v, r.W, r.H);
+    st.pins.forEach((q, k) => { const [x, y] = p(q[0], q[1]); if (x < -20 || y < -30 || x > r.W + 20 || y > r.H + 30) return; c.save(); c.translate(x, y);
+      c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-7, -10, -9, -14, -9, -19); c.arc(0, -19, 9, Math.PI, 0); c.bezierCurveTo(9, -14, 7, -10, 0, 0); c.closePath();
+      c.fillStyle = '#c0392b'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = '#fff'; c.font = '700 10px Inter,Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(k + 1), 0, -19); c.restore(); });
   }
 
   // ---------------------------------------------------------------- Seta de norte, escala, localizador
@@ -782,23 +792,80 @@
 
   // ---------------------------------------------------------------- Legenda
   function legenda(r) {
-    const i = IND[st.ind]; if (!i) return; const q = r.q, p = r.pal; const c = i.casas != null ? i.casas : 1; const lim = [-Infinity, ...q, Infinity];
-    const nivel = r.tema.nivel === 'setor' ? 'setores censitários' : 'municípios';
-    let h = `<div class="leg-t">${esc(tituloInd(i))}</div><div class="peq">${r.cat ? 'Classes' : st.classe === 'qui' ? 'Quintis' : 'Intervalos iguais'} · ${NF(r.nFeats, 0)} ${nivel}${st.urb || st.vis === 'urb' ? ' urbanos' : ''}${st.mun && r.tema.nivel === 'setor' ? ' de ' + esc(MUNI[st.mun].n) : ''}</div>`;
-    if (!q.length) h += '<p class="peq">Sem valores para classificar nesta seleção.</p>';
-    else p.forEach((cor, k) => { if (r.cat) { if (r.cont[k]) h += `<div class="leg-l"><i style="background:${cor}"></i>${esc(r.cat.rot[k])}<span class="n">${NF(r.cont[k], 0)}</span></div>`; return; } const a = lim[k], b = lim[k + 1]; if (k > 0 && q[k - 1] === q[k] && k < 4) { /* classe vazia */ } if (st.classe === 'qui' && !r.cont[k]) return; const t = a === -Infinity ? 'até ' + NF(b, c) : b === Infinity ? 'acima de ' + NF(a, c) : NF(a, c) + ' a ' + NF(b, c); h += `<div class="leg-l"><i style="background:${cor}"></i>${t}<span class="n">${NF(r.cont[k], 0)}</span></div>`; });
-    h += `<div class="leg-l sep"><i style="background:${COR_SEMDADO}"></i>Sem dado<span class="n">${NF(r.sd, 0)}</span></div><div class="leg-l"><i class="hach"></i>Valor oculto pelo IBGE (sigilo, "X")<span class="n">${NF(r.oc, 0)}</span></div>`;
-    $('#leg').innerHTML = h;
-    // legenda das camadas ativas
-    let lc = '';
-    for (const cm of CAMADAS) { if (!st.cam[cm.id] || ['tema', 'bSet', 'bDiv', 'cUf', 'bNomes', 'bGrade'].includes(cm.id) || !camDisponivel(cm)) continue;
-      let it = '';
-      if (cm.rk && PK && PK.ras[cm.rk]) { const ra = PK.ras[cm.rk]; const lg = Array.isArray(ra.legenda) ? ra.legenda : []; it = lg.slice(0, 12).map((l) => `<div class="leg-l"><i style="background:${l.cor}"></i>${esc(l.classe)}</div>`).join(''); lc += `<div class="leg-t">${esc(ra.titulo || cm.nome)}</div>${it}<p class="peq">${esc(String(ra.fonte || cm.fonte).split('(')[0])}${ra.datas ? ' · ' + esc([].concat(ra.datas).map((d) => String(d).split('-').reverse().join('/')).join(', ')) : ra.data ? ' · ' + esc(ra.data.split('-').reverse().join('/')) : ''}</p>`; continue; }
-      if (cm.legenda && Array.isArray(cm.legenda)) it = cm.legenda.slice(0, 12).map((l) => `<div class="leg-l"><i style="background:${esc(l.cor || l.color)}"></i>${esc(l.classe || l.rotulo || l.nome || l.label || '')}</div>`).join('');
-      lc += `<div class="leg-l"><i style="background:${cm.cor || '#999'};${/linha|line/.test(cm.tipo || '') || ['bHidro', 'bMdt', 'bDis', 'bRgi', 'bRgint', 'bUtm', 'cBr', 'cMun', 'bPer', 'bBai', 'bDiv'].includes(cm.id) ? 'height:3px;border:0' : 'opacity:.6'}"></i>${esc(cm.nome)} <span class="n">${esc(fonteCurta(cm))}, ${esc(cm.ano)}</span></div>${it}`;
+    const i = IND[st.ind]; if (!i || !r || !r.tema) return; const t = r.tema, q = r.q, p = r.pal; const c = i.casas != null ? i.casas : 1;
+    const setorial = t.nivel === 'setor';
+    // valores das unidades classificadas (setores do município ou municípios do recorte/estado)
+    const base = t.base || t.feats; const hv = r.cat ? [] : base.map(t.val).filter(isNum);
+    let lo = null, hi = null; for (const x of hv) { if (lo === null || x < lo) lo = x; if (hi === null || x > hi) hi = x; }
+    let h = '';
+    if (!q.length) h = '<span class="sd">Sem valores para classificar nesta seleção.</span>';
+    else if (r.cat) p.forEach((cor, k) => { if (r.cont[k]) h += `<span title="${NF(r.cont[k], 0)} ${setorial ? 'setores' : 'municípios'}"><i style="background:${cor}"></i>${esc(r.cat.rot[k])}</span>`; });
+    else {
+      const ncl = [0, 0, 0, 0, 0]; hv.forEach((v) => { ncl[classeDe(v, q)]++; });
+      const lim = [lo, ...q, hi];
+      p.forEach((cor, k) => { if (st.classe === 'qui' && !ncl[k]) return; const a = lim[k], b = lim[k + 1]; h += `<span title="${NF(ncl[k], 0)} ${setorial ? 'setores' : 'municípios'}"><i style="background:${cor}"></i>${NF(a, c)} – ${NF(b, c)}</span>`; });
     }
-    $('#legCam').innerHTML = lc; $('#legCam').hidden = !lc;
-    $('#legNota').innerHTML = `Fonte: ${esc(i.fonte)}, ${esc(i.ano)}.${i.nota ? ' ' + esc(i.nota) : ''}${r.tema.nivel === 'mun' && i.nivel === 'setor' ? ' Valores municipais: média ponderada dos setores (' + ({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: 'soma dos setores' }[i.pond] || 'pela população') + ').' : ''}${i.nivel === 'municipio' && st.mun ? ' Indicador disponível só por município.' : ''} Base cartográfica: IBGE, malha municipal e malha de setores 2022, SIRGAS 2000.`;
+    h += `<span class="sd" title="${NF(r.sd, 0)}"><i style="background:${COR_SEMDADO}"></i>sem dado</span>`;
+    if (setorial || r.oc) h += `<span class="sd" title="${NF(r.oc, 0)}"><i class="hach"></i>oculto pelo IBGE</span>`;
+    $('#leg').className = 'lp-cl' + (r.cat ? ' cat' : ''); $('#leg').innerHTML = h;
+    // nota de leitura das cores
+    const ivs = i.id === 'ivse' || i.id === 'ivsa';
+    let nota = '';
+    if (r.cat) nota = st.cb ? 'Roxo mais escuro = classe mais alta.' : 'Azul mais escuro = classe mais alta.';
+    else if (DIVERG.has(i.id)) nota = 'Escala divergente: os extremos ficam nas pontas; tons claros = valores intermediários.';
+    else if (i.sentido === 'neutro' || !i.sentido) nota = st.cb ? 'Roxo = valores maiores; amarelo = menores.' : 'Azul mais escuro = valores maiores.';
+    else if (ivs) nota = st.cb ? 'Roxo-escuro = mais vulnerável; amarelo-claro = menos vulnerável.' : 'Vermelho = mais vulnerável; amarelo = menos vulnerável.';
+    else nota = st.cb ? 'Roxo-escuro = pior condição; amarelo-claro = melhor.' : 'Vermelho = pior condição; amarelo = melhor.';
+    $('#legNota').textContent = nota;
+    // histograma com marcador da unidade selecionada
+    let sv = null, sn = '';
+    if (st.sel && !r.cat) { const f = st.sel.f; if (setorial && st.sel.tipo === 'setor') { sv = t.val(f); sn = f.p.b || 'Setor ' + f.p.id; } else if (!setorial && st.sel.tipo === 'mun') { sv = valMun(f, i.id); sn = f.n; } }
+    if (!isNum(sv) && !setorial && st.mun && !r.cat) { sv = valMun(MUNI[st.mun], i.id); sn = MUNI[st.mun].n; }
+    $('#legHist').innerHTML = histograma(hv, q, p, c, setorial ? 'setores' : 'municípios', isNum(sv) ? sv : null, sn);
+    // camadas sobrepostas
+    const ov = camadasSobrepostas();
+    $('#legCam').innerHTML = ov.join(''); $('#legCamW').hidden = !ov.length;
+    $('#legFonte').innerHTML = `Fonte: ${esc(i.fonte)}, ${esc(i.ano)}.${i.nota ? ' ' + esc(i.nota) : ''}${t.nivel === 'mun' && i.nivel === 'setor' ? ' Valores municipais: média ponderada dos setores (' + ({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: 'soma dos setores' }[i.pond] || 'pela população') + ').' : ''}${i.nivel === 'municipio' && st.mun ? ' Indicador disponível só por município.' : ''} ${r.cat ? 'Classes' : st.classe === 'qui' ? 'Quintis' : 'Intervalos iguais'} · ${NF(r.nFeats, 0)} ${setorial ? 'setores censitários' : 'municípios'}${st.urb || st.vis === 'urb' ? ' urbanos' : ''}${st.mun && setorial ? ' de ' + esc(MUNI[st.mun].n) : ''}. Base cartográfica: IBGE, malha municipal e malha de setores 2022, SIRGAS 2000.`;
+  }
+  function histograma(v0, q, pal, casas, unid, sv, sn) {
+    const v = v0.slice().sort((a, b) => a - b); if (v.length < 3) return '';
+    const lo = v[0], hi = v[v.length - 1]; if (!(hi > lo)) return '';
+    const NB = 40, bw = (hi - lo) / NB, cnt = new Array(NB).fill(0); v.forEach((x) => { cnt[Math.min(NB - 1, Math.floor((x - lo) / bw))]++; });
+    const mx = Math.max(...cnt), Wd = 400, Hh = 58, y0 = 12; const f = (x) => NF(x, casas);
+    let s = `<svg viewBox="0 0 ${Wd} 98" role="img" aria-label="Distribuição dos valores: ${v.length} ${unid} com dado, de ${f(lo)} a ${f(hi)}">`;
+    cnt.forEach((n, k) => { if (!n) return; const bh = Math.max(1.5, n / mx * Hh); const mid = lo + (k + 0.5) * bw; s += `<rect x="${(k * Wd / NB + 0.5).toFixed(1)}" y="${(y0 + Hh - bh + 2).toFixed(1)}" width="${(Wd / NB - 1.2).toFixed(1)}" height="${bh.toFixed(1)}" fill="${pal[classeDe(mid, q)] || '#ccc'}"/>`; });
+    s += `<line x1="0" x2="${Wd}" y1="${y0 + Hh + 2.5}" y2="${y0 + Hh + 2.5}" stroke="#c9d1cc"/>`;
+    if (sv != null) { const x = Math.max(1, Math.min(Wd - 1, (sv - lo) / (hi - lo) * Wd)); const lb = `${sn ? sn + ': ' : ''}${f(sv)}`; const anc = x < 90 ? 'start' : x > Wd - 90 ? 'end' : 'middle';
+      s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y0 - 1}" y2="${y0 + Hh + 6}" stroke="#0d2b3e" stroke-width="2"/><text x="${x.toFixed(1)}" y="${y0 - 3}" text-anchor="${anc}" font-size="10.5" font-weight="700" fill="#0d2b3e" font-family="system-ui,sans-serif">${esc(lb.length > 48 ? lb.slice(0, 47) + '…' : lb)}</text>`; }
+    s += `<text x="0" y="${y0 + 78}" font-size="11.5" font-family="ui-monospace,monospace" fill="#33413a">${esc(f(lo))}</text><text x="${Wd}" y="${y0 + 78}" text-anchor="end" font-size="11.5" font-family="ui-monospace,monospace" fill="#33413a">${esc(f(hi))}</text>`;
+    s += `<text x="${Wd / 2}" y="${y0 + 78}" text-anchor="middle" font-size="11" fill="#5d6b64">${v.length.toLocaleString('pt-BR')} ${esc(unid)} com dado</text></svg>`;
+    return s;
+  }
+  function simbolo(tp, cor) {
+    if (tp === 'abc') return `<b style="color:${cor}">Abc</b>`;
+    if (tp === 'fill') return `<svg viewBox="0 0 30 12" aria-hidden="true"><rect x="2" y="1" width="26" height="10" rx="1.5" fill="${cor}" fill-opacity=".75" stroke="${cor}" stroke-opacity=".6"/></svg>`;
+    if (tp === 'pt') return `<svg viewBox="0 0 30 12" aria-hidden="true"><circle cx="15" cy="6" r="4" fill="${cor}" stroke="#fff" stroke-width="1"/></svg>`;
+    const w = tp === 'thick' ? 3 : tp === 'thin' ? 1.2 : 2, da = tp === 'dash' ? ' stroke-dasharray="4 3"' : tp === 'dot' ? ' stroke-dasharray="2 2"' : '';
+    return `<svg viewBox="0 0 30 12" aria-hidden="true"><line x1="1" y1="6" x2="29" y2="6" stroke="${cor}" stroke-width="${w}"${da}/></svg>`;
+  }
+  function camadasSobrepostas() {
+    const FIX = { bDiv: ['line', '#0d2b3e', 'Divisa municipal'], bRgi: ['dash', null], bRgint: ['thick', null], bRm: ['fill', null], bDis: ['dash', '#6a1b9a'], bFcum: ['fill', '#d81b60'], bBac: ['thick', '#0b5394'], bSub: ['line', '#3d85c6'], bMdt: ['thin', '#6fa8dc'], bApp: ['fill', '#2e7d32'], bUtm: ['thin', '#6d4c41', 'Grade UTM'], bGrade: ['dot', '#5c6f68', 'Grade de coordenadas'], cUf: ['dash', '#5a6862', 'Limites das UFs vizinhas'], bNomes: ['abc', '#24342d', 'Nomes dos municípios'] };
+    const out = []; const item = (tp, cor, nome, tit) => out.push(`<span${tit ? ` title="${esc(tit)}"` : ''}>${simbolo(tp, cor || '#777')}${esc(nome)}</span>`);
+    for (const cm of CAMADAS) {
+      if (!st.cam[cm.id] || ['tema', 'bSet'].includes(cm.id) || !camDisponivel(cm)) continue;
+      const tit = `${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''}`;
+      if (cm.id === 'bHidro') { item('thick', '#2a7fc1', 'Rio', tit); item('thin', '#2a7fc1', 'Córrego / canal', tit); if (PK && PK.cod === st.mun) item('fill', '#5b9fd0', 'Espelho d’água', tit); continue; }
+      if (cm.rk && PK && PK.cod === st.mun && PK.ras[cm.rk]) { const ra = PK.ras[cm.rk]; const lg = Array.isArray(ra.legenda) ? ra.legenda : []; if (!lg.length) item('fill', cm.cor, ra.titulo || cm.nome, tit); lg.slice(0, 10).forEach((l) => item('fill', l.cor, l.classe, ra.titulo || cm.nome)); continue; }
+      const fx = FIX[cm.id]; if (fx && !cm.b) { item(fx[0], fx[1] || cm.cor, fx[2] || cm.nome, tit); continue; }
+      if (fx && cm.b && FIX[cm.id][2]) { item(fx[0], fx[1] || cm.cor, fx[2], tit); continue; }
+      const o = CB[cm.id]; const lg = Array.isArray(cm.legenda) ? cm.legenda : [];
+      if (o && o.tiles) { if (lg.length > 1) lg.slice(0, 10).forEach((l) => item('fill', l.cor || l.color, l.classe || l.rotulo || l.nome || '', cm.nome)); else item('fill', (lg[0] && lg[0].cor) || cm.cor, cm.nome, tit); continue; }
+      let tp = 'line';
+      if (o && o.feats && o.feats.length) { const f0 = o.feats[0]; tp = f0.pt ? 'pt' : f0.pl && f0.s && f0.s.fill ? 'fill' : 'line'; }
+      else if (/linha|line/.test(cm.tipo || '')) tp = 'line'; else if (/pol|área|area/i.test(cm.tipo || '')) tp = 'fill';
+      if (lg.length > 1 && lg.length <= 10) lg.forEach((l) => item(tp, l.cor || l.color, l.classe || l.rotulo || l.nome || '', cm.nome)); else item(tp, cm.cor, cm.nome, tit);
+    }
+    return out;
   }
   function cabecalho(r) {
     const i = IND[st.ind]; if (!i) return; $('#tTema').textContent = st.painel ? st.painel.t : 'Atlas completo'; $('#tNome').textContent = tituloInd(i);
@@ -826,33 +893,57 @@
   }
   function comparativo() {
     const i = IND[st.ind]; if (!i) return; const setorial = nivelSetor();
-    const modo = setorial && st.cmpModo === 'dist' ? 'dist' : 'mun';
-    let linhas = [], foot = [];
+    const modo = setorial && st.cmpModo === 'dist' ? 'dist' : st.mun ? 'rgi' : st.rec ? 'rec' : 'est';
+    const ivs = i.id === 'ivse' || i.id === 'ivsa';
+    const curto = (x) => { const t = x.nome.replace(/\s*\(.*?\)\s*/g, ' ').trim(); return t.length > 24 ? t.slice(0, 23) + '…' : t; };
+    const ab = (n) => n.replace(/^Nossa Senhora/, 'N. Sra.').replace(/^Santo /, 'Sto. ').replace(/^Santa /, 'Sta. ').replace(/^São /, 'S. ');
+    let linhas = [], titulo, col0, sec, nota;
+    const urbTx = st.urb || st.vis === 'urb' ? ' urbanos' : '';
     if (modo === 'dist') {
-      i._k = chaveSetor(i, PK.K); const fs = PK.feats.filter(visivelSetor); const grupos = new Map(); const nomes = Object.fromEntries((PK.meta.distritos || []).map((d) => [d.di, d.nm_dist]));
+      sec = ivs ? IND.rme : IND.ivse;
+      i._k = chaveSetor(i, PK.K); if (sec) sec._k = chaveSetor(sec, PK.K);
+      const fs = PK.feats.filter(visivelSetor); const grupos = new Map(); const nomes = Object.fromEntries((PK.meta.distritos || []).map((d) => [d.di, d.nm_dist]));
       fs.forEach((f) => { const k = f.p.di || '—'; let g = grupos.get(k); if (!g) grupos.set(k, (g = [])); g.push(f); });
-      linhas = [...grupos.entries()].map(([k, g]) => ({ id: k, n: nomes[k] || ('Distrito ' + k), v: agregaSetores(g, i), pop: g.reduce((a, f) => a + (f.p.p || 0), 0), ns: g.length }));
-      foot.push({ n: `${MUNI[st.mun].n}: média ponderada dos setores${st.urb || st.vis === 'urb' ? ' urbanos' : ''}`, v: agregaSetores(fs, i), pop: fs.reduce((a, f) => a + (f.p.p || 0), 0) });
-      const vm = valMun(MUNI[st.mun], i.id); if (vm != null) foot.push({ n: `${MUNI[st.mun].n}: valor municipal do atlas`, v: vm, pop: MUNI[st.mun].d.p });
-      $('#cmpTit').textContent = `Comparativo por distrito`;
+      const selDi = st.sel && st.sel.tipo === 'setor' ? st.sel.f.p.di : st.foco && st.foco.campo === 'di' ? st.foco.valor : null;
+      linhas.push({ id: st.mun, n: 'Município de ' + MUNI[st.mun].n, v: agregaSetores(fs, i), s: sec ? agregaSetores(fs, sec) : null, pop: fs.reduce((a, f) => a + (f.p.p || 0), 0), rg: 1, tipo: 'mun' });
+      linhas = linhas.concat([...grupos.entries()].map(([k, g]) => ({ id: k, n: (nomes[k] === MUNI[st.mun].n ? nomes[k] + ' (sede)' : nomes[k]) || ('Distrito ' + k), v: agregaSetores(g, i), s: sec ? agregaSetores(g, sec) : null, pop: g.reduce((a, f) => a + (f.p.p || 0), 0), me: selDi != null && String(selDi) === String(k), tipo: 'di' })).sort((a, b) => b.pop - a.pop));
+      titulo = 'Comparativo por distrito'; col0 = 'Distrito';
+      nota = `Valores por distrito = média dos setores${urbTx} ponderada (${({ p: 'população', dom: 'domicílios', me: 'moradores do entorno', urbpop: 'população urbana', area: 'área', soma: 'soma' })[i.pond] || 'população'}); percentuais nunca são somados. ${ivs ? 'Renda = rendimento médio do responsável.' : 'IVSA = média dos setores (IVSA do setor, escala estadual, 0–100, maior = mais vulnerável), ponderada pela população.'}`;
     } else {
-      let rows = st.rec ? MUN.filter((m) => st.rec.membros.has(m.c)) : MUN;
-      linhas = rows.map((m) => ({ id: m.c, n: m.n, v: valMun(m, i.id), pop: m.d.p }));
-      if (st.rec) foot.push({ n: `${st.rec.nome}: média ponderada`, v: wavgMun(rows, i.id), pop: rows.reduce((a, m) => a + (m.d.p || 0), 0) });
-      foot.push({ n: 'Estado de São Paulo: média ponderada', v: wavgMun(MUN, i.id), pop: MUN.reduce((a, m) => a + (m.d.p || 0), 0) });
-      $('#cmpTit').textContent = st.rec ? `Comparativo: ${st.rec.nome}` : 'Comparativo municipal';
+      sec = ivs ? IND.rme : IND.ivsa;
+      const vm = (m, x) => x ? valMun(m, x.id) : null;
+      const linhaM = (m, ex) => ({ id: m.c, n: ab(m.n), v: valMun(m, i.id), s: vm(m, sec), pop: m.d.p, tipo: 'mun', ...ex });
+      const linhaR = (n, rows, ex) => ({ n: String(n).replace(/\s*\uFFFD\s*|\s*¿\s*/g, ' – '), v: wavgMun(rows, i.id), s: sec ? wavgMun(rows, sec.id) : null, pop: rows.reduce((a, m) => a + (m.d.p || 0), 0), ...ex });
+      if (modo === 'rgi') {
+        const me = MUNI[st.mun]; const rows = MUN.filter((m) => m.d.rgi && m.d.rgi === me.d.rgi); const viz = rows.filter((m) => m.c !== me.c).sort((a, b) => (b.d.p || 0) - (a.d.p || 0));
+        linhas = [linhaR('Região Imediata de ' + (me.d.nm_rgi || me.n), rows.length ? rows : [me], { rg: 1, tipo: 'rec', id: 'rgi' + me.d.rgi }), linhaM(me, { n: me.n, me: 1 }), ...viz.map((m) => linhaM(m))];
+        titulo = 'Comparativo municipal'; col0 = 'Município';
+      } else if (modo === 'rec') {
+        const rows = MUN.filter((m) => st.rec.membros.has(m.c)).sort((a, b) => (b.d.p || 0) - (a.d.p || 0)); const sel = st.sel && st.sel.tipo === 'mun' ? st.sel.f.c : null;
+        linhas = [linhaR(st.rec.nome, rows, { rg: 1 }), ...rows.map((m) => linhaM(m, { me: m.c === sel }))];
+        titulo = 'Comparativo municipal'; col0 = 'Município';
+      } else {
+        // estado: regiões imediatas (IBGE); destaque para a região do município selecionado
+        const g = new Map(); MUN.forEach((m) => { const k = m.d.rgi; if (!k) return; let x = g.get(k); if (!x) g.set(k, (x = { n: m.d.nm_rgi, rows: [] })); x.rows.push(m); });
+        const selR = st.sel && st.sel.tipo === 'mun' ? st.sel.f.d.rgi : null;
+        const regs = [...g.entries()].map(([k, x]) => linhaR(x.n, x.rows, { id: 'rgi' + k, tipo: 'rec', me: selR != null && String(selR) === String(k) }));
+        const ord = regs.filter((l) => isNum(l.v)).sort((a, b) => b.v - a.v).concat(regs.filter((l) => !isNum(l.v)).sort((a, b) => a.n.localeCompare(b.n, 'pt')));
+        linhas = [linhaR('Estado de São Paulo', MUN, { rg: 1 }), ...ord];
+        titulo = 'Comparativo por região imediata'; col0 = 'Região imediata';
+      }
+      nota = `Região = média ponderada dos municípios (${({ p: 'população', dom: 'domicílios', me: 'moradores do entorno', urbpop: 'população urbana', area: 'área', soma: 'soma' })[i.pond] || 'população'}); percentuais nunca são somados.${i.id === 'den' ? ' Densidade recalculada (população/área).' : ''} ${ivs ? 'Renda = rendimento médio do responsável.' : 'IVSA = índice municipal do Atlas do Estado (0–100, maior = mais vulnerável).'}`;
     }
-    // posição (1 = maior valor)
-    const ordV = linhas.filter((l) => isNum(l.v)).sort((a, b) => b.v - a.v); ordV.forEach((l, k) => { l.pos = k + 1; });
-    const { col, dir } = st.ord; const get = (l) => col === 'n' ? l.n : col === 'pop' ? l.pop : col === 'pos' ? (l.pos || 1e9) : l.v;
-    linhas.sort((a, b) => { const x = get(a), y = get(b); if (col === 'n') return dir * String(x).localeCompare(String(y), 'pt'); const xn = isNum(x), yn = isNum(y); if (!xn && !yn) return 0; if (!xn) return 1; if (!yn) return -1; return dir * (x - y); });
-    const th = (k, t, num) => `<th class="ord${num ? ' num' : ''}" data-ord="${k}" aria-sort="${st.ord.col === k ? (st.ord.dir > 0 ? 'ascending' : 'descending') : 'none'}" tabindex="0">${t}</th>`;
-    $('#cmpHead').innerHTML = `<tr>${th('pos', 'Pos.', true)}${th('n', modo === 'dist' ? 'Distrito' : 'Município')}${th('v', esc(un(i) || 'valor') + ', ' + esc(i.ano), true)}${th('pop', 'Pop. 2022', true)}</tr>`;
-    $('#cmp').innerHTML = linhas.map((l) => `<tr class="clic${l.id === st.mun ? ' dest' : ''}" data-${modo === 'dist' ? 'di' : 'c'}="${esc(l.id)}"><td class="num">${l.pos ? l.pos + 'º' : '—'}</td><td>${esc(l.n)}</td><td class="num">${fmtV(i, l.v)}</td><td class="num">${NF(l.pop, 0)}</td></tr>`).join('');
-    $('#cmpFoot').innerHTML = foot.map((l) => `<tr class="resumo"><td></td><td>${esc(l.n)}</td><td class="num">${fmtV(i, l.v)}</td><td class="num">${NF(l.pop, 0)}</td></tr>`).join('');
-    const pondTx = { p: 'pela população', dom: 'pelos domicílios ocupados', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: '(soma)' }[i.pond] || 'pela população';
-    $('#cmpNota').innerHTML = `${linhas.length} ${modo === 'dist' ? 'distritos' : 'municípios'}. Média ponderada ${pondTx}; percentuais nunca são somados.${i.id === 'den' ? ' Densidade recalculada (população/área).' : ''} ${setorial ? `<button type="button" class="btn" id="btCmpModo" style="padding:2px 8px;font-size:11.5px">${modo === 'dist' ? 'Ver por município' : 'Ver por distrito'}</button>` : ''}`;
-    A.cmpLinhas = { modo, linhas, foot };
+    const sTit = sec ? (ivs ? 'Renda' : 'IVSA') : '';
+    $('#cmpTit').textContent = titulo;
+    $('#cmpHead').innerHTML = `<tr><th>${esc(col0)}</th><th title="${esc(tituloInd(i))}">${esc(curto(i))}</th>${sec ? `<th title="${esc(tituloInd(sec))}">${sTit}</th>` : ''}</tr>`;
+    const fS = (v) => sec ? (sec.id === 'rme' ? fmtV(sec, v) : NF(v, 1)) : '';
+    $('#cmp').innerHTML = linhas.map((l) => { const attr = l.tipo === 'di' ? ` data-di="${esc(l.id)}"` : l.tipo === 'mun' ? ` data-c="${esc(l.id)}"` : l.tipo === 'rec' && l.id ? ` data-rec="${esc(l.id)}"` : '';
+      return `<tr class="${l.rg ? 'rg' : ''}${l.me ? ' me' : ''}${attr ? ' clic' : ''}"${attr}><td>${esc(l.n)}</td><td>${fmtV(i, l.v)}</td>${sec ? `<td>${fS(l.s)}</td>` : ''}</tr>`; }).join('');
+    const nU = linhas.length - 1;
+    $('#cmpNota').innerHTML = `${esc(nota)}<br>${nU} ${modo === 'dist' ? 'distritos' : modo === 'est' ? 'regiões imediatas' : 'municípios'}. Clique numa linha para abrir.<br><button type="button" class="btn" id="dCsvCmp">CSV do comparativo</button>${setorial ? `<button type="button" class="btn" id="btCmpModo">${modo === 'dist' ? 'Ver por município' : 'Ver por distrito'}</button>` : ''}`;
+    // CSV: mesma estrutura de antes (posição pelo valor)
+    const ordV = linhas.filter((l) => !l.rg && isNum(l.v)).sort((a, b) => b.v - a.v); ordV.forEach((l, k) => { l.pos = k + 1; });
+    A.cmpLinhas = { modo: modo === 'dist' ? 'dist' : modo === 'est' ? 'regiao' : 'mun', linhas: linhas.filter((l) => !l.rg), foot: linhas.filter((l) => l.rg) };
   }
 
   // ---------------------------------------------------------------- Ficha
@@ -878,7 +969,7 @@
   function abreFicha(f, tipo) {
     st.sel = { f, tipo }; $('#ficha').innerHTML = tipo === 'setor' ? fichaSetor(f) : fichaMun(f);
     $('#fichaBt').innerHTML = `<button type="button" class="btn" id="btRel" style="padding:3px 8px;font-size:11.5px">Relatório PDF</button>${tipo === 'mun' && st.mun !== f.c ? ` <button type="button" class="btn pri" id="btVerSet" style="padding:3px 8px;font-size:11.5px" data-c="${f.c}">Ver setores</button>` : ''}`;
-    desenhaTopo();
+    desenhaTopo(); if (ultimo) legenda(ultimo); comparativo();
   }
 
   // ---------------------------------------------------------------- Atualização geral
@@ -969,7 +1060,7 @@
     // mapa
     const mx = M, my = 290, mw = 2400, mh = 1830; const u = 2.6; const Wc = mw / u, Hc = mh / u;
     const v = { ...st.view }; const f = Math.min(Wc / W, Hc / H); v.s = st.view.s * f; // mesma extensão da tela
-    const off = document.createElement('canvas'); off.width = mw; off.height = mh; const r = { ctx: off.getContext('2d'), W: Wc, H: Hc, v, u }; render(r);
+    const off = document.createElement('canvas'); off.width = mw; off.height = mh; const r = { ctx: off.getContext('2d'), W: Wc, H: Hc, v, u }; render(r); desenhaPinos(r);
     g.drawImage(off, mx, my); g.strokeStyle = '#0d2b3e'; g.lineWidth = 3; g.strokeRect(mx, my, mw, mh);
     // coordenadas nas bordas (cantos)
     const vb = viewBB(v, Wc, Hc); g.font = `500 22px "IBM Plex Mono",monospace`; g.fillStyle = '#3e4f48'; g.textAlign = 'left'; g.fillText(`${gms(vb[3], 'N', 'S')} · ${gms(vb[0], 'L', 'O')}`, mx, my - 10); g.textAlign = 'right'; g.fillText(`${gms(vb[1], 'N', 'S')} · ${gms(vb[2], 'L', 'O')}`, mx + mw, my + mh + 30); g.textAlign = 'left';
@@ -1002,7 +1093,7 @@
     const camF = ativas.filter((cm) => !['bDiv', 'bGrade', 'bUtm'].includes(cm.id)).map((cm) => `${cm.nome}: ${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''}`).join('; ');
     let ty = quebra(g, `Fonte: ${i.fonte}, ${i.ano}.${i.nota ? ' ' + i.nota : ''}${camF ? ' Camadas: ' + camF + '.' : ''}`, M, fy + 30, WX - 2 * M, 30);
     ty = quebra(g, `Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022 (simplificação topológica de 4 a 20 m). Coordenadas geográficas, SIRGAS 2000, com correção de aspecto pela latitude central. Média municipal ponderada ${({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: '(soma)' })[i.pond] || 'pela população'}. "Sem dado" inclui setores sem moradores; "oculto" é o sigilo do IBGE.`, M, ty + 2, WX - 2 * M, 30);
-    g.fillStyle = '#0d2b3e'; g.font = `600 23px ${fam}`; quebra(g, `Realização: Instituto ANAP. Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini. Atlas Interativo de São Paulo, ${dataBR}. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-sp/interativo`, M, ty + 6, WX - 2 * M, 30);
+    g.fillStyle = '#0d2b3e'; g.font = `600 23px ${fam}`; quebra(g, `Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Interativo de São Paulo, ${dataBR}. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-sp/interativo`, M, ty + 6, WX - 2 * M, 30);
     return c;
   }
   function quebra(g, t, x, y, w, lh) { const ps = String(t).split(' '); let l = ''; for (const p of ps) { const n = l ? l + ' ' + p : p; if (g.measureText(n).width > w && l) { g.fillText(l, x, y); y += lh; l = p; } else l = n; } if (l) { g.fillText(l, x, y); y += lh; } return y; }
@@ -1033,7 +1124,7 @@
       baixaCSV(cab, ls, `atlas-sp_${pid}_municipios${st.rec ? '_' + norm(st.rec.nome).replace(/[^a-z0-9]+/g, '-').slice(0, 30) : ''}.csv`);
     }
   }
-  function csvComparativo() { const i = IND[st.ind]; const c = A.cmpLinhas; if (!c) return; baixaCSV(['posicao', c.modo === 'dist' ? 'distrito' : 'municipio', `${i.nome} (${i.unidade}), ${i.ano}`, 'populacao_2022'], c.linhas.map((l) => [l.pos || '', l.n, l.v, l.pop]).concat(c.foot.map((l) => ['', l.n, l.v, l.pop])), `atlas-sp_comparativo_${i.id}.csv`); }
+  function csvComparativo() { const i = IND[st.ind]; const c = A.cmpLinhas; if (!c) return; baixaCSV(['posicao', c.modo === 'dist' ? 'distrito' : c.modo === 'regiao' ? 'regiao_imediata' : 'municipio', `${i.nome} (${i.unidade}), ${i.ano}`, 'populacao_2022'], c.linhas.map((l) => [l.pos || '', l.n, l.v, l.pop]).concat(c.foot.map((l) => ['', l.n, l.v, l.pop])), `atlas-sp_comparativo_${i.id}.csv`); }
   const pdfTx = (t) => String(t).replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/[−–—]/g, '-').replace(/′/g, "'").replace(/″/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/[^\x00-\xff]/g, '');
   async function relatorioPDF() {
     if (!st.sel) return; await carregaScript(VENDOR + 'jspdf.umd.min.js'); const { jsPDF } = window.jspdf; const d = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -1053,7 +1144,7 @@
     y += 4; if (y > 270) { d.addPage(); y = 18; } d.setFontSize(7.5); d.setTextColor(90, 100, 95);
     const fontes = [...new Set(inds.map((i) => `${i.fonte} (${i.ano})`))].join('; ');
     d.text(d.splitTextToSize(pdfTx(`Fontes: ${fontes}. Valores do município: média ponderada dos setores (população, domicílios ou moradores do entorno, conforme o indicador). Distâncias em linha reta. Estimativas próprias rotuladas como tal.`), 180), 15, y); y += 14;
-    d.text(d.splitTextToSize(`Realização: Instituto ANAP. Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini. Gerado em ${dataBR} em amigosdanatureza.org/atlas-sp/interativo. Licença CC BY 4.0.`, 180), 15, y);
+    d.text(d.splitTextToSize(`Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Gerado em ${dataBR} em amigosdanatureza.org/atlas-sp/interativo. Licença CC BY 4.0.`, 180), 15, y);
     window.baixarArquivo(d.output('blob'), `relatorio_${setor ? 'setor_' + f.p.id : 'municipio_' + m.c}.pdf`);
   }
 
@@ -1068,7 +1159,7 @@
       if (!e.target.closest('.nav-g')) fechaMenus();
       if (!e.target.closest('.busca-rec')) $('#acLista').hidden = true;
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fechaMenus(); $('#acLista').hidden = true; if (st.medir) paraMedir(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fechaMenus(); $('#acLista').hidden = true; if (st.medir) paraMedir(); if (st.ferr) modoFerr(null); } });
     $('#btCb').onclick = () => { st.cb = !st.cb; localStorage.setItem('atlasSP.cb', st.cb ? '1' : '0'); $('#btCb').setAttribute('aria-pressed', st.cb); agenda(true); };
     // lista e camadas
     $('#lista').addEventListener('click', (e) => { const b = e.target.closest('.ind'); if (!b) return; st.ind = b.dataset.id; st.ord = { col: 'v', dir: -1 }; atualizaTudo(); if (st.sel) abreFicha(st.sel.f, st.sel.tipo); });
@@ -1090,22 +1181,15 @@
     $('#acLista').addEventListener('mousedown', (e) => { const d = e.target.closest('[data-k]'); if (d) { e.preventDefault(); acEscolhe(acItens[+d.dataset.k]); } });
     $('#fLimpa').onclick = () => { fb.value = ''; st.rec = null; st.foco = null; abreMun(null); };
     // downloads
-    $('#dPng').onclick = baixaPNG; $('#dPdf').onclick = baixaPDF; $('#dCsv').onclick = csvPainel; $('#dCsvCmp').onclick = csvComparativo;
+    $('#dPng').onclick = baixaPNG; $('#dPdf').onclick = baixaPDF; $('#dCsv').onclick = csvPainel;
     $('#dLink').onclick = async () => { gravaHash(); try { await navigator.clipboard.writeText(location.href); $('#dLink').textContent = 'Link copiado'; } catch (e) { prompt('Copie o link:', location.href); } setTimeout(() => { $('#dLink').textContent = 'Copiar link'; }, 2500); };
     $('#btCitar').onclick = async () => { const t = $('#citarTx').textContent; try { await navigator.clipboard.writeText(t); $('#citarOk').textContent = 'Citação copiada.'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('#citarTx')); getSelection().removeAllRanges(); getSelection().addRange(r); $('#citarOk').textContent = 'Texto selecionado: use Ctrl+C.'; } };
     // comparativo
-    $('#cmpHead').addEventListener('click', (e) => { const th = e.target.closest('[data-ord]'); if (!th) return; const k = th.dataset.ord; st.ord = { col: k, dir: st.ord.col === k ? -st.ord.dir : (k === 'n' || k === 'pos' ? 1 : -1) }; comparativo(); });
-    $('#cmpHead').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } });
-    $('#cmp').addEventListener('click', (e) => { const tr = e.target.closest('tr'); if (!tr) return; if (tr.dataset.c) { const m = MUNI[tr.dataset.c]; if (IND[st.ind].nivel === 'setor') abreMun(m.c); else { enquadra(m.bb, 0.5); abreFicha(m, 'mun'); agenda(true); } } else if (tr.dataset.di) { const it = itensBusca().find((x) => x.t === 'foco' && x.id === 'di' + tr.dataset.di); if (it) acEscolhe(it); } });
-    $('#hCmp').parentElement.addEventListener('click', (e) => { if (e.target.id === 'btCmpModo') { st.cmpModo = st.cmpModo === 'dist' ? 'mun' : 'dist'; comparativo(); } });
+    $('#cmp').addEventListener('click', (e) => { const tr = e.target.closest('tr'); if (!tr) return; if (tr.dataset.c) { const m = MUNI[tr.dataset.c]; if (IND[st.ind].nivel === 'setor' && st.mun !== m.c) abreMun(m.c); else { enquadra(m.bb, 0.5); abreFicha(m, 'mun'); agenda(true); } } else if (tr.dataset.di) { const it = itensBusca().find((x) => x.t === 'foco' && x.id === 'di' + tr.dataset.di); if (it) acEscolhe(it); } else if (tr.dataset.rec) { const it = itensBusca().find((x) => x.t === 'rec' && x.id === tr.dataset.rec); if (it) acEscolhe(it); } });
+    $('#cmpBox').addEventListener('click', (e) => { if (e.target.id === 'btCmpModo') { st.cmpModo = st.cmpModo === 'dist' ? 'mun' : 'dist'; comparativo(); } if (e.target.id === 'dCsvCmp') csvComparativo(); });
     $('#fichaBt').addEventListener('click', (e) => { if (e.target.id === 'btRel') relatorioPDF(); if (e.target.id === 'btVerSet') abreMun(e.target.dataset.c); });
-    // ferramentas
-    $('#zMais').onclick = () => zoom(1.5); $('#zMenos').onclick = () => zoom(1 / 1.5);
-    $('#zIni').onclick = () => { enquadra(alvoBB()); agenda(true); gravaHash(); };
-    $('#zTela').onclick = () => { const m = $('#mapa'); if (document.fullscreenElement) document.exitFullscreen(); else if (m.requestFullscreen) m.requestFullscreen(); };
-    document.addEventListener('fullscreenchange', () => setTimeout(() => { ajusta(); agenda(true); }, 60));
-    $('#mDist').onclick = () => alternaMedir('dist'); $('#mArea').onclick = () => alternaMedir('area');
-    $('#mLoc').onclick = () => { st.loc = !st.loc; $('#mLoc').setAttribute('aria-pressed', st.loc); localizador(); };
+    // ferramentas (barra redonda abaixo do mapa, como nos outros atlas)
+    ligaBarra();
     $('#loc').addEventListener('click', (e) => { const r = $('#cLoc').getBoundingClientRect(); const lv = locView(); const lon = lv.cx + (e.clientX - r.left - 75) / (lv.k * lv.s), lat = lv.cy - (e.clientY - r.top - 52) / lv.s; st.view.cx = lon; st.view.cy = lat; agenda(true); gravaHash(); });
     // mapa: arrastar, roda, toque, clique, teclado
     const ptrs = new Map(); let ini = null, arrastou = false, pinca = null;
@@ -1118,12 +1202,12 @@
       if (pinca && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; st.view.s = Math.max(200, Math.min(4e5, pinca.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinca.d)); arrastou = true; agenda(false); return; }
       if (ini && ptrs.size === 1) { const dx = e.clientX - ini[0], dy = e.clientY - ini[1]; if (Math.abs(dx) + Math.abs(dy) > 3) { arrastou = true; ct.classList.add('arrastando'); } if (arrastou) { st.view.cx = ini[2] - dx / (st.view.k * st.view.s); st.view.cy = ini[3] + dy / st.view.s; agenda(false); return; } }
       const [lon, lat] = inv(px, py); coordTxt(lon, lat);
-      if (st.medir) { st.medir.cursor = [lon, lat]; textoMedida(); desenhaTopo(); return; }
+      if (st.medir) { st.medir.cursor = [lon, lat]; textoMedida(); desenhaTopo(); return; } if (st.ferr === 'coord') { info(`${coordHtml(lon, lat)}<div class="peq">Clique para fixar o ponto. Esc encerra.</div>`); return; }
       cancelAnimationFrame(popT); popT = requestAnimationFrame(() => passaMouse(lon, lat, px, py));
     });
     ct.addEventListener('pointerleave', () => { $('#coord').textContent = ''; $('#pop').hidden = true; hover = null; desenhaTopo(); });
     ct.addEventListener('wheel', (e) => { e.preventDefault(); const r = ct.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.3 : 1 / 1.3, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-    ct.addEventListener('click', (e) => { if (arrastou) return; const r = ct.getBoundingClientRect(); const [lon, lat] = inv(e.clientX - r.left, e.clientY - r.top); if (st.medir) { st.medir.pts.push([lon, lat]); textoMedida(); desenhaTopo(); return; } clicaEm(lon, lat); });
+    ct.addEventListener('click', (e) => { if (arrastou) return; const r = ct.getBoundingClientRect(); const [lon, lat] = inv(e.clientX - r.left, e.clientY - r.top); if (st.medir) { st.medir.pts.push([lon, lat]); textoMedida(); desenhaTopo(); return; } if (st.ferr) { cliqueFerr(lon, lat); return; } clicaEm(lon, lat); });
     ct.addEventListener('dblclick', (e) => { if (st.medir) { e.preventDefault(); st.medir.fim = true; st.medir.cursor = null; textoMedida(); st.medir = { ...st.medir, ativo: false }; desenhaTopo(); } else { const r = ct.getBoundingClientRect(); zoom(2, e.clientX - r.left, e.clientY - r.top); } });
     ct.addEventListener('keydown', (e) => {
       const passo = 0.12; const v = st.view; let ok = true;
@@ -1153,13 +1237,72 @@
     clicaEm.duplo = m.c; clearTimeout(clicaEm.t); clicaEm.t = setTimeout(() => { clicaEm.duplo = null; }, 4000);
   }
   // medição
-  function alternaMedir(tipo) { if (st.medir && st.medir.tipo === tipo) return paraMedir(); st.medir = { tipo, pts: [], cursor: null }; $('#mDist').setAttribute('aria-pressed', tipo === 'dist'); $('#mArea').setAttribute('aria-pressed', tipo === 'area'); ct.classList.add('medindo'); textoMedida(); }
+  function alternaMedir(tipo) { if (st.medir && st.medir.tipo === tipo) return paraMedir(); if (st.ferr) modoFerr(null); st.medir = { tipo, pts: [], cursor: null }; $('#mDist').setAttribute('aria-pressed', tipo === 'dist'); $('#mArea').setAttribute('aria-pressed', tipo === 'area'); ct.classList.add('medindo'); textoMedida(); }
   function paraMedir() { st.medir = null; $('#mDist').setAttribute('aria-pressed', 'false'); $('#mArea').setAttribute('aria-pressed', 'false'); ct.classList.remove('medindo'); $('#medida').hidden = true; desenhaTopo(); }
   function textoMedida() {
     const m = st.medir; const box = $('#medida'); if (!m) return; box.hidden = false; const pts = m.pts.concat(m.cursor ? [m.cursor] : []);
     let t; if (m.tipo === 'dist') { let d = 0; for (let k = 1; k < pts.length; k++) d += hav(pts[k - 1], pts[k]); t = `<b>Distância:</b> ${d < 1 ? NF(d * 1000, 0) + ' m' : NF(d, 2) + ' km'}`; }
     else { const a = areaEsf(pts); let per = 0; for (let k = 0; k < pts.length && pts.length > 1; k++) per += hav(pts[k], pts[(k + 1) % pts.length]); t = `<b>Área:</b> ${a < 1 ? NF(a * 100, 2) + ' ha' : NF(a, 2) + ' km²'} · perímetro ${NF(per, 2)} km`; }
     box.innerHTML = `${t}<div class="peq">${m.pts.length ? 'Clique para acrescentar pontos; duplo clique termina.' : 'Clique no mapa para começar.'} Cálculo geodésico (esfera de raio médio). <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="this.closest('.medida').hidden=true">Fechar</button></div>`;
+  }
+  // ---------------------------------------------------------------- Barra de ferramentas (abaixo do mapa)
+  function info(h) { const b = $('#medida'); b.innerHTML = h || ''; b.hidden = !h; }
+  function coordHtml(lon, lat) { const u = utm(lon, lat); return `<b>${gms(lat, 'N', 'S')} · ${gms(lon, 'L', 'O')}</b><br>${NF(lat, 5)}, ${NF(lon, 5)} (graus decimais)<br>UTM ${u.zona} · E ${NF(u.E, 0)} m · N ${NF(u.N, 0)} m · SIRGAS 2000`; }
+  const flash = (el) => { if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('mt-flash'); void el.offsetWidth; el.classList.add('mt-flash'); };
+  function modoFerr(m) {
+    if (m && st.medir) paraMedir();
+    st.ferr = m && st.ferr !== m ? m : null;
+    $('#tCoord').setAttribute('aria-pressed', st.ferr === 'coord'); $('#tPin').setAttribute('aria-pressed', st.ferr === 'pin');
+    ct.classList.toggle('medindo', !!st.ferr);
+    if (st.ferr === 'coord') info('Passe o mouse ou clique no mapa para ler as coordenadas (GMS, graus decimais e UTM).');
+    else if (st.ferr === 'pin') info('Clique no mapa para marcar pontos.' + (st.pins.length ? ' <button type="button" data-x="p">Apagar marcadores</button>' : ''));
+    else info('');
+  }
+  function cliqueFerr(lon, lat) {
+    if (st.ferr === 'coord') info(`<b>Ponto clicado</b><br>${coordHtml(lon, lat)}`);
+    else if (st.ferr === 'pin') { st.pins.push([lon, lat]); desenhaTopo(); info(`<b>Ponto ${st.pins.length}</b><br>${coordHtml(lon, lat)} <button type="button" data-x="p">Apagar marcadores</button>`); }
+  }
+  const gradeId = () => (st.mun && PK && PK.cod === st.mun && PK.vet && PK.vet.utm ? 'bUtm' : 'bGrade');
+  function syncBarra() {
+    $('#tGrade').setAttribute('aria-pressed', !!(st.cam.bGrade || st.cam.bUtm));
+    $('#tRel').setAttribute('aria-pressed', !!(CAM.bRel && st.cam.bRel));
+    $('#tLeg').setAttribute('aria-pressed', $('#legp').hidden);
+    $('#zTela').setAttribute('aria-pressed', !!(document.fullscreenElement || $('#mapaBox').classList.contains('mt-fs')));
+  }
+  function camadaMuda() { montaCamadas(); montaChips(); gravaHash(); agenda(true); syncBarra(); }
+  function telaCheia() {
+    const box = $('#mapaBox');
+    if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+    if (box.classList.contains('mt-fs')) { box.classList.remove('mt-fs'); ajusta(); agenda(true); syncBarra(); return; }
+    if (box.requestFullscreen) box.requestFullscreen().catch(() => { box.classList.add('mt-fs'); ajusta(); agenda(true); syncBarra(); });
+    else { box.classList.add('mt-fs'); ajusta(); agenda(true); syncBarra(); }
+  }
+  function ligaBarra() {
+    $('#mtBar').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-t]'); if (!b) return; const t = b.dataset.t;
+      if (t === 'plus') zoom(1.6); else if (t === 'minus') zoom(1 / 1.6);
+      else if (t === 'layers') { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#mapaBox').classList.remove('mt-fs'); $('#abaCam').click(); flash($('.lista')); }
+      else if (t === 'list') { $('#legp').hidden = !$('#legp').hidden; syncBarra(); }
+      else if (t === 'grid') { const id = gradeId(); const on = !(st.cam.bGrade || st.cam.bUtm); st.cam.bGrade = false; st.cam.bUtm = false; st.cam[id] = on; info(on ? (id === 'bUtm' ? 'Grade UTM (quilômetros) ligada.' : 'Grade de coordenadas geográficas ligada.') : ''); camadaMuda(); }
+      else if (t === 'search') { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#mapaBox').classList.remove('mt-fs'); const q = $('#fBusca'); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { q.focus(); q.select(); }, 300); flash(q); }
+      else if (t === 'ruler') alternaMedir('dist'); else if (t === 'area') alternaMedir('area');
+      else if (t === 'cross') modoFerr('coord'); else if (t === 'pin') modoFerr('pin');
+      else if (t === 'mount') {
+        if (!CAM.bRel) { $('#abaCam').click(); flash($('.lista')); info('Escolha a imagem de fundo na aba <b>Camadas</b>, à esquerda.'); return; }
+        st.cam.bRel = !st.cam.bRel; if (st.cam.bRel && st.opa.bRel == null) st.opa.bRel = 0.5;
+        info(st.cam.bRel ? `Imagem de fundo: <b>${esc(CAM.bRel.nome)}</b> (${esc(fonteCurta(CAM.bRel))}). Outras imagens (vegetação, temperatura, solos, inundação) na aba Camadas.` : 'Relevo sombreado desligado.');
+        camadaMuda();
+      }
+      else if (t === 'globe') {
+        if (st.mun) { const b0 = MUNI[st.mun].bb, cc = centroBB(b0), dx = Math.max(b0[2] - b0[0], 0.25) * 3, dy = Math.max(b0[3] - b0[1], 0.25) * 3; enquadra([cc[0] - dx, cc[1] - dy, cc[0] + dx, cc[1] + dy], 1); }
+        else enquadra(BB_SP, 0.62);
+        agenda(true); gravaHash();
+      }
+      else if (t === 'home') { enquadra(alvoBB()); agenda(true); gravaHash(); }
+      else if (t === 'fs') telaCheia();
+    });
+    $('#medida').addEventListener('click', (e) => { if (e.target.dataset.x === 'p') { st.pins = []; desenhaTopo(); info(st.ferr === 'pin' ? 'Marcadores apagados. Clique no mapa para marcar outro ponto.' : 'Marcadores apagados.'); } });
+    document.addEventListener('fullscreenchange', () => { syncBarra(); setTimeout(() => { ajusta(); agenda(true); }, 60); });
   }
   // rede hídrica estadual (carga sob demanda)
   let HID = null, hidCarregando = false;

@@ -160,7 +160,6 @@ details.eixo:not([open])>summary::after{transform:rotate(-90deg)}
 .nivel{font:600 11px var(--f-m);padding:3px 8px;border-radius:20px;background:var(--sel);color:var(--g2);white-space:nowrap}
 
 #mapa{position:relative;height:min(72vh,700px);min-height:420px;background:#e9eef0;border:1px solid var(--line);border-radius:10px;margin-top:10px;overflow:hidden;touch-action:none}
-#mapa:fullscreen{height:100vh;border-radius:0}
 #mapa canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cTopo{cursor:grab}
 #cTopo.arrastando{cursor:grabbing}
@@ -168,12 +167,6 @@ details.eixo:not([open])>summary::after{transform:rotate(-90deg)}
 #cTopo:focus-visible{outline:3px solid var(--gold3);outline-offset:-3px}
 .norte{position:absolute;right:10px;top:10px;width:132px;background:rgba(255,255,255,.94);border-radius:9px;padding:6px 6px 7px;font-size:10px;line-height:1.3;text-align:center;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .norte svg{width:54px;height:58px;display:block;margin:auto}
-.ferr{position:absolute;left:10px;top:10px;display:grid;gap:4px}
-.ferr button{width:34px;height:34px;border:1px solid var(--line2);border-radius:8px;background:#fff;cursor:pointer;font-size:16px;color:var(--navy);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:0}
-.ferr button:hover{background:var(--sel)}
-.ferr button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
-.ferr button svg{width:18px;height:18px}
-.ferr hr{border:0;height:4px;margin:0}
 .esc{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.94);padding:4px 8px 5px;border-radius:6px;font:11px var(--f-m);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .esc i{display:block;height:6px;border:1.5px solid var(--navy);border-top:0;margin-top:2px;background:linear-gradient(90deg,var(--navy) 50%,#fff 50%) top/100% 2px no-repeat}
 .coord{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:rgba(13,43,62,.86);color:#fff;padding:4px 10px;border-radius:6px;font:11px var(--f-m);white-space:nowrap;pointer-events:none}
@@ -181,8 +174,6 @@ details.eixo:not([open])>summary::after{transform:rotate(-90deg)}
 .loc{position:absolute;right:10px;bottom:10px;width:150px;height:104px;background:rgba(255,255,255,.94);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15);overflow:hidden}
 .loc canvas{position:static!important;width:150px!important;height:104px!important}
 .loc span{position:absolute;left:5px;top:3px;background:rgba(255,255,255,.8);padding:0 3px;border-radius:3px;font:600 9px var(--f-m);text-transform:uppercase;color:var(--mut)}
-.medida{position:absolute;left:54px;top:10px;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font-size:12.5px;box-shadow:0 2px 6px rgba(0,0,0,.12);max-width:300px}
-.medida[hidden]{display:none}
 .carga{position:absolute;inset:auto 0 0 0;height:100%;display:grid;place-items:center;background:rgba(244,246,243,.55);pointer-events:none}
 .carga[hidden]{display:none}
 .carga div{background:#fff;border-radius:10px;padding:12px 16px;box-shadow:0 4px 18px rgba(0,0,0,.15);min-width:280px;font-size:13px}
@@ -191,20 +182,7 @@ details.eixo:not([open])>summary::after{transform:rotate(-90deg)}
 .pop[hidden]{display:none}
 .pop b{color:var(--navy)}
 
-.abaixo{display:grid;grid-template-columns:minmax(240px,0.85fr) minmax(280px,1.1fr) minmax(330px,1.25fr);gap:16px;margin-top:14px}
-@media(max-width:1250px){.abaixo{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){.abaixo{grid-template-columns:1fr}}
-.abaixo>section{min-width:0}
-.abaixo h3{font:700 12.5px var(--f-m);text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--gold2);padding-bottom:5px;margin-bottom:8px;color:var(--navy);display:flex;justify-content:space-between;gap:8px;align-items:center}
-.leg-t{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px}
-.leg-l{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0}
-.leg-l i{width:26px;height:15px;border:1px solid rgba(0,0,0,.18);flex:none;border-radius:2px}
-.leg-l .n{margin-left:auto;font:11px var(--f-m);color:var(--mut)}
-.leg-l.sep{margin-top:4px;border-top:1px dashed var(--line);padding-top:6px}
 .hach{background:repeating-linear-gradient(45deg,var(--oculto),var(--oculto) 3px,#b9a77a 3px,#b9a77a 4.5px)}
-.leg-cam{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
-.leg-cam .leg-t{font-size:12px}
-.leg-nota{margin-top:6px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:700;color:var(--navy);background:var(--panel2);position:sticky;top:0;font-size:12px}
@@ -270,5 +248,56 @@ tbody tr.clic:hover td{background:var(--panel2)}
 .rodape a{color:var(--gold2)}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-@media print{#navPg,.barra,.lista,.ferr,.topo nav{display:none!important}}
+@media print{#navPg,.barra,.lista,.mt-bar,.topo nav{display:none!important}}
 .an-kpi .val.longo{font-size:19px!important;line-height:1.25!important}
+
+/* ---------- barra de ferramentas abaixo do mapa (mesma dos outros atlas: municipio.html, atlas/) ---------- */
+#mapaBox{position:relative}
+.mt-bar{position:static;margin:10px auto 10px;width:max-content;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:5;max-width:96%}
+.mt-bar .sep{width:8px}
+.mt-bar button{width:36px;height:36px;border-radius:50%;border:0;background:#0d2b3e;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px -4px rgb(0 0 0/.5);padding:0;transition:background .15s,transform .15s}
+.mt-bar button:hover{background:#17603f;transform:translateY(-1px)}
+.mt-bar button[aria-pressed=true]{background:#c8962a;color:#0d2b3e}
+.mt-bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mt-info{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:12px;background:#0d2b3e;color:#fff;border-radius:10px;padding:.55rem .8rem;font-size:.82rem;z-index:6;max-width:92%;box-shadow:0 10px 22px -10px rgb(0 0 0/.6);line-height:1.45}
+.mt-info b{color:#f2c766}.mt-info button{font:inherit;font-size:.75rem;margin-left:.5rem;background:#fff;color:#0d2b3e;border:0;border-radius:5px;padding:.15rem .5rem;cursor:pointer}
+.mt-info .peq{color:#cfe0d8;font-size:.74rem}
+.mt-flash{animation:mtfl 1.4s}@keyframes mtfl{0%,60%{box-shadow:0 0 0 4px #c8962a}100%{box-shadow:none}}
+#mapaBox:fullscreen,#mapaBox.mt-fs{background:#fff;padding:10px;display:flex;flex-direction:column;overflow:auto}
+#mapaBox:fullscreen #mapa,#mapaBox.mt-fs #mapa{flex:1;height:auto;min-height:0;margin-top:0}
+#mapaBox.mt-fs{position:fixed;inset:0;z-index:1000}
+
+/* ---------- painel abaixo do mapa: legenda + histograma + camadas | comparativo (mesmo de ../legp.js) ---------- */
+.legp{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);border-top:1px solid #e2e7e3;margin-top:4px;background:#fff}
+.legp>div{padding:14px 18px;min-width:0}.legp .lp-r{border-left:1px solid #e2e7e3;background:#fafbfa}
+.legp h4{font:700 .7rem/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#4a5a52;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.legp .lp-top{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-start}
+.legp .lp-top>div:first-child{flex:0 1 auto;min-width:0}.legp .lp-top>.lp-h{flex:1 1 200px;min-width:200px;max-width:420px}.legp .lp-h:empty{display:none}
+.legp .lp-cl{display:grid;grid-template-columns:repeat(3,max-content);gap:6px 18px;font:500 .84rem/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#14231b}
+.legp .lp-cl.cat{grid-template-columns:repeat(2,max-content);font-family:system-ui,sans-serif}
+.legp .lp-cl span{white-space:nowrap;display:inline-flex;align-items:center;gap:7px}.legp .lp-cl i{width:15px;height:15px;border-radius:2px;display:inline-block;border:1px solid rgb(0 0 0/.08);flex:none}
+.legp .lp-cl .sd{font-family:system-ui,sans-serif}
+.legp .lp-cl i.hach{background:repeating-linear-gradient(45deg,var(--oculto),var(--oculto) 2px,#a89462 2px,#a89462 3.2px)}
+.legp .lp-note{color:#5d6b64;font-size:.8rem;margin:.55rem 0 0}
+.legp .lp-h svg{width:100%;height:auto;display:block}
+.legp .lp-ov{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.84rem;color:#14231b;margin-top:2px}
+.legp .lp-ov span{display:inline-flex;align-items:center;gap:7px}.legp .lp-ov svg{width:30px;height:12px;flex:none}
+.legp .lp-ov b{font:italic 700 .7rem/1 Georgia,serif;width:30px;text-align:center}
+.legp .lp-sec{margin-top:18px}
+.legp table{width:100%;border-collapse:collapse;font-size:.84rem}
+.legp th{font-weight:600;color:#5d6b64;text-align:right;padding:5px 6px;border-bottom:1px solid #d5dcd7;font-size:.78rem;background:#fafbfa;position:sticky;top:0;font-family:inherit}
+.legp th:first-child,.legp td:first-child{text-align:left}
+.legp td{padding:6px;border-bottom:1px solid #e9ecea;text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;vertical-align:middle;white-space:nowrap}
+.legp td:first-child{font-family:system-ui,sans-serif;font-size:.84rem;white-space:normal}
+.legp tr.rg td{font-weight:700}.legp tr.me td{background:#fff6dc;font-weight:600}
+.legp tr.me td:first-child{box-shadow:inset 3px 0 #c8962a}
+.legp tbody tr.clic{cursor:pointer}.legp tbody tr.clic:hover td{background:#eef3f0}
+.legp .lp-tw{max-height:330px;overflow:auto}
+.legp .lp-fn{color:#7a867f;font-size:.72rem;margin:.5rem 0 0;line-height:1.35}
+.legp .lp-fn .btn{padding:1px 7px;font-size:11px;margin:4px 4px 0 0}
+@media(max-width:1100px){.legp,.legp .lp-top{grid-template-columns:1fr}.legp .lp-r{border-left:0;border-top:1px solid #e2e7e3}}
+@media(max-width:640px){.legp .lp-cl{grid-template-columns:repeat(2,max-content)}}
+@media print{.legp{break-inside:avoid}}
+.ficha-box{margin-top:14px}
+.ficha-box h3{font:700 12.5px var(--f-m);text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--gold2);padding-bottom:5px;margin-bottom:8px;color:var(--navy);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ficha-box #ficha table{max-width:none}

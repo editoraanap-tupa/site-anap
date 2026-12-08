@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="img/anap/logo-anap.jpg">
 <title>Instituto ANAP · ANAP</title>
-<meta name="description" content="Instituto ANAP: pesquisa interdisciplinar e monitoramento socioambiental, com os Atlas Socioambientais do Brasil, do Estado de São Paulo e de Tupã.">
+<meta name="description" content="Instituto ANAP: pesquisa interdisciplinar e monitoramento socioambiental. Conheça o Atlas Interativo de São Paulo, com 645 municípios e 103.319 setores censitários, e os Atlas do Brasil, do Estado de São Paulo e de Tupã.">
 <link rel="canonical" href="https://amigosdanatureza.org/instituto.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Amigos da Natureza – ANAP">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Instituto ANAP · ANAP">
-<meta property="og:description" content="Instituto ANAP: pesquisa interdisciplinar e monitoramento socioambiental, com os Atlas Socioambientais do Brasil, do Estado de São Paulo e de Tupã.">
+<meta property="og:description" content="Instituto ANAP: pesquisa interdisciplinar e monitoramento socioambiental. Conheça o Atlas Interativo de São Paulo, com 645 municípios e 103.319 setores censitários, e os Atlas do Brasil, do Estado de São Paulo e de Tupã.">
 <meta property="og:url" content="https://amigosdanatureza.org/instituto.html">
 <meta property="og:image" content="https://amigosdanatureza.org/img/og/instituto.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,11 +19,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17603f">
 <link rel="apple-touch-icon" href="img/anap/logo-anap.jpg">
+<link rel="preload" as="image" href="img/atlas/interativo-tela.w800.webp" imagesrcset="img/atlas/interativo-tela.w800.webp 800w, img/atlas/interativo-tela.webp 1600w" imagesizes="(max-width: 900px) 100vw, 55vw">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Public+Sans:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/extra.css"></head>
+<link rel="stylesheet" href="css/extra.css">
+<link rel="stylesheet" href="css/instituto.css"></head>
 <body>
 <script src="js/nav.js"></script>
 <script src="js/imgs.js"></script>
@@ -88,32 +90,109 @@
 
 <main id="inicio">
 <div class="page" data-page="instituto" id="p-instituto">
-  <header class="page-hero ph-inst">
-    <div class="wrap"><nav class="crumbs" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">/</span>Instituto ANAP</nav><h1>Instituto ANAP</h1><p>Pesquisa científica interdisciplinar e monitoramento socioambiental, com dados abertos a serviço da cidade.</p><ul class="ph-facts"><li><b>Atlas Socioambiental</b>de Tupã</li><li><b>161</b>setores mapeados</li><li><b>Censo 2022</b>e dados oficiais</li></ul><a class="ph-shot" href="atlas/index.html" aria-label="Abrir o Atlas Socioambiental de Tupã"><span class="ph-dots"><i></i><i></i><i></i><em>Atlas Socioambiental de Tupã · Instituto ANAP</em></span><img src="img/atlas/atlas-tela.jpg" srcset="img/atlas/atlas-tela.w800.webp 800w, img/atlas/atlas-tela.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw" alt="Tela do Atlas Socioambiental de Tupã: mapa de vulnerabilidade socioambiental por setor censitário, com legenda e ficha do bairro" width="1872" height="1116"></a></div>
+  <header class="page-hero ph-inst ia-hero">
+    <div class="wrap"><nav class="crumbs" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">/</span>Instituto ANAP</nav><h1>Instituto ANAP</h1><p>Pesquisa científica interdisciplinar e monitoramento socioambiental, com dados abertos a serviço da cidade.</p><div class="ia-hero-atlas"><span class="ia-new"><b>Novo</b>Atlas Interativo de São Paulo</span><ul class="ph-facts ia-facts"><li><b>645</b>municípios</li><li><b>103.319</b>setores censitários</li><li><b>71</b>indicadores</li><li><b>48</b>camadas oficiais</li></ul><p class="ia-src">Censo 2022 e dados oficiais</p></div><div class="ia-hero-cta"><a class="btn sun" href="atlas-sp/interativo/index.html">Abrir o Atlas Interativo de SP <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn outline-light" href="#atlas">Conheça os Atlas</a></div><a class="ph-shot" href="atlas-sp/interativo/index.html" aria-label="Abrir o Atlas Interativo de São Paulo"><span class="ph-dots"><i></i><i></i><i></i><em>Atlas Interativo de São Paulo · Instituto ANAP</em></span><img src="img/atlas/interativo-tela.jpg" srcset="img/atlas/interativo-tela.w800.webp 800w, img/atlas/interativo-tela.webp 1600w" sizes="(max-width: 900px) 100vw, 55vw" alt="Tela do Atlas Interativo de São Paulo: mapa do esgotamento sanitário adequado nos 645 municípios paulistas, com a lista de indicadores do painel Saneamento e água" width="1600" height="1000" fetchpriority="high"></a></div>
   </header>
-  <section class="atl-sp" id="atlas-sp" aria-labelledby="atlsp-h">
-    <div class="wrap atlsp-grid">
-      <a class="atlsp-map" href="atlas-sp/index.html" aria-label="Abrir o Atlas do Estado de São Paulo"><img src="img/atlas/card-sp.jpg" srcset="img/atlas/card-sp.w800.webp 800w, img/atlas/card-sp.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw" alt="Mapa de vulnerabilidade socioambiental dos municípios paulistas" loading="lazy"></a>
-      <div>
-        <span class="eyebrow">Novo · Atlas do Estado de São Paulo</span>
-        <h2 id="atlsp-h">Do Brasil ao setor censitário</h2>
-        <p class="lead">O Atlas do Brasil mostra os 5.570 municípios e permite recortar e imprimir cada estado. No Atlas de São Paulo, cada um dos 645 municípios abre no mesmo detalhe do Atlas de Tupã, por setor censitário e com todas as camadas. Indicadores: vulnerabilidade socioambiental (IVSA), saneamento, arborização, vegetação nativa, queimadas, desmatamento, dengue e internações. Cada município tem uma ficha comparada com a mediana do estado.</p>
-        <p class="atl-by" style="color:var(--muted)">Fontes: IBGE (Censo 2022), MapBiomas (Coleção 11), INPE, DATASUS e SINISA. Dados acessados em dezembro de 2026.</p>
-        <div class="actions"><a class="btn primary" href="atlas-sp/index.html">Abrir o Atlas de SP <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn" style="border:1px solid #17603f;color:#17603f" href="atlas-brasil/index.html">Atlas do Brasil</a><a class="btn" style="border:1px solid #17603f;color:#17603f" href="atlas-sp/interativo/index.html">Atlas Interativo de SP</a></div>
+
+  <section class="ia-fam" id="atlas" aria-labelledby="iafam-h">
+    <div class="wrap">
+      <div class="ia-head">
+        <div>
+          <span class="eyebrow">Atlas do Instituto</span>
+          <h2 id="iafam-h">Do Brasil ao bairro, com dados oficiais</h2>
+        </div>
+        <p>Quatro atlas abertos, construídos com o Censo 2022 do IBGE e outras bases públicas oficiais. Comece pelo país, aproxime até o estado de São Paulo e chegue ao setor censitário de cada cidade.</p>
       </div>
+      <article class="ia-feat">
+        <a class="ia-feat-img" href="atlas-sp/interativo/index.html" tabindex="-1" aria-hidden="true"><span class="ph-dots"><i></i><i></i><i></i><em>Atlas Interativo de São Paulo</em></span><img src="img/atlas/interativo-paineis.jpg" srcset="img/atlas/interativo-paineis.w800.webp 800w, img/atlas/interativo-paineis.webp 1600w" sizes="(max-width: 900px) 100vw, 60vw" alt="" width="1600" height="1000" loading="lazy"></a>
+        <div class="ia-feat-txt">
+          <span class="ia-tag">Novo · Destaque</span>
+          <h3>Atlas Interativo de São Paulo</h3>
+          <p>Painéis temáticos sobre população, saneamento, saúde, educação, mobilidade, economia e meio ambiente. A vista inicial mostra os 645 municípios; ao escolher um município, o mapa passa aos setores censitários.</p>
+          <ul class="ia-nums"><li><b>645</b>municípios</li><li><b>103.319</b>setores</li><li><b>71</b>indicadores</li><li><b>48</b>camadas</li></ul>
+          <a class="btn primary ia-go" href="atlas-sp/interativo/index.html">Abrir o Atlas Interativo <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </article>
+      <div class="ia-cards">
+        <article class="ia-card" id="atlas-sp">
+          <a class="ia-card-img" href="atlas-sp/index.html" tabindex="-1" aria-hidden="true"><img src="img/atlas/card-sp.jpg" srcset="img/atlas/card-sp.w800.webp 800w, img/atlas/card-sp.webp 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="" width="1600" height="1000" loading="lazy"></a>
+          <div class="ia-card-txt">
+            <span class="ia-kind">Estado · municípios e setores</span>
+            <h3 id="atlsp-h">Atlas do Estado de São Paulo</h3>
+            <p>Mapa de vulnerabilidade dos municípios paulistas e uma ficha de cada município, comparada com a mediana do estado.</p>
+            <ul class="ia-nums sm"><li><b>645</b>municípios</li><li><b>Ficha</b>por município</li></ul>
+            <a class="ia-link" href="atlas-sp/index.html">Abrir o Atlas de SP <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </article>
+        <article class="ia-card">
+          <a class="ia-card-img" href="atlas-brasil/index.html" tabindex="-1" aria-hidden="true"><img src="img/atlas/card-br.jpg" srcset="img/atlas/card-br.w800.webp 800w, img/atlas/card-br.webp 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="" width="1600" height="1000" loading="lazy"></a>
+          <div class="ia-card-txt">
+            <span class="ia-kind">País · municípios</span>
+            <h3>Atlas do Brasil</h3>
+            <p>Os municípios brasileiros em um só mapa, com recorte e impressão de cada estado.</p>
+            <ul class="ia-nums sm"><li><b>5.570</b>municípios</li><li><b>UF</b>recorte por estado</li></ul>
+            <a class="ia-link" href="atlas-brasil/index.html">Abrir o Atlas do Brasil <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </article>
+        <article class="ia-card">
+          <a class="ia-card-img" href="atlas/index.html" tabindex="-1" aria-hidden="true"><img src="img/atlas/card-tupa.jpg" srcset="img/atlas/card-tupa.w800.webp 800w, img/atlas/card-tupa.webp 1600w" sizes="(max-width: 700px) 100vw, 33vw" alt="" width="1600" height="1000" loading="lazy"></a>
+          <div class="ia-card-txt">
+            <span class="ia-kind">Município · bairros</span>
+            <h3>Atlas Socioambiental de Tupã</h3>
+            <p>Cada bairro de Tupã: saneamento, renda, áreas verdes, calor e proximidade de rios e áreas sujeitas a inundação.</p>
+            <ul class="ia-nums sm"><li><b>161</b>setores</li><li><b>4</b>distritos</li></ul>
+            <a class="ia-link" href="atlas/index.html">Abrir o Atlas de Tupã <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </article>
+      </div>
+      <p class="ia-fontes">Fontes: IBGE (Censo 2022), MapBiomas (Coleção 11), INPE, DATASUS e SINISA, entre outras bases oficiais. Dados acessados em dezembro de 2026. Elaboração: Instituto ANAP.</p>
     </div>
   </section>
-  <section class="atl" id="atlas" aria-labelledby="atl-h2">
+
+  <section class="ia-in" id="atlas-interativo" aria-labelledby="iain-h">
+    <div class="wrap">
+      <div class="ia-in-grid">
+        <div class="ia-in-txt">
+          <span class="eyebrow">Atlas Interativo · por dentro</span>
+          <h2 id="iain-h">Um mapa, onze painéis temáticos</h2>
+          <p class="ia-lead">Cada painel abre o mesmo mapa só com os indicadores, as camadas e as análises do tema.</p>
+          <ul class="ia-feats">
+            <li><svg aria-hidden="true"><use href="#i-map"/></svg><div><b>Do estado ao setor censitário</b><span>Os 645 municípios na vista inicial; um clique leva aos setores de cada cidade.</span></div></li>
+            <li><svg aria-hidden="true"><use href="#i-doc"/></svg><div><b>Fonte, ano e escala em cada camada</b><span>Cada indicador informa a base oficial, o ano de referência e o nível do dado.</span></div></li>
+            <li><svg aria-hidden="true"><use href="#i-shelf"/></svg><div><b>Mapas e tabelas para baixar</b><span>PNG e PDF em A4 a 300 dpi, com legenda, norte, escala e fontes; tabela do painel em CSV.</span></div></li>
+            <li><svg aria-hidden="true"><use href="#i-link"/></svg><div><b>Link compartilhável</b><span>A vista escolhida (painel, indicador e município) fica no endereço da página.</span></div></li>
+          </ul>
+        </div>
+        <a class="ia-in-shot" href="atlas-sp/interativo/index.html#painel-sanea&amp;i=ade&amp;m=3555000" aria-label="Abrir no Atlas Interativo o esgotamento sanitário de Tupã por setor censitário"><span class="ph-dots"><i></i><i></i><i></i><em>Tupã (SP) · nível: setor censitário</em></span><img src="img/atlas/interativo-setor.jpg" srcset="img/atlas/interativo-setor.w800.webp 800w, img/atlas/interativo-setor.webp 1600w" sizes="(max-width: 900px) 100vw, 55vw" alt="Atlas Interativo de São Paulo no nível do setor censitário: esgotamento sanitário adequado em Tupã, com a lista de indicadores e suas fontes" width="1600" height="1000" loading="lazy"></a>
+      </div>
+      <h3 class="ia-pn-h">Escolha um painel</h3>
+      <ul class="ia-pn">
+        <li style="--c:#234a9c"><a href="atlas-sp/interativo/index.html#painel-censo"><img src="img/atlas/atlas-sp-mapa.w800.webp" alt="" width="800" height="552" loading="lazy"><span><b>Censo 2022</b><small>População, domicílios e entorno</small></span></a></li>
+        <li style="--c:#1f78b4"><a href="atlas-sp/interativo/index.html#painel-sanea"><img src="img/canva/hero-rio.w800.webp" alt="" width="800" height="450" loading="lazy"><span><b>Saneamento e água</b><small>Abastecimento, esgoto, resíduos e hidrografia</small></span></a></li>
+        <li style="--c:#c62828"><a href="atlas-sp/interativo/index.html#painel-saude"><img src="img/anap/cidade-encosta.w800.webp" alt="" width="800" height="537" loading="lazy"><span><b>Saúde</b><small>Acesso, morbidade e mortalidade</small></span></a></li>
+        <li style="--c:#6a1b9a"><a href="atlas-sp/interativo/index.html#painel-educ"><img src="img/canva/page-educacao.w800.webp" alt="" width="800" height="452" loading="lazy"><span><b>Educação e proteção social</b><small>Escolas, aprendizagem e transferência de renda</small></span></a></li>
+        <li style="--c:#c2410c"><a href="atlas-sp/interativo/index.html#painel-mobil"><img src="img/atlas/painel-mobil.w800.webp" alt="" width="800" height="600" loading="lazy"><span><b>Mobilidade urbana</b><small>Deslocamentos, entorno e transporte</small></span></a></li>
+        <li style="--c:#00838f"><a href="atlas-sp/interativo/index.html#painel-cidades"><img src="img/anap/cidade-rio.w800.webp" alt="" width="800" height="534" loading="lazy"><span><b>Cidades e rede urbana</b><small>Hierarquia urbana, regiões e vulnerabilidade</small></span></a></li>
+        <li style="--c:#8d6e00"><a href="atlas-sp/interativo/index.html#painel-econ"><img src="img/atlas/painel-econ.w800.webp" alt="" width="800" height="450" loading="lazy"><span><b>Economia e produção</b><small>PIB, emprego, agropecuária e infraestrutura</small></span></a></li>
+        <li style="--c:#2e7d32"><a href="atlas-sp/interativo/index.html#painel-verde"><img src="img/atlas/painel-verde.w800.webp" alt="" width="800" height="450" loading="lazy"><span><b>Ambiência urbana</b><small>Verde, calor e praças nas cidades</small></span></a></li>
+        <li style="--c:#5d7f2a"><a href="atlas-sp/interativo/index.html#painel-amb"><img src="img/anap/floresta-neblina.w800.webp" alt="" width="800" height="534" loading="lazy"><span><b>Meio ambiente e clima</b><small>Uso da terra, biodiversidade, meio físico e clima</small></span></a></li>
+        <li style="--c:#37474f"><a href="atlas-sp/interativo/index.html#painel-gestao"><img src="img/atlas/card-instituto.w800.webp" alt="" width="800" height="500" loading="lazy"><span><b>Gestão e planejamento</b><small>Finanças, governança, ODS e prioridades</small></span></a></li>
+        <li class="ia-pn-all" style="--c:#c99a06"><a href="atlas-sp/interativo/index.html#painel-tudo"><img src="img/atlas/card-sp.w800.webp" alt="" width="800" height="500" loading="lazy"><span><b>Atlas completo</b><small>Todos os temas em um só mapa</small></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="atl" id="atlas-tupa" aria-labelledby="atl-h2">
     <div class="wrap atl-grid">
       <div class="atl-txt">
-        <span class="atl-kick"><em>Projeto em destaque</em>Pesquisa e monitoramento</span>
+        <span class="atl-kick"><em>Tupã-SP</em>Atlas municipal</span>
         <h2 id="atl-h2">Atlas Socioambiental de Tupã</h2>
         <p>Um mapa interativo de cada bairro de Tupã: quem mora onde, com que saneamento, renda, áreas verdes e calor, e quem vive perto de rios e córregos ou em áreas sujeitas a inundação.</p>
         <ul class="atl-stats"><li><b>161</b>setores censitários</li><li><b>4</b>distritos: sede, Parnaso, Universo e Varpa</li><li><b>Censo 2022</b>IBGE, satélite e dados oficiais</li></ul>
-        <p class="atl-by">Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini.</p>
-        <div class="actions"><a class="btn sun" href="atlas/index.html">Abrir o Atlas <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        <p class="atl-by">Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos.</p>
+        <div class="actions"><a class="btn sun" href="atlas/index.html">Abrir o Atlas de Tupã <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       </div>
-      <a class="atl-shot" href="atlas/index.html" aria-label="Abrir o Atlas Socioambiental de Tupã"><span class="ph-dots"><i></i><i></i><i></i><em>Atlas Socioambiental de Tupã</em></span><img src="img/atlas/atlas-tela2.jpg" srcset="img/atlas/atlas-tela2.w800.webp 800w, img/atlas/atlas-tela2.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw" alt="Mapa interativo do Atlas Socioambiental de Tupã: vulnerabilidade por setor censitário" loading="lazy"><span class="atl-badge"><img src="img/atlas/atlas-ivsa.jpg" srcset="img/atlas/atlas-ivsa.webp 528w" sizes="(max-width: 700px) 100vw, 50vw" alt="Indicador de vulnerabilidade socioambiental de um bairro de Tupã, com medidor e componentes" loading="lazy"></span></a>
+      <a class="atl-shot" href="atlas/index.html" aria-label="Abrir o Atlas Socioambiental de Tupã"><span class="ph-dots"><i></i><i></i><i></i><em>Atlas Socioambiental de Tupã</em></span><img src="img/atlas/atlas-tela2.jpg" srcset="img/atlas/atlas-tela2.w800.webp 800w, img/atlas/atlas-tela2.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="Mapa interativo do Atlas Socioambiental de Tupã: vulnerabilidade por setor censitário" width="1600" height="954" loading="lazy"><span class="atl-badge"><img src="img/atlas/atlas-ivsa.jpg" srcset="img/atlas/atlas-ivsa.webp 528w" sizes="(max-width: 900px) 40vw, 20vw" alt="Indicador de vulnerabilidade socioambiental de um bairro de Tupã, com medidor e componentes" width="528" height="528" loading="lazy"></span></a>
     </div>
   </section>
 
@@ -125,17 +204,18 @@
         <p class="big">Pesquisa científica interdisciplinar e monitoramento socioambiental como base para a defesa, a preservação e a conservação do meio ambiente.</p>
         <p>O Instituto ANAP articula estudos avançados, capacitação técnico-científica e inovação para fortalecer o diálogo entre ciência, sociedade e políticas públicas e impulsionar soluções socioambientais que transformem realidades locais e globais.</p>
         <figure class="inst-photo"><img src="img/canva/inst-pesquisa.jpg" srcset="img/canva/inst-pesquisa.webp 900w" sizes="(max-width: 700px) 100vw, 50vw" alt="Pesquisadora coleta amostra de água em um rio" width="900" height="506" loading="lazy"></figure>
-        <div class="actions" style="margin-top:1.25rem"><a class="btn light" href="atlas/index.html">Abrir o Atlas de Tupã <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        <div class="actions" style="margin-top:1.25rem"><a class="btn light" href="atlas-sp/interativo/index.html">Abrir o Atlas Interativo de SP <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       </div>
       <ul class="inst-list">
         <li><svg aria-hidden="true"><use href="#i-flask"/></svg><div><b>Pesquisa interdisciplinar</b><span>Geração e disseminação de conhecimento sobre meio ambiente, cidade e sustentabilidade.</span></div></li>
-        <li><svg aria-hidden="true"><use href="#i-users"/></svg><div><b>Monitoramento socioambiental</b><span>Mapas e indicadores com dados públicos oficiais, como o Atlas Socioambiental de Tupã.</span></div></li>
+        <li><svg aria-hidden="true"><use href="#i-users"/></svg><div><b>Monitoramento socioambiental</b><span>Mapas e indicadores com dados públicos oficiais, como os Atlas do Brasil, de São Paulo e de Tupã.</span></div></li>
         <li><svg aria-hidden="true"><use href="#i-link"/></svg><div><b>Ciência e políticas públicas</b><span>Diálogo entre pesquisadores, sociedade e gestores para soluções socioambientais.</span></div></li>
       </ul>
     </div>
   </section>
 
 </div>
+
 
 </main>
 <div class="portal" id="portal" hidden>
