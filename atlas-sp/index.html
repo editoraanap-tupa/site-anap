@@ -6,7 +6,7 @@
 <title>Atlas Socioambiental do Estado de São Paulo – Instituto ANAP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="../vendor/d3.min.js"></script><script src="../vendor/baixar.js"></script>
 <script src="legp.js"></script>
 <style>
 :root{--g:#17603f;--g2:#0f4a30;--navy:#0d2b3e;--gold:#c9952b;--ink:#14231b;--mut:#5d6b64;--line:#e2e7e3;--bg:#f4f6f3;--f-d:'Source Serif 4',Georgia,serif;--f-b:Inter,system-ui,sans-serif}
@@ -454,7 +454,7 @@ function ficha(){const d=by.get(sel),F=document.getElementById('ficha'),m=M[cur]
 F0();function F0(){document.getElementById('ficha').innerHTML='<h2>Ficha do município</h2><p class="empty">Clique em um município no mapa, ou busque pelo nome, para abrir o mapa dele por setor censitário (como o de Tupã). A ficha mostra o tema escolhido no mapa, comparado com a mediana do estado e da região.</p>'}
 // ===== Imprimir e baixar =====
 const msg=t=>{document.getElementById('tmsg').textContent=t||''};
-function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('jsPDF'));document.head.appendChild(s)})}
+function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../vendor/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('jsPDF'));document.head.appendChild(s)})}
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function layoutSVG(){
   const m=M[cur],node=document.getElementById('map').cloneNode(true);
@@ -475,11 +475,11 @@ function layoutSVG(){
    '<text x="40" y="1132" font-size="13.5" fill="#33413a">Declinação magnética: NOAA/NCEI, World Magnetic Model WMM-2025. Dados acessados em 6 dez. 2026. Elaboração: Instituto ANAP, Associação Amigos da Natureza da Alta Paulista, Tupã-SP.</text>'+
    '<text x="40" y="1160" font-size="12" fill="#7a8780">Gerado em '+new Date().toLocaleDateString('pt-BR')+' · Atlas Socioambiental do Estado de São Paulo</text></svg>';
   return {svg:out,w:PW,h:PH}}
-function toCanvas(sc){const L=layoutSVG();return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=L.w*sc;c.height=L.h*sc;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);ok(c)};img.onerror=()=>no(new Error('render'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(L.svg)})}
+function toCanvas(sc){const L=layoutSVG();const big=Math.max(sc,3508/L.w);const tries=[big,2,1.5,1].filter((v,i,a)=>v<=big&&a.indexOf(v)===i);const one=k=>new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([L.svg],{type:'image/svg+xml;charset=utf-8'}));const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=Math.round(L.w*k);c.height=Math.round(L.h*k);const x=c.getContext('2d');if(!x)throw new Error('canvas');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)}catch(e){URL.revokeObjectURL(u);no(e)}};img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('render'))};img.src=u});return (async()=>{let err;for(const k of tries){try{return await one(k)}catch(e){err=e}}throw err})()}
 function fname(ext){const m=M[cur];const b=('atlas-sp-'+m.k+(reg?'-'+reg:'')+(sel?'-'+by.get(sel).n:'')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9-]+/g,'-').toLowerCase();return b+'.'+ext}
-function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
-document.getElementById('b-png').onclick=async()=>{msg('Gerando imagem…');try{const c=await toCanvas(1.5);c.toBlob(b=>{dl(URL.createObjectURL(b),fname('png'));msg('Imagem pronta.')},'image/png')}catch(e){msg('Não foi possível gerar a imagem.')}};
-document.getElementById('b-pdf').onclick=async()=>{msg('Gerando PDF…');try{await loadJsPDF();const c=await toCanvas(1.5);const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,297,210);doc.save(fname('pdf'));msg('PDF pronto.')}catch(e){msg('Não foi possível gerar o PDF.')}};
+function dl(url,name){window.baixarURL(url,name)}
+document.getElementById('b-png').onclick=async()=>{msg('Gerando imagem…');try{const c=await toCanvas(1.5);c.toBlob(b=>{window.baixarArquivo(b,fname('png'));msg('Imagem pronta.')},'image/png')}catch(e){msg('Não foi possível gerar a imagem.')}};
+document.getElementById('b-pdf').onclick=async()=>{msg('Gerando PDF…');try{await loadJsPDF();const c=await toCanvas(1.5);const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,297,210);window.baixarArquivo(doc.output('blob'),fname('pdf'));msg('PDF pronto.')}catch(e){msg('Não foi possível gerar o PDF.')}};
 document.getElementById('b-print').onclick=async()=>{msg('Preparando impressão…');try{const c=await toCanvas(1.5);const P=document.getElementById('printimg');P.innerHTML='<img alt="" src="'+c.toDataURL('image/png')+'">';setTimeout(()=>{msg('');window.print()},150)}catch(e){msg('Não foi possível preparar a impressão.')}};
 document.getElementById('b-det').onclick=()=>{if(!sel){msg('Clique em um município no mapa (ou busque pelo nome) para abrir o mapa por setor censitário.');return}location.href='municipio.html#'+sel};
 document.getElementById('b-fpdf').onclick=async()=>{if(!sel){msg('Escolha um município no mapa primeiro.');return}msg('Gerando ficha…');try{await loadJsPDF();const {jsPDF}=window.jspdf;const d=by.get(sel);const doc=new jsPDF({unit:'mm',format:'a4'});
@@ -493,7 +493,7 @@ document.getElementById('b-fpdf').onclick=async()=>{if(!sel){msg('Escolha um mun
       doc.setFont('helvetica','bold');doc.text(fmt(m,d[m.k]),150,y,{align:'right'});doc.setFont('helvetica','normal');doc.setTextColor(110,120,115);doc.text('mediana SP: '+fmt(m,med[m.k].md),195,y,{align:'right'});y+=5.2});y+=2});
   if(y>262){doc.addPage();y=18}doc.setFontSize(7.5);doc.setTextColor(90,100,95);
   doc.text(doc.splitTextToSize('Fontes: IBGE, Censo Demográfico 2022 e malha municipal; MapBiomas, Coleção 11; INPE, Programa Queimadas; Ministério da Saúde, DATASUS (SIH/SUS, SINAN, CNES); Ministério das Cidades, SINISA 2024; NOAA/NCEI, WMM-2025. Dados acessados em 6 dez. 2026. Elaboração: Instituto ANAP, Tupã-SP.',180),15,y+4);
-  doc.save(fname('pdf').replace('atlas-sp-','ficha-'));msg('Ficha pronta.')}catch(e){msg('Não foi possível gerar a ficha.')}};
+  window.baixarArquivo(doc.output('blob'),fname('pdf').replace('atlas-sp-','ficha-'));msg('Ficha pronta.')}catch(e){msg('Não foi possível gerar a ficha.')}};
 
 setInd('ivsa');
 const h=decodeURIComponent(location.hash.slice(1));const st=DATA.find(d=>d.n===h)||by.get('3555000');if(st)select(st.c);

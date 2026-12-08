@@ -1430,7 +1430,7 @@ body.pdfmode .hlp{display:none!important}
 <footer><span class="inst-f"><span class="pbadge">Instituto ANAP</span><span>Atlas Socioambiental de Tupã · Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini</span></span><span>Fontes: IBGE (Censo 2022, CNEFE, BDiA, bacias); MapBiomas; ANA/UFRGS (ANADEM); Copernicus; USGS; CNES e DATASUS; OpenStreetMap · Versão de 01/10/2026</span></footer>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="../vendor/d3.min.js"></script>
+<script src="../vendor/d3.min.js"></script><script src="../vendor/baixar.js"></script>
 <script>function MT(o){/* barra de ferramentas do mapa */
  const svg=o.svg,node=svg.node(),R=6371.0088;
  let wrap;if(o.host){wrap=o.host}else{wrap=document.createElement('div');wrap.className='mt-wrap';node.parentNode.insertBefore(wrap,node);wrap.appendChild(node)}
@@ -2544,7 +2544,7 @@ const ALLCOLS = [['id','Setor'],['mun','Distrito'],['sit','Situação'],['bairro
 let dlNs; useCap('downloads').then(d=>{ dlNs=d; });
 async function save(filename, data){
   if(!dlNs){ // página aberta fora do claude.ai: download direto pelo navegador
-    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/json'})); a.download=filename;
+    if(window.baixarArquivo){ window.baixarArquivo(new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/json'}),filename); dlMsg.textContent='Arquivo gerado: '+filename; return; } const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/json'})); a.download=filename;
     document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); dlMsg.textContent='Arquivo gerado: '+filename; return; }
   dlMsg.textContent='Confirme o download na janela que abriu…';
   try{ await dlNs.save({filename, data}); dlMsg.textContent='Arquivo entregue: '+filename; }
@@ -2577,7 +2577,7 @@ const toast = document.getElementById('toast');
 let toastT=null;
 function say(msg, ms=4000){ toast.textContent=msg; toast.hidden=false; clearTimeout(toastT); if(ms) toastT=setTimeout(()=>toast.hidden=true, ms); }
 async function saveFile(filename, blob){
-  if(!dlNs){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); say('Arquivo gerado: '+filename); return; }
+  if(!dlNs && window.baixarArquivo){ window.baixarArquivo(blob,filename); say('Arquivo gerado: '+filename); return; } if(!dlNs){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); say('Arquivo gerado: '+filename); return; }
   say('Confirme o download na janela que abriu…', 0);
   try{ await dlNs.save({filename, data:blob}); say('Arquivo entregue: '+filename); }
   catch(e){ say(e.code==='declined' ? 'Download cancelado.' : e.code==='rate_limited' ? 'Já existe um download aguardando confirmação.' : 'Não foi possível baixar agora.'); }
@@ -2618,7 +2618,7 @@ function buildPDF(pages){ // pages: [{w,h,content, images:[{name,bytes(Uint8Arra
 }
 
 // ------- composição do mapa para impressão (A4 paisagem, 200 dpi) -------
-const PW=2339, PH=1654, PM=70;
+const PW=2339, PH=1654, PM=70, XK=1.5; /* XK: fator de exportação (2339×1,5 = 3508 px = A4 a 300 dpi) */
 const STYLE_PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-dasharray','stroke-linejoin','stroke-linecap','opacity','font-size','font-family','font-weight','font-style','letter-spacing','paint-order','text-anchor'];
 async function mapImage(outW, outH, vx, vy, vw, vh, f){
   const node=svg.node();
@@ -2665,7 +2665,7 @@ function northArrow(ctx, x, y, r){
   ctx.restore();
 }
 async function composeMap(){
-  const cv=document.createElement('canvas'); cv.width=PW; cv.height=PH; const ctx=cv.getContext('2d');
+  const cv=document.createElement('canvas'); cv.width=Math.round(PW*XK); cv.height=Math.round(PH*XK); const ctx=cv.getContext('2d'); ctx.scale(XK,XK);
   ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,PW,PH);
   const i=byK[st.ind], bgr=st.bg!=='set';
   const bgName={ndvi:'Vegetação (NDVI) · Sentinel-2, 19/08/2026', lst:'Temperatura de superfície · Landsat 9, 18/09/2026', inund:'Suscetibilidade a inundação · modelo HAND (Copernicus GLO-30)', inunda:'Suscetibilidade a inundação · modelo HAND (MDT ANADEM)', solos:'Solos predominantes · IBGE, pedologia 1:250.000', erosao:'Vulnerabilidade à erosão hídrica · Crepani et al. (2001)', mbveg:'Cobertura e uso da terra · MapBiomas 2023'}[st.bg];
@@ -2681,7 +2681,7 @@ async function composeMap(){
   let vw=node.clientWidth/s, vh=node.clientHeight/s; const A=fw/fh;
   if(vw/vh<A) vw=vh*A; else vh=vw/A;
   const vx=W/2-vw/2, vy=H/2-vh/2, mw=fw, mh=fh, mx=fx, my=fy;
-  const img=await mapImage(Math.round(mw), Math.round(mh), vx, vy, vw, vh, (mw/vw)/s);
+  const img=await mapImage(Math.round(mw*XK), Math.round(mh*XK), vx, vy, vw, vh, (mw*XK/vw)/s);
   ctx.drawImage(img, mx, my, mw, mh);
   ctx.strokeStyle='#0f1d3a'; ctx.lineWidth=2; ctx.strokeRect(fx,fy,fw,fh);
   // coordenadas nos cantos do mapa
@@ -2761,7 +2761,7 @@ async function exportMap(kind){
     const cv=await composeMap();
     if(kind==='png'){ await saveFile(nomeMapa()+'.png', await canvasBlob(cv,'image/png')); return; }
     const jb=new Uint8Array(await (await canvasBlob(cv,'image/jpeg',.92)).arrayBuffer());
-    const pdf=buildPDF([{w:842,h:595,content:'q 842 0 0 595 0 0 cm /Im1 Do Q',images:[{name:'Im1',bytes:jb,w:PW,h:PH}]}]);
+    const pdf=buildPDF([{w:842,h:595,content:'q 842 0 0 595 0 0 cm /Im1 Do Q',images:[{name:'Im1',bytes:jb,w:cv.width,h:cv.height}]}]);
     await saveFile(nomeMapa()+'.pdf', pdf);
   }catch(e){ console.error(e); say('Não foi possível montar o mapa. Tente com menos camadas ligadas.'); }
 }
@@ -3205,7 +3205,7 @@ window.addEventListener('resize',()=>{ drawHist(); scaleBar(d3.zoomTransform(svg
         pdf.setFontSize(8); pdf.text(`Elaboração: Prof. Dr. Ricardo Miranda dos Santos e Profa. Dra. Sandra Medina Benini · Instituto ANAP · gerado em ${dt}`,M,PH-M+6);
         pdf.text(`página ${i+1} de ${slices.length}`,PW-M,PH-M+6,{align:'right'}); });
       const blob=pdf.output('blob');
-      if(window.saveFile) await window.saveFile(`atlas_tupa_${pid}.pdf`,blob); else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`atlas_tupa_${pid}.pdf`; a.click(); }
+      if(window.saveFile) await window.saveFile(`atlas_tupa_${pid}.pdf`,blob); else window.baixarArquivo(blob,`atlas_tupa_${pid}.pdf`);
     }catch(e){ console.error(e); say('Não foi possível gerar o PDF desta página.'); }
     finally{ restoreSvg(pg); pg.style.width=prevW; closed.forEach(d=>d.open=false); document.body.classList.remove('pdfmode'); if(prevT==null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme',prevT); btn.disabled=false; btn.textContent=old; window.dispatchEvent(new Event('resize')); }
   }
@@ -3241,7 +3241,7 @@ window.addEventListener('resize',()=>{ drawHist(); scaleBar(d3.zoomTransform(svg
       const n=pdf.internal.getNumberOfPages(); for(let i=1;i<=n;i++){ pdf.setPage(i); pdf.setFontSize(7.5); pdf.setTextColor(86,96,122); pdf.text(`página ${i} de ${n}`,PW-M,PH-16,{align:'right'}); }
       window.__pdfCheck={n,rows:rows.length};
       const blob=pdf.output('blob'), fn=`atlas_tupa_tabela_${T.tab}.pdf`;
-      if(window.saveFile) await window.saveFile(fn,blob); else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fn; a.click(); }
+      if(window.saveFile) await window.saveFile(fn,blob); else window.baixarArquivo(blob,fn);
     }catch(e){ console.error(e); say('Não foi possível gerar o relatório da tabela.'); }
     finally{ btn.disabled=false; btn.textContent=old; }
   }
