@@ -199,3 +199,6 @@ footer a{display:inline-flex;align-items:center;min-height:32px}
   .foot-grid{grid-template-columns:1fr 1fr;gap:1.5rem 1rem}
   .foot-grid>:first-child{grid-column:1/-1}
 }
+
+.s-atlas .slide-facts{margin:1.3rem 0 1.5rem;padding-top:1rem}
+@media (max-width:860px){.s-atlas .slide-grid{grid-template-columns:1fr!important}}
