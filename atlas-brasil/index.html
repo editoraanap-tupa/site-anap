@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <script src="../atlas-sp/legp.js"></script>
 <script src="../vendor/d3.min.js"></script><script src="../vendor/baixar.js"></script>
 <style>
@@ -361,24 +361,114 @@ function D0(p){const f=feats.find(x=>x.properties.cod_ibge===p.cod_ibge);if(!f)r
 // exportar
 const msg=t=>$('tmsg').textContent=t||'';
 function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../vendor/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('jsPDF'));document.head.appendChild(s)})}
-function layout(){const node=$('map').cloneNode(true);node.setAttribute('x',30);node.setAttribute('y',105);node.setAttribute('width',1110);node.setAttribute('height',937);
- const PW=1684,PH=1191,m=M[cur],st=uf?EST.features.find(f=>f.properties.cod_uf===uf).properties:null;
- let side='<text x="1180" y="150" font-size="14" font-weight="700" fill="#a8781c" letter-spacing="1">RECORTE</text><text x="1180" y="184" font-size="26" font-weight="700" fill="#0d2b3e">'+esc(st?st.nm_uf:'Brasil')+'</text><text x="1180" y="210" font-size="14" fill="#5d6b64">'+feats.length.toLocaleString('pt-BR')+' municípios</text>';
- const ws=m.ds.split(' ');const ls=[];let cl='';ws.forEach(w=>{if((cl+' '+w).length>52){ls.push(cl);cl=w}else cl=(cl?cl+' ':'')+w});ls.push(cl);
- side+='<text x="1180" y="260" font-size="14" font-weight="700" fill="#a8781c" letter-spacing="1">SOBRE O INDICADOR</text>'+ls.map((l,i)=>'<text x="1180" y="'+(288+i*20)+'" font-size="14" fill="#33413a">'+esc(l)+'</text>').join('');
- if(sel){const p=sel.properties,y=330+ls.length*20;side+='<text x="1180" y="'+y+'" font-size="14" font-weight="700" fill="#a8781c" letter-spacing="1">MUNICÍPIO EM DESTAQUE</text><text x="1180" y="'+(y+30)+'" font-size="22" font-weight="700" fill="#0d2b3e">'+esc(p.municipio)+'</text><text x="1180" y="'+(y+60)+'" font-size="24" font-weight="700" fill="#17603f">'+esc(fmt(m,val(p,cur)))+'</text>'}
- return {w:PW,h:PH,svg:'<svg xmlns="http://www.w3.org/2000/svg" width="'+PW+'" height="'+PH+'" viewBox="0 0 '+PW+' '+PH+'" font-family="Inter,Arial,Helvetica,sans-serif"><rect width="'+PW+'" height="'+PH+'" fill="#fff"/><rect width="'+PW+'" height="8" fill="#17603f"/>'+
-  '<text x="40" y="50" font-size="15" font-weight="700" fill="#a8781c" letter-spacing="1.5">INSTITUTO ANAP · ATLAS SOCIOAMBIENTAL DO BRASIL'+(st?' · '+esc(st.nm_uf.toUpperCase()):'')+'</text><text x="40" y="88" font-size="30" font-weight="700" fill="#0d2b3e">'+esc(m.l)+'</text>'+
-  new XMLSerializer().serializeToString(node).replace(/^<svg(?![^>]*\sxmlns=)/,'<svg xmlns="http://www.w3.org/2000/svg"')+side+'<line x1="40" y1="1070" x2="'+(PW-40)+'" y2="1070" stroke="#d7dfda"/>'+
-  '<text x="40" y="1098" font-size="13" fill="#33413a">Fontes: IBGE, Censo Demográfico 2022 e malhas municipais e estaduais (API v3); DATASUS (SIH/SUS, SINAN, CNES); MapBiomas, Coleção 11; INPE (Queimadas e PRODES); SINISA 2025 (ano-ref. 2024).</text>'+
-  '<text x="40" y="1122" font-size="13" fill="#33413a">Declinação magnética: NOAA/NCEI, WMM-2025. Dados acessados em 6 dez. 2026. Elaboração: Instituto ANAP, Associação Amigos da Natureza da Alta Paulista, Tupã-SP.</text>'+
-  '<text x="40" y="1150" font-size="12" fill="#7a8780">Gerado em '+new Date().toLocaleDateString('pt-BR')+'</text></svg>'}}
-function toCanvas(sc){const L=layout();const svg=L.svg;const tries=[sc,1.5,1].filter((v,i,a)=>v<=sc&&a.indexOf(v)===i);const one=s=>new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=Math.round(L.w*s);c.height=Math.round(L.h*s);const x=c.getContext("2d");if(!x)throw new Error("canvas");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);x.getImageData(0,0,1,1);URL.revokeObjectURL(u);ok(c)}catch(e){URL.revokeObjectURL(u);no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("render"))};im.src=u});return tries.reduce((p,s)=>p.catch(()=>one(s)),Promise.reject())}
+// ---- Exportação A4 paisagem, 300 dpi (3508 × 2480 px), no mesmo padrão do Atlas Interativo de São Paulo
+const FAM='Inter,"Segoe UI",system-ui,sans-serif',MONO='"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace',SERIF='"Source Serif 4",Georgia,serif';
+const F_CENSO='IBGE, Censo Demográfico 2022, Agregados por Setores Censitários (nível município)';
+const FONTE={ivsa:'Instituto ANAP, Índice de Vulnerabilidade Socioambiental (IVSA), calculado com dados do '+F_CENSO,
+ renda:F_CENSO,analf:F_CENSO,dens:F_CENSO,pct_urbana:F_CENSO,agua:F_CENSO,esgoto:F_CENSO,lixo:F_CENSO,arvore:F_CENSO,pav:F_CENSO,
+ sinisa_ies0007_dom_totais_coleta_tratamento_pct:'Ministério das Cidades, SINISA 2025 (ano de referência 2024)',
+ pct_veg_nativa_2025:'MapBiomas, Coleção 11 (1985–2025)',var_veg_nativa_pct_1985_2025:'MapBiomas, Coleção 11 (1985–2025)',
+ focos_por_100km2_media_2020_2025:'INPE, Programa Queimadas, satélite de referência AQUA_M-T, 2020–2025',
+ prodes_todos_biomas_ha_total_2016_2025:'INPE, PRODES (TerraBrasilis), todos os biomas, 2016–2025',
+ dengue_incid_media_2023_2025:'Ministério da Saúde, DATASUS/TabNet, SINAN dengue (casos prováveis), 2023–2025; população: IBGE',
+ tx_drsai_media_2023_2025:'Ministério da Saúde, DATASUS/TabNet, SIH/SUS (internações por residência), 2023–2025; população: IBGE',
+ tx_resp_media_2023_2025:'Ministério da Saúde, DATASUS/TabNet, SIH/SUS (internações por residência), 2023–2025; população: IBGE',
+ usf_ubs_por_10mil_hab:'Ministério da Saúde, CNES (competência out./2026); população: IBGE, Censo 2022',
+ leitos_sus_por_mil_hab:'Ministério da Saúde, CNES (competência out./2026); população: IBGE, Censo 2022'};
+const gms=(v,h)=>{const a=Math.abs(v);let d=Math.floor(a),mm=Math.floor((a-d)*60),s=Math.round(((a-d)*60-mm)*60);if(s===60){s=0;mm++}if(mm===60){mm=0;d++}return d+'°'+String(mm).padStart(2,'0')+'′'+String(s).padStart(2,'0')+'″ '+(v<0?h[1]:h[0])};
+function quebra(g,t,x,y,w,lh){const ps=String(t).split(' ');let l='';for(const p of ps){const n=l?l+' '+p:p;if(g.measureText(n).width>w&&l){g.fillText(l,x,y);y+=lh;l=p}else l=n}if(l){g.fillText(l,x,y);y+=lh}return y}
+function anoInd(m){if(/(19|20)\d\d/.test(m.l))return '';const r=m.ds.match(/(?:19|20)\d\d\s*[–-]\s*(?:19|20)\d\d/);if(r)return r[0].replace(/\s*[–-]\s*/,'–');const a=m.ds.match(/(?:19|20)\d\d/g);return a?a[a.length-1]:''}
+const tituloInd=m=>(m.u&&!/%|R\$/.test(m.u)?(/\)$/.test(m.l)?m.l.slice(0,-1)+', '+m.u+')':m.l+' ('+m.u+')'):m.l)+(anoInd(m)?', '+anoInd(m):'');
+function hachura(g,s){const p=document.createElement('canvas');p.width=p.height=8*s;const x=p.getContext('2d');x.fillStyle='#f4f4f2';x.fillRect(0,0,8*s,8*s);x.strokeStyle='#b9bfba';x.lineWidth=1.3*s;x.beginPath();for(let i=-1;i<=1;i++){x.moveTo(i*8*s,8*s);x.lineTo((i+1)*8*s,0)}x.stroke();return g.createPattern(p,'repeat')}
+const ls=(g,v)=>{if('letterSpacing' in g)g.letterSpacing=v};
+async function compoeA4(){
+ if(document.fonts){try{await Promise.all(['700 34px Inter','500 24px Inter','600 24px Inter','700 64px "Source Serif 4"','500 22px "IBM Plex Mono"'].map(f=>document.fonts.load(f)))}catch(e){}try{await document.fonts.ready}catch(e){}}
+ const WX=3508,HX=2480,c=document.createElement('canvas');c.width=WX;c.height=HX;const g=c.getContext('2d');if(!g)throw new Error('canvas');
+ g.fillStyle='#fff';g.fillRect(0,0,WX,HX);g.textBaseline='alphabetic';g.textAlign='left';
+ const m=M[cur],st=uf?EST.features.find(f=>f.properties.cod_uf===uf).properties:null,MG=100,dataBR=new Date().toLocaleDateString('pt-BR'),NF=(v,d)=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+ // cabeçalho
+ g.fillStyle='#0d2b3e';g.fillRect(0,0,WX,26);g.fillStyle='#f2c766';g.fillRect(0,26,WX,6);
+ g.fillStyle='#a8781c';g.font='700 34px '+FAM;ls(g,'1px');g.fillText('INSTITUTO ANAP · ATLAS SOCIOAMBIENTAL DO BRASIL'+(st?' · '+st.nm_uf.toUpperCase():''),MG,108);ls(g,'0px');
+ g.fillStyle='#0d2b3e';g.font='700 64px '+SERIF;let tt=tituloInd(m);while(g.measureText(tt).width>WX-2*MG&&tt.length>20)tt=tt.slice(0,-2);g.fillText(tt,MG,190);
+ const clsTxt=cur==='ivsa'?'classes do IVSA ('+(uf?'IVSA estadual, quintis do estado':'IVSA nacional, quintis do Brasil')+')':'quintis dos municípios do recorte';
+ g.fillStyle='#56645d';g.font='500 36px '+FAM;g.fillText((st?st.nm_uf:'Brasil')+' · por município · '+clsTxt,MG,248);
+ // mapa: mesma extensão vista na tela, reprojetada no quadro do A4
+ const mx=MG,my=290,mw=2400,mh=1830,f=Math.min(mw/FR.w,mh/FR.h),T=proj.translate(),k=ZT.k;
+ const P2=d3.geoConicEqualArea().parallels(proj.parallels()).rotate(proj.rotate()).precision(proj.precision()).scale(proj.scale()*k*f).translate([(k*T[0]+ZT.x-(FR.x+FR.w/2))*f+mx+mw/2,(k*T[1]+ZT.y-(FR.y+FR.h/2))*f+my+mh/2]);
+ const pa=d3.geoPath(P2,g),hp=hachura(g,3);
+ g.save();g.beginPath();g.rect(mx,my,mw,mh);g.clip();g.fillStyle='#eef3f6';g.fillRect(mx,my,mw,mh);
+ g.beginPath();pa(d3.geoGraticule().step([uf?1:5,uf?1:5])());g.setLineDash([9,9]);g.strokeStyle='#a9bcc7';g.lineWidth=1.5;g.stroke();g.setLineDash([]);
+ const viz=uf?EST.features.filter(x=>x.properties.cod_uf!==uf):[];
+ viz.forEach(x=>{g.beginPath();pa(x);g.fillStyle='#e7eae6';g.fill();g.strokeStyle='#9aa59f';g.lineWidth=2.2;g.stroke()});
+ g.lineJoin='round';const sw=uf?1.2:.5;
+ feats.forEach(x=>{g.beginPath();pa(x);g.fillStyle=col(x.properties)||hp;g.fill();g.strokeStyle='#fff';g.lineWidth=sw;g.stroke()});
+ g.beginPath();(uf?ufcache[uf].l.features:EST.features).forEach(x=>pa(x));g.strokeStyle='#1d2b24';g.lineWidth=uf?3.6:2.6;g.stroke();
+ if(sel){g.beginPath();pa(sel);g.strokeStyle='#000';g.lineWidth=6;g.stroke()}
+ g.font='700 30px '+FAM;ls(g,'4px');g.textAlign='center';g.lineWidth=9;g.strokeStyle='#fff';g.fillStyle='#7b8781';
+ const pc=d3.geoPath(d3.geoConicEqualArea().parallels(P2.parallels()).rotate(P2.rotate()).scale(P2.scale()).translate(P2.translate()).clipExtent([[mx,my],[mx+mw,my+mh]]));
+ viz.forEach(x=>{if(pc.area(x)<9000)return;const q=pc.centroid(x);const t=x.properties.sigla_uf==='DF'?'DISTRITO FEDERAL':x.properties.nm_uf.toUpperCase();const w=g.measureText(t).width/2;if(!(q[0]-w>mx+20&&q[0]+w<mx+mw-20&&q[1]>my+50&&q[1]<my+mh-30))return;g.strokeText(t,q[0],q[1]);g.fillText(t,q[0],q[1])});
+ ls(g,'0px');g.textAlign='left';g.restore();
+ g.strokeStyle='#0d2b3e';g.lineWidth=3;g.strokeRect(mx,my,mw,mh);
+ const tl=P2.invert([mx,my]),br=P2.invert([mx+mw,my+mh]);g.font='500 22px '+MONO;g.fillStyle='#3e4f48';
+ g.fillText(gms(tl[1],['N','S'])+' · '+gms(tl[0],['L','O']),mx,my-10);g.textAlign='right';g.fillText(gms(br[1],['N','S'])+' · '+gms(br[0],['L','O']),mx+mw,my+mh+30);g.textAlign='left';
+ // coluna direita: legenda
+ const cx0=mx+mw+70,cw=WX-MG-cx0;let y=my+10;
+ g.fillStyle='#0d2b3e';g.font='700 30px '+FAM;g.fillText('LEGENDA',cx0,y+24);g.fillStyle='#f2c766';g.fillRect(cx0,y+38,cw,5);y+=80;
+ g.font='700 27px '+FAM;g.fillStyle='#0d2b3e';y=quebra(g,tituloInd(m),cx0,y,cw,34)+8;
+ g.font='500 24px '+FAM;g.fillStyle='#56645d';g.fillText((cur==='ivsa'?'Classes do IVSA (quintis)':'Quintis')+' · '+NF(feats.length)+' municípios',cx0,y+6);y+=40;
+ const cnt=new Map();let sd=0;feats.forEach(x=>{const cc=col(x.properties);if(cc==null)sd++;else cnt.set(cc,(cnt.get(cc)||0)+1)});
+ const vals=feats.map(x=>val(x.properties,cur)).filter(v=>v!=null).sort(d3.ascending),qs=[...new Set([.2,.4,.6,.8].map(p=>d3.quantile(vals,p)))];
+ const rot=(l,i)=>cur==='ivsa'||LEG.length<2?l[1]:i===0?'até '+fmt(m,qs[0]):i===LEG.length-1?'acima de '+fmt(m,qs[i-1]):fmt(m,qs[i-1])+' a '+fmt(m,qs[i]);
+ const linhaLeg=(fill,t,n)=>{g.fillStyle=fill;g.fillRect(cx0,y,64,38);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1.5;g.strokeRect(cx0,y,64,38);g.fillStyle='#14231b';g.font='500 26px '+FAM;g.fillText(t,cx0+84,y+28);if(n!=null){g.textAlign='right';g.fillStyle='#56645d';g.font='500 22px '+MONO;g.fillText(NF(n),cx0+cw,y+27);g.textAlign='left'}y+=50};
+ LEG.forEach((l,i)=>linhaLeg(l[0],rot(l,i),cnt.get(l[0])||0));linhaLeg(hp,'Sem dado',sd);
+ // camadas
+ y+=12;g.font='700 24px '+FAM;g.fillStyle='#0d2b3e';g.fillText('Camadas',cx0,y+20);y+=40;
+ const cam=[['line','#1d2b24',3.5,'Divisa estadual (IBGE)'],['line','#9aa59f',1.5,'Limite municipal (IBGE)'],['dash','#a9bcc7',2,'Paralelos e meridianos ('+(uf?1:5)+'°)']].concat(uf?[['fill','#e7eae6',0,'Estados vizinhos']]:[]).concat(sel?[['line','#000',5,'Município selecionado']]:[]);
+ g.font='500 22px '+FAM;cam.forEach(a=>{if(a[0]==='fill'){g.fillStyle=a[1];g.fillRect(cx0,y-4,48,24);g.strokeStyle='#9aa59f';g.lineWidth=1.5;g.strokeRect(cx0,y-4,48,24)}else{g.strokeStyle=a[1];g.lineWidth=a[2];g.setLineDash(a[0]==='dash'?[8,6]:[]);g.beginPath();g.moveTo(cx0,y+8);g.lineTo(cx0+48,y+8);g.stroke();g.setLineDash([])}g.fillStyle='#33413a';g.fillText(a[3],cx0+66,y+16);y+=34});
+ // município em destaque
+ if(sel){const p=sel.properties,vs=feats.map(x=>val(x.properties,cur)).filter(v=>typeof v==='number'&&!isNaN(v)),v=val(p,cur),pos=typeof v==='number'?vs.filter(x=>x>v).length+1:null;
+  y+=14;g.font='700 24px '+FAM;g.fillStyle='#0d2b3e';g.fillText('Município em destaque',cx0,y+20);y+=56;
+  g.font='600 28px '+FAM;g.fillStyle='#14231b';g.fillText(p.municipio+' – '+p.sigla_uf,cx0,y);g.textAlign='right';g.font='700 28px '+FAM;g.fillStyle='#17603f';g.fillText(cur==='ivsa'?fmt(m,v)+' ('+(cls(p)||'–')+')':fmt(m,v),cx0+cw,y);g.textAlign='left';y+=34;
+  if(pos){g.font='500 21px '+MONO;g.fillStyle='#56645d';g.fillText(pos+'º de '+NF(vs.length)+' '+(uf?'no estado':'no Brasil')+' (maior valor = 1º)',cx0,y);y+=30}}
+ // norte, escala e localizador (ancorados na base do quadro do mapa)
+ const LW=560,LH=520,bloco=250+125+LH+40;let ny=Math.max(y+40,my+mh-bloco);const LH2=Math.max(220,Math.min(LH,my+mh-(ny+375)-40));
+ const cc=P2.invert([mx+mw/2,my+mh/2]),a1=P2(cc),a2=P2([cc[0],cc[1]+.5]),ang=Math.atan2(a2[0]-a1[0],-(a2[1]-a1[1])),D=decl(cc[0],cc[1]),nx=cx0+70;
+ g.save();g.translate(nx,ny+200);g.rotate(ang);g.strokeStyle='#0d2b3e';g.fillStyle='#0d2b3e';g.lineWidth=5;g.beginPath();g.moveTo(0,0);g.lineTo(0,-160);g.stroke();g.beginPath();g.moveTo(-18,-125);g.lineTo(0,-175);g.lineTo(18,-125);g.closePath();g.fill();g.font='800 34px '+FAM;g.textAlign='center';g.fillText('NG',0,-186);
+ if(D!=null){g.rotate(D*Math.PI/180);g.strokeStyle='#a8781c';g.fillStyle='#a8781c';g.setLineDash([14,8]);g.beginPath();g.moveTo(0,0);g.lineTo(0,-140);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(-12,-112);g.lineTo(0,-150);g.lineTo(12,-112);g.closePath();g.fill();g.font='700 28px '+FAM;g.fillText('NM',0,-160)}
+ g.restore();g.textAlign='left';
+ g.fillStyle='#33413a';g.font='500 22px '+FAM;let yy=ny+70;const tx=nx+120,tw=cx0+cw-tx;
+ if(D!=null){g.font='600 24px '+FAM;g.fillStyle='#0d2b3e';yy=quebra(g,'Declinação magnética '+dms(D),tx,yy,tw,30);g.font='500 21px '+FAM;g.fillStyle='#33413a';yy=quebra(g,'WMM-2025 (NOAA/NCEI; BGS), centro do recorte, '+dataBR+'. NG: norte geográfico; NM: norte magnético.',tx,yy+4,tw,27)}
+ else yy=quebra(g,'NG: norte geográfico no centro do mapa.',tx,yy,tw,27);
+ // escala
+ const p0=P2.invert([mx+mw/2,my+mh/2]),p1=P2.invert([mx+mw/2+100,my+mh/2]),kmpp=d3.geoDistance(p0,p1)*6371.0088/100;
+ const alvo=Math.min(560,cw-90)*kmpp,pw=Math.pow(10,Math.floor(Math.log10(alvo))),km=[1,2,2.5,5,10].map(v=>v*pw).filter(v=>v<=alvo).pop()||pw,spx=km/kmpp;
+ const sy=ny+290;g.fillStyle='#0d2b3e';g.font='600 24px '+FAM;g.fillText('Escala aproximada',cx0,sy);
+ for(let i=0;i<4;i++){g.fillStyle=i%2?'#fff':'#0d2b3e';g.fillRect(cx0+i*spx/4,sy+16,spx/4,16)}g.strokeStyle='#0d2b3e';g.lineWidth=2;g.strokeRect(cx0,sy+16,spx,16);
+ const kmT=v=>v>=1?NF(v,v%1?1:0):NF(v*1000)+' m';
+ g.font='500 22px '+MONO;g.fillStyle='#14231b';g.fillText('0',cx0-6,sy+62);g.textAlign='center';g.fillText(kmT(km/2),cx0+spx/2,sy+62);g.textAlign='left';g.fillText(kmT(km)+(km>=1?' km':''),cx0+spx-12,sy+62);
+ g.font='500 19px '+FAM;g.fillStyle='#56645d';g.fillText('Cônica equivalente de Albers · SIRGAS 2000 · válida no centro do mapa',cx0,sy+94);
+ // localizador
+ const ly=sy+125,lw0=Math.min(LW,cw),lh0=LH2;g.save();g.beginPath();g.rect(cx0,ly,lw0,lh0);g.clip();g.fillStyle='#e6eef2';g.fillRect(cx0,ly,lw0,lh0);
+ const LP=d3.geoConicEqualArea().parallels([-2,-22]).rotate([54,0]).fitExtent([[cx0+16,ly+16],[cx0+lw0-16,ly+lh0-16]],EST),lp=d3.geoPath(LP,g);
+ EST.features.forEach(x=>{g.beginPath();lp(x);g.fillStyle='#f4f3ef';g.fill();g.strokeStyle='#a3ada7';g.lineWidth=1;g.stroke()});
+ if(st){const x=EST.features.find(e=>e.properties.cod_uf===uf);g.beginPath();lp(x);g.fillStyle='rgba(198,40,40,.35)';g.fill();g.strokeStyle='#c62828';g.lineWidth=2.5;g.stroke()}
+ if(sel){g.beginPath();lp(sel);g.fillStyle='#a8781c';g.fill()}
+ if(k>1.01||uf){const E=[];for(let i=0;i<=20;i++)E.push([mx+mw*i/20,my]);for(let i=0;i<=20;i++)E.push([mx+mw,my+mh*i/20]);for(let i=20;i>=0;i--)E.push([mx+mw*i/20,my+mh]);for(let i=20;i>=0;i--)E.push([mx,my+mh*i/20]);
+  const Q=E.map(e=>P2.invert(e)).filter(Boolean).map(q=>LP(q));g.beginPath();Q.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.strokeStyle='#c62828';g.lineWidth=2;g.setLineDash([6,4]);g.stroke();g.setLineDash([])}
+ g.restore();g.strokeStyle='#c9d3cd';g.lineWidth=2;g.strokeRect(cx0,ly,lw0,lh0);g.fillStyle='#56645d';g.font='500 19px '+FAM;g.fillText('Localização no Brasil'+(st?' · '+st.nm_uf+' em vermelho':'')+(k>1.01||uf?'; tracejado: área do mapa':''),cx0,ly+lh0+28);
+ // rodapé de fontes
+ const fy=my+mh+70;g.fillStyle='#0d2b3e';g.fillRect(MG,fy-8,WX-2*MG,3);g.font='500 23px '+FAM;g.fillStyle='#33413a';
+ const fonte=FONTE[cur]||'IBGE, Censo Demográfico 2022 e API de Malhas Geográficas v3; DATASUS (SIH/SUS, SINAN, CNES); MapBiomas, Coleção 11; INPE, Programa Queimadas e PRODES; Ministério das Cidades, SINISA 2025 (ano-ref. 2024)';
+ let ty=quebra(g,'Fonte: '+fonte+'. Dados acessados em 6 dez. 2026.'+(m.ds.length>30?' Indicador: '+m.ds:''),MG,fy+30,WX-2*MG,30);
+ ty=quebra(g,'Base cartográfica: IBGE, malhas municipal e estadual 2022 (API de Malhas Geográficas v3). Projeção cônica equivalente de Albers (paralelos-padrão 2° S e 22° S, meridiano central 54° O), SIRGAS 2000; escala aproximada válida no centro do mapa. Classes em quintis dos municípios do recorte'+(cur==='ivsa'?'':'; "Sem dado": município sem informação na fonte')+'. Declinação magnética: NOAA/NCEI, WMM-2025.',MG,ty+2,WX-2*MG,30);
+ g.fillStyle='#0d2b3e';g.font='600 23px '+FAM;quebra(g,'Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Socioambiental do Brasil, '+dataBR+'. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-brasil',MG,ty+6,WX-2*MG,30);
+ return c}
+const toCanvas=()=>compoeA4();
 const fname=e=>('atlas-brasil-'+(uf?EST.features.find(f=>f.properties.cod_uf===uf).properties.sigla_uf+'-':'')+cur).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9-]+/g,'-').toLowerCase()+'.'+e;
 const dl=(u,n)=>window.baixarURL(u,n);
-$('b-png').onclick=async()=>{msg('Gerando imagem…');try{const c=await toCanvas(2.1);c.toBlob(b=>{dl(b?URL.createObjectURL(b):c.toDataURL('image/png'),fname('png'));msg('Imagem pronta.')})}catch(e){msg('Não foi possível gerar a imagem.')}};
-$('b-pdf').onclick=async()=>{msg('Gerando PDF…');try{await loadJsPDF();const c=await toCanvas(2.1);const d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});d.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,297,210);window.baixarArquivo(d.output('blob'),fname('pdf'));msg('PDF pronto.')}catch(e){msg('Não foi possível gerar o PDF.')}};
-$('b-print').onclick=async()=>{msg('Preparando impressão…');try{const c=await toCanvas(2.1);$('printimg').innerHTML='<img alt="" src="'+c.toDataURL('image/png')+'">';setTimeout(()=>{msg('');print()},150)}catch(e){msg('Não foi possível preparar a impressão.')}};
+$('b-png').onclick=async()=>{msg('Gerando imagem…');try{const c=await toCanvas();c.toBlob(b=>{if(b)window.baixarArquivo(b,fname('png'));else dl(c.toDataURL('image/png'),fname('png'));msg('Imagem pronta.')},'image/png')}catch(e){console.error(e);msg('Não foi possível gerar a imagem.')}};
+$('b-pdf').onclick=async()=>{msg('Gerando PDF…');try{await loadJsPDF();const c=await toCanvas();const d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});d.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,297,210);window.baixarArquivo(d.output('blob'),fname('pdf'));msg('PDF pronto.')}catch(e){console.error(e);msg('Não foi possível gerar o PDF.')}};
+$('b-print').onclick=async()=>{msg('Preparando impressão…');try{const c=await toCanvas();$('printimg').innerHTML='<img alt="" src="'+c.toDataURL('image/png')+'">';setTimeout(()=>{msg('');print()},150)}catch(e){console.error(e);msg('Não foi possível preparar a impressão.')}};
 })();
 </script>
 </body>

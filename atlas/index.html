@@ -2617,20 +2617,25 @@ function buildPDF(pages){ // pages: [{w,h,content, images:[{name,bytes(Uint8Arra
   return new Blob(parts,{type:'application/pdf'});
 }
 
-// ------- composição do mapa para impressão (A4 paisagem, 200 dpi) -------
-const PW=2339, PH=1654, PM=70, XK=1.5; /* XK: fator de exportação (2339×1,5 = 3508 px = A4 a 300 dpi) */
+// ------- composição do mapa para impressão: A4 paisagem, 3508 × 2480 px (300 dpi) -------
+// Mesmo leiaute da exportação do Atlas Interativo de São Paulo: faixa e título, mapa emoldurado à esquerda,
+// coluna de legenda, camadas, norte, escala e localizador à direita, fontes e créditos no rodapé.
+const EXW=3508, EXH=2480, EXM=100;
+const EXF='Inter,"Segoe UI",system-ui,sans-serif', EXMONO='"IBM Plex Mono",ui-monospace,Consolas,monospace', EXSERIF='"Source Serif 4",Georgia,serif';
+const EXNAVY='#0d2b3e', EXGOLD='#f2c766', EXOCHRE='#a8781c', EXGREY='#56645d', EXTXT='#14231b', EXTXT2='#33413a';
 const STYLE_PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-dasharray','stroke-linejoin','stroke-linecap','opacity','font-size','font-family','font-weight','font-style','letter-spacing','paint-order','text-anchor'];
-async function mapImage(outW, outH, vx, vy, vw, vh, f){
+async function mapImage(outW, outH, vx, vy, vw, vh, f, tf=1){
   const node=svg.node();
   const clone=node.cloneNode(true);
   const src=[...node.querySelectorAll('*')], dst=[...clone.querySelectorAll('*')];
   const drop=[];
   for(let i=0;i<src.length;i++){
     const cs=getComputedStyle(src[i]);
-    if(cs.display==='none'){ drop.push(dst[i]); continue; }
+    if(cs.display==='none'||(src[i].classList&&src[i].classList.contains('utmt'))){ drop.push(dst[i]); continue; }   // rótulos UTM: redesenhados na moldura
     let st2='';
     for(const p of STYLE_PROPS){ let v=cs.getPropertyValue(p); if(!v) continue;
       if(p==='stroke-width' && cs.getPropertyValue('vector-effect')==='non-scaling-stroke') v=(parseFloat(v)*f)+'px';
+      if(tf!==1 && src[i].tagName==='text' && (p==='font-size'||p==='stroke-width')) v=(parseFloat(v)*tf)+'px';
       st2+=`${p}:${v};`; }
     if(cs.getPropertyValue('vector-effect')==='non-scaling-stroke') st2+='vector-effect:non-scaling-stroke;';
     dst[i].setAttribute('style',st2); dst[i].removeAttribute('class');
@@ -2652,116 +2657,222 @@ async function mapImage(outW, outH, vx, vy, vw, vh, f){
 }
 function wrapText(ctx, text, maxW){ const words=String(text).split(/\s+/); const lines=[]; let cur='';
   for(const w of words){ const t=cur?cur+' '+w:w; if(ctx.measureText(t).width>maxW && cur){ lines.push(cur); cur=w; } else cur=t; } if(cur) lines.push(cur); return lines; }
-function northArrow(ctx, x, y, r){
-  ctx.save(); ctx.translate(x,y);
-  ctx.strokeStyle='#c8d0ca'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI); ctx.stroke();
-  ctx.save(); ctx.rotate(-20.66*Math.PI/180); ctx.strokeStyle='#9b2415'; ctx.setLineDash([7,5]); ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,r*.2); ctx.lineTo(0,-r*1.05); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle='#9b2415'; ctx.beginPath(); ctx.moveTo(0,-r*1.18); ctx.lineTo(-7,-r*1.0); ctx.lineTo(7,-r*1.0); ctx.fill();
-  ctx.font='700 20px Arial'; ctx.textAlign='right'; ctx.fillText('NM',-10,-r*1.05); ctx.restore();
-  ctx.fillStyle='#fff'; ctx.strokeStyle='#0f1d3a'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(0,-r*1.1); ctx.lineTo(r*.3,r*.45); ctx.lineTo(0,r*.25); ctx.lineTo(-r*.3,r*.45); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle='#0f1d3a'; ctx.beginPath(); ctx.moveTo(0,-r*1.1); ctx.lineTo(r*.3,r*.45); ctx.lineTo(0,r*.25); ctx.closePath(); ctx.fill();
-  ctx.font='700 34px Arial'; ctx.textAlign='center'; ctx.fillText('N',0,-r*1.25);
-  ctx.restore();
+// fontes do leiaute de exportação (Inter, Source Serif 4, IBM Plex Mono): carregadas só na primeira exportação
+let exFontsP=null;
+function exFonts(){
+  if(exFontsP) return exFontsP;
+  let l=document.querySelector('link[data-exfont]');
+  if(!l){ l=document.createElement('link'); l.rel='stylesheet'; l.dataset.exfont='1'; l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap'; document.head.appendChild(l); }
+  const want=['400 24px Inter','500 24px Inter','600 24px Inter','700 24px Inter','800 24px Inter','700 64px "Source Serif 4"','500 22px "IBM Plex Mono"'];
+  const ok=new Promise(res=>{ let n=0; const t=()=>{ if(l.sheet||n++>40) res(); else setTimeout(t,80); }; t(); })
+    .then(()=>Promise.all(want.map(f=>document.fonts.load(f).catch(()=>null))));
+  exFontsP=Promise.race([ok, new Promise(r=>setTimeout(r,4000))]).then(()=>document.fonts.ready);
+  return exFontsP;
 }
+// contorno dos estados e municípios (o mesmo arquivo do entorno do mapa) para o localizador
+let exCtxP=null; const exCtx=()=>exCtxP||(exCtxP=fetch(CTX_URL).then(r=>r.json()).catch(()=>null));
+// declinação magnética no centroide de Tupã (WMM-2025, NOAA/NCEI; BGS): −20,661° em 06/12/2026, variação −0,1017°/ano
+function exDecl(){ const anos=(Date.now()-new Date(2026,11,6))/3.15576e10; return {d:-20.661-0.1017*anos, va:-0.1017}; }
+const exDeclTxt=d=>{ const a=Math.abs(d); let g=Math.floor(a), m=Math.round((a-g)*60); if(m===60){m=0;g++;} return `${g}°${String(m).padStart(2,'0')}′ ${d<0?'O':'L'}`; };
+const exGMS=(v,pos,neg)=>{ const a=Math.abs(v); let g=Math.floor(a), m=Math.floor((a-g)*60), s=Math.round(((a-g)*60-m)*60); if(s===60){s=0;m++;} if(m===60){m=0;g++;} return `${g}°${String(m).padStart(2,'0')}′${String(s).padStart(2,'0')}″ ${v<0?neg:pos}`; };
+// quebra de linha; devolve o y seguinte
+function exQuebra(g, t, x, y, w, lh){ const ps=String(t).split(' '); let l=''; for(const p of ps){ const n=l?l+' '+p:p; if(g.measureText(n).width>w&&l){ g.fillText(l,x,y); y+=lh; l=p; } else l=n; } if(l){ g.fillText(l,x,y); y+=lh; } return y; }
+const exLinhas=(g,t,w)=>wrapText(g,t,w).length;
+const EXBG={ndvi:['Vegetação (NDVI), 2026','Sentinel-2, 19/08/2026'], lst:['Temperatura de superfície, 2026','Landsat 9, 18/09/2026'],
+  inund:['Suscetibilidade a inundação','modelo HAND sobre Copernicus GLO-30'], inunda:['Suscetibilidade a inundação (terreno sem vegetação)','modelo HAND sobre o MDT ANADEM'],
+  solos:['Solos predominantes','IBGE, pedologia 1:250.000'], erosao:['Vulnerabilidade à erosão hídrica','método Crepani et al. (2001)'], mbveg:['Cobertura e uso da terra, 2023','MapBiomas coleção 9']};
+function exAno(i){ if(['dem','san','ren','ent','ind'].includes(i.ax)) return '2022'; if(['lst','lst_anom','ndvi'].includes(i.k)) return '2026'; if(i.k==='veg_nat') return '2023'; return ''; }
+function exTitulo(i){ if(st.bg!=='set') return EXBG[st.bg][0];
+  const a=exAno(i); return (i.ax==='gov'?'Prioridade territorial: ':'')+(i.k==='ivsa'?'Índice de Vulnerabilidade Socioambiental (IVSA)':i.n)+(i.u?` (${i.u})`:'')+(a?', '+a:''); }
+function exFonteInd(i){
+  if(st.bg!=='set') return FONTE_BG[st.bg];
+  if(FONTE_IND[i.k]) return FONTE_IND[i.k]+(i.k==='ivsa'?' (IVSA com os pesos padrão do Atlas)':'');
+  if(i.ax==='gov') return 'Elaboração própria (Índice de Prioridade Territorial) a partir de IBGE, Censo Demográfico 2022; Copernicus Sentinel-2; Landsat 9 (USGS); MDT ANADEM (ANA/UFRGS); CNES/DATASUS; OpenStreetMap';
+  return 'IBGE, Censo Demográfico 2022, Agregados por Setores Censitários';
+}
+// camadas sobrepostas ligadas na tela: símbolo, nome e fonte
+function exCamadas(){
+  const on=id=>{ const e=document.getElementById(id); return !!(e&&e.checked); };
+  const linha=(cor,w,dash)=>(g,x,y)=>{ g.strokeStyle=cor; g.lineWidth=w; g.setLineDash(dash||[]); g.beginPath(); g.moveTo(x,y+15); g.lineTo(x+44,y+15); g.stroke(); g.setLineDash([]); };
+  const caixa=(fill,stroke,a)=>(g,x,y)=>{ g.globalAlpha=a==null?1:a; g.fillStyle=fill; g.fillRect(x,y+3,44,24); g.globalAlpha=1; if(stroke){ g.strokeStyle=stroke; g.lineWidth=2; g.strokeRect(x,y+3,44,24); } };
+  const L=[];
+  L.push({s:linha('#c0392b',4),t:'Divisa municipal de Tupã',f:'IBGE, malha municipal 2022'});
+  if(on('mun-on')) L.push({s:linha('#14221f',3,[10,6]),t:'Limite dos distritos',f:'IBGE, Censo 2022'});
+  L.push({s:(g,x,y)=>{ linha('#b3bcb5',1.5)(g,x,y-5); linha('#5b6a62',2.5,[10,4,3,4])(g,x,y+6); },t:'Municípios vizinhos e divisa estadual',f:'IBGE'});
+  if(on('hid-on')) L.push({s:(g,x,y)=>{ g.fillStyle='#9cc7e6'; g.fillRect(x,y+4,44,22); linha('#2f7fc1',5)(g,x,y-1); },t:'Rede hídrica: rios, córregos e espelhos d’água',f:'OpenStreetMap (ODbL)'});
+  if(on('app-on')) L.push({s:caixa('rgb(0,150,90)',null,.6*OPA.app/100),t:'APP: faixas marginais e nascentes',f:'Lei 12.651/2012 sobre a hidrografia OSM'});
+  if(on('bac-on')) L.push({s:linha('#b10026',4.5),t:'Bacias hidrográficas',f:'IBGE, BHB250'});
+  if(on('sbac-on')) L.push({s:linha('#e31a1c',2.5,[10,5]),t:'Sub-bacias (ottobacias nível 6)',f:'IBGE, BHB250'});
+  if(on('mbac-on')) L.push({s:caixa('rgba(106,27,154,.08)','#6a1b9a'),t:'Microbacias',f:'elaboração própria, MDT ANADEM'});
+  if(on('fcu-on')) L.push({s:caixa('#b3179e','#5e0752',.62*OPA.fcu/100),t:'Favelas e comunidades urbanas',f:'IBGE, Censo 2022'});
+  if(on('utm-on')) L.push({s:linha('rgba(20,34,31,.45)',1.5),t:'Grade UTM, fuso 22 S'+(utmStep?` (${utmStep>=1000?ptBR(String(utmStep/1000))+' km':utmStep+' m'})`:''),f:'SIRGAS 2000'});
+  for(const [k,v] of Object.entries(EQC)){ if(!on('eq-'+k)) continue; const es=EQUIP.filter(e=>e.c===k);
+    L.push({s:(g,x,y)=>{ const p=new Path2D(sym(v.s,12)); g.save(); g.translate(x+22,y+15); g.strokeStyle='#fff'; g.lineWidth=4; g.stroke(p); g.fillStyle=v.c; g.fill(p); g.restore(); },
+      t:v.n,f:[...new Set(es.map(e=>({CNES:'CNES/DATASUS','CNEFE/IBGE':'IBGE, CNEFE',OSM:'OpenStreetMap'})[e.f]||e.f))].join(', '),n:es.length}); }
+  return L;
+}
+// legenda do fundo (raster) quando o mapa não está colorido pelo indicador
+const EXRAMP={ndvi:[['#8c510a','#d8b365','#f6e8c3','#c7e9c0','#74c476','#238b45','#00441b'],'−0,1 (solo exposto)','0,8 (mata densa)','NDVI'],
+  lst:[['#313695','#4575b4','#abd9e9','#ffffbf','#fdae61','#d73027','#67001f'],'26 °C','40 °C','Temperatura da superfície'],
+  inund:[['#c6dbef','#6baed6','#08519c'],'baixa','alta','Suscetibilidade (HAND)'], inunda:[['#c6dbef','#6baed6','#08519c'],'baixa','alta','Suscetibilidade (HAND, ANADEM)']};
+
 async function composeMap(){
-  const cv=document.createElement('canvas'); cv.width=Math.round(PW*XK); cv.height=Math.round(PH*XK); const ctx=cv.getContext('2d'); ctx.scale(XK,XK);
-  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,PW,PH);
-  const i=byK[st.ind], bgr=st.bg!=='set';
-  const bgName={ndvi:'Vegetação (NDVI) · Sentinel-2, 19/08/2026', lst:'Temperatura de superfície · Landsat 9, 18/09/2026', inund:'Suscetibilidade a inundação · modelo HAND (Copernicus GLO-30)', inunda:'Suscetibilidade a inundação · modelo HAND (MDT ANADEM)', solos:'Solos predominantes · IBGE, pedologia 1:250.000', erosao:'Vulnerabilidade à erosão hídrica · Crepani et al. (2001)', mbveg:'Cobertura e uso da terra · MapBiomas 2023'}[st.bg];
-  // cabeçalho
-  ctx.fillStyle='#9a6f00'; ctx.font='700 22px Arial'; ctx.textAlign='left'; ctx.fillText('ATLAS SOCIOAMBIENTAL DE TUPÃ · INSTITUTO ANAP', PM, PM+18);
-  ctx.fillStyle='#0f1d3a'; ctx.font='700 52px Arial'; ctx.fillText(bgr ? bgName.split(' · ')[0] : i.n + (i.u&&i.u!=='%'?` (${i.u})`:''), PM, PM+76);
-  ctx.fillStyle='#56607a'; ctx.font='26px Arial'; ctx.fillText(`${bgr ? bgName.split(' · ')[1] : AX[i.ax].nome + ' · ' + i.d.replace(' Ver metodologia abaixo.','').replace(' Veja a página Metodologia.','')}`.slice(0,150), PM, PM+114);
-  ctx.fillText(filtroTxt(), PM, PM+146);
-  // mapa
-  const fx=PM, fy=PM+176, fw=1560, fh=PH-fy-120;
-  // enquadramento: centro da vista atual, ampliado para preencher a moldura da folha
-  const node=svg.node(), s=Math.min(node.clientWidth/W,node.clientHeight/H);
-  let vw=node.clientWidth/s, vh=node.clientHeight/s; const A=fw/fh;
+  await exFonts();
+  const ctxGeo=await exCtx();
+  const cv=document.createElement('canvas'); cv.width=EXW; cv.height=EXH; const g=cv.getContext('2d');
+  g.fillStyle='#fff'; g.fillRect(0,0,EXW,EXH); g.textBaseline='alphabetic'; g.textAlign='left';
+  const i=byK[st.ind], bgr=st.bg!=='set', M=EXM, dataBR=hoje();
+  // ---- cabeçalho
+  g.fillStyle=EXNAVY; g.fillRect(0,0,EXW,26); g.fillStyle=EXGOLD; g.fillRect(0,26,EXW,6);
+  g.fillStyle=EXOCHRE; g.font=`700 34px ${EXF}`;
+  g.fillText('INSTITUTO ANAP · ATLAS SOCIOAMBIENTAL DE TUPÃ · '+(bgr?'CAMADAS AMBIENTAIS':AX[i.ax].nome.toUpperCase()), M, 108);
+  g.fillStyle=EXNAVY; g.font=`700 64px ${EXSERIF}`; let tt=exTitulo(i); while(g.measureText(tt).width>EXW-2*M&&tt.length>20) tt=tt.slice(0,-2); g.fillText(tt, M, 190);
+  const onde='Tupã (SP)'+(st.mun!=='all'?' · distrito de '+st.mun+(st.mun==='Tupã'?' (sede)':''):'');
+  const cls=st.cls==='q'?'quintis':'intervalos iguais';
+  g.fillStyle=EXGREY; g.font=`500 36px ${EXF}`;
+  g.fillText(bgr?`${onde} · ${EXBG[st.bg][1]}`:`${onde} · por setor censitário${st.area==='Urbana'?' (só área urbana)':''} · ${cls}`, M, 248);
+  // ---- rodapé (medido antes, para a moldura do mapa ocupar o espaço que sobra)
+  const camF=fontesTxt().slice(2).filter(s=>!/^Indicador:/.test(s)&&s!==FONTE_BG[st.bg]);
+  const fonteTxt=`Fonte: ${exFonteInd(i)}.${camF.length?' Camadas: '+camF.join('; ')+'.':''}`;
+  const baseTxt=`Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022; municípios vizinhos e divisas estaduais: IBGE. Coordenadas geográficas, SIRGAS 2000, em projeção de Mercator.${bgr?'':` Classes em ${cls} dos setores visíveis; "Sem dado" inclui setores sem moradores ou sem valor calculado.`} Declinação magnética: NOAA/NCEI, WMM-2025.`;
+  const credTxt=`Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Socioambiental de Tupã, ${dataBR}. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas`;
+  const FW=EXW-2*M, FLH=31;
+  g.font=`500 23px ${EXF}`; const nF=exLinhas(g,fonteTxt,FW)+exLinhas(g,baseTxt,FW); g.font=`600 23px ${EXF}`; const nC=exLinhas(g,credTxt,FW);
+  const footH=(nF+nC)*FLH+8, fy=EXH-70-footH;     // fy: primeira linha de base do rodapé
+  // ---- mapa
+  const mx=M, my=290, mw=2400, mh=Math.round(fy-100-my);
+  const node=svg.node(), s=Math.min(node.clientWidth/W,node.clientHeight/H)||1;
+  let vw=(node.clientWidth||W)/s, vh=(node.clientHeight||H)/s; const A=mw/mh;
   if(vw/vh<A) vw=vh*A; else vh=vw/A;
-  const vx=W/2-vw/2, vy=H/2-vh/2, mw=fw, mh=fh, mx=fx, my=fy;
-  const img=await mapImage(Math.round(mw*XK), Math.round(mh*XK), vx, vy, vw, vh, (mw*XK/vw)/s);
-  ctx.drawImage(img, mx, my, mw, mh);
-  ctx.strokeStyle='#0f1d3a'; ctx.lineWidth=2; ctx.strokeRect(fx,fy,fw,fh);
-  // coordenadas nos cantos do mapa
+  const vx=W/2-vw/2, vy=H/2-vh/2;
+  const fk=(mw/vw)/s, img=await mapImage(mw, mh, vx, vy, vw, vh, fk, Math.min(3,Math.max(1,2.6/fk)));   // rótulos com ~2,6× o tamanho da tela
+  g.drawImage(img, mx, my, mw, mh);
+  g.strokeStyle=EXNAVY; g.lineWidth=3; g.strokeRect(mx,my,mw,mh);
   const tr=d3.zoomTransform(node);
   const inv=(sx,sy)=>proj.invert([(sx-tr.x)/tr.k,(sy-tr.y)/tr.k]);
   const [lonA,latA]=inv(vx,vy), [lonB,latB]=inv(vx+vw,vy+vh);
-  const dms=(v,pos,neg)=>{ const a=Math.abs(v), d=Math.floor(a), m=Math.round((a-d)*60); return `${d}°${String(m).padStart(2,'0')}'${v<0?neg:pos}`; };
-  ctx.fillStyle='#56607a'; ctx.font='18px Arial';
-  ctx.textAlign='left'; ctx.fillText(`${dms(latA,'N','S')} · ${dms(lonA,'L','O')}`, fx, fy-8);
-  ctx.textAlign='right'; ctx.fillText(`${dms(latB,'N','S')} · ${dms(lonB,'L','O')}`, fx+fw, fy+fh+24);
-  // coluna direita
-  const cx=fx+fw+50, colW=PW-PM-cx; let y=fy;
-  northArrow(ctx, cx+70, y+110, 55);
-  ctx.textAlign='left'; ctx.fillStyle='#0f1d3a'; ctx.font='20px Arial';
-  ['NG = norte geográfico','NM = norte magnético','Declinação 20°40\' O (WMM-2025,','set/2026), varia −6\'/ano'].forEach((t,j)=>ctx.fillText(t, cx+150, y+70+j*28));
-  y+=210;
-  // escala gráfica para a folha impressa
-  const mPerPrintPx = R_T*Math.cos(LAT0)/proj.scale()/tr.k*vw/mw;
-  const target=mPerPrintPx*colW*.8, p10=Math.pow(10,Math.floor(Math.log10(target)));
-  const nice=[1,2,5,10].map(x=>x*p10).filter(x=>x<=target).pop()||p10, bw=nice/mPerPrintPx;
-  ctx.fillStyle='#0f1d3a'; ctx.font='700 20px Arial'; ctx.fillText('ESCALA', cx, y); y+=16;
-  for(let j=0;j<4;j++){ ctx.fillStyle=j%2?'#ffffff':'#0f1d3a'; ctx.fillRect(cx+j*bw/4, y, bw/4, 14); }
-  ctx.strokeStyle='#0f1d3a'; ctx.lineWidth=2; ctx.strokeRect(cx,y,bw,14);
-  const u=v=>nice>=1000?ptBR(fmt1(v/1000)).replace(/,0$/,''):fmtN(v);
-  ctx.font='18px Arial'; ctx.fillStyle='#0f1d3a'; ctx.textAlign='center';
-  ctx.fillText('0', cx, y+38); ctx.fillText(u(nice/2), cx+bw/2, y+38); ctx.fillText(u(nice)+(nice>=1000?' km':' m'), cx+bw, y+38);
-  const mmPerPx=297/PW, escala=Math.round(mPerPrintPx/mmPerPx*1000);
-  ctx.textAlign='left'; ctx.fillStyle='#56607a'; ctx.fillText(`Escala aproximada 1:${ptBR(fmtN(Math.round(escala/1000)*1000))} (impresso em A4)`, cx, y+66);
-  y+=110;
-  // legenda
-  ctx.fillStyle='#0f1d3a'; ctx.font='700 20px Arial'; ctx.fillText('LEGENDA', cx, y); y+=34;
-  const sw=(col,yy,stroke)=>{ ctx.fillStyle=col; ctx.fillRect(cx,yy-18,34,22); if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.strokeRect(cx,yy-18,34,22);} };
-  ctx.font='21px Arial';
+  // rótulos da grade UTM junto às bordas da moldura (os da tela ficam na borda da tela, que não coincide com a folha)
+  const utmOn=document.getElementById('utm-on'); if(utmOn&&utmOn.checked&&utmStep){
+    g.save(); g.beginPath(); g.rect(mx,my,mw,mh); g.clip(); g.font=`500 20px ${EXMONO}`; g.lineJoin='round'; g.lineWidth=6; g.strokeStyle='rgba(255,255,255,.9)'; g.fillStyle='#14221f';
+    const fmtU=v=>ptBR(d3.format(',.0f')(v)), N=400, lab=(t,x,y,al)=>{ g.textAlign=al; g.strokeText(t,x,y); g.fillText(t,x,y); };
+    let prev=null; for(let q=0;q<=N;q++){ const sx=vx+vw*q/N, E=ll2utm(...inv(sx,vy+vh*0.004))[0], c=Math.floor(E/utmStep); if(prev!=null&&c!==prev&&q>20&&q<N-20) lab(fmtU(Math.max(c,prev)*utmStep)+' E', mx+mw*q/N+6, my+28, 'left'); prev=c; }
+    prev=null; for(let q=0;q<=N;q++){ const sy=vy+vh*q/N, Nn=ll2utm(...inv(vx+vw*0.003,sy))[1], c=Math.floor(Nn/utmStep); if(prev!=null&&c!==prev&&q>20&&q<N-10) lab(fmtU(Math.max(c,prev)*utmStep)+' N', mx+10, my+mh*q/N-8, 'left'); prev=c; }
+    g.restore(); g.textAlign='left'; }
+  g.font=`500 22px ${EXMONO}`; g.fillStyle='#3e4f48';
+  g.fillText(`${exGMS(latA,'N','S')} · ${exGMS(lonA,'L','O')}`, mx, my-10);
+  g.textAlign='right'; g.fillText(`${exGMS(latB,'N','S')} · ${exGMS(lonB,'L','O')}`, mx+mw, my+mh+30); g.textAlign='left';
+  // ---- coluna direita
+  const cx0=mx+mw+70, cw=EXW-M-cx0, yMax=my+mh; let y=my+10;
+  g.fillStyle=EXNAVY; g.font=`700 30px ${EXF}`; g.fillText('LEGENDA', cx0, y+24); g.fillStyle=EXGOLD; g.fillRect(cx0, y+38, cw, 5); y+=80;
+  g.font=`700 27px ${EXF}`; g.fillStyle=EXNAVY; y=exQuebra(g, exTitulo(i), cx0, y, cw, 34)+8;
+  const vis=visible();
+  const linhaLeg=(fill,t,n,alpha)=>{ g.globalAlpha=alpha==null?1:alpha; g.fillStyle=fill; g.fillRect(cx0,y,64,38); g.globalAlpha=1; g.strokeStyle='rgba(0,0,0,.25)'; g.lineWidth=1.5; g.strokeRect(cx0,y,64,38);
+    g.fillStyle=EXTXT; g.font=`500 26px ${EXF}`; g.fillText(t, cx0+84, y+28);
+    if(n!=null){ g.textAlign='right'; g.fillStyle=EXGREY; g.font=`500 22px ${EXMONO}`; g.fillText(ptBR(fmtN(n)), cx0+cw, y+27); g.textAlign='left'; } y+=50; };
   if(!bgr){
-    ctx.fillStyle='#0f1d3a'; ctx.font='600 21px Arial'; wrapText(ctx, i.n, colW).forEach(t=>{ ctx.fillText(t,cx,y); y+=28; }); ctx.font='21px Arial';
-    const {th,c,ext}=binsArr, edges=[ext[0],...th,ext[1]];
-    c.forEach((col,j)=>{ ctx.globalAlpha=OPA.set/100; sw(col,y); ctx.globalAlpha=1; ctx.strokeStyle='#c8d0ca'; ctx.lineWidth=1.5; ctx.strokeRect(cx,y-18,34,22); ctx.fillStyle='#0f1d3a'; ctx.fillText(`${fv(i.k,edges[j])} – ${fv(i.k,edges[j+1])}`, cx+48, y); y+=32; });
-    sw('#c9cfca',y,'#c8d0ca'); ctx.fillStyle='#0f1d3a'; ctx.fillText('sem dado', cx+48, y); y+=32;
-    ctx.fillStyle='#56607a'; ctx.font='18px Arial'; ctx.fillText(st.cls==='q'?'Classes por quintis':'Classes em intervalos iguais', cx, y); y+=38; ctx.font='21px Arial';
-  } else if({solos:1,erosao:1,mbveg:1}[st.bg]){
-    const L={solos:RAST2.leg.solos,erosao:RAST2.leg.erosao,mbveg:RAST2.leg.mbveg}[st.bg];
-    ctx.font='19px Arial'; for(const [n,c] of L.slice(0,14)){ ctx.globalAlpha=OPA.ras/100; sw(c,y); ctx.globalAlpha=1; ctx.fillStyle='#0f1d3a'; wrapText(ctx,n,colW-50).forEach((t,q)=>{ ctx.fillText(t,cx+48,y+q*24); y+=q?24:0; }); y+=30; }
-    ctx.font='21px Arial'; y+=6;
+    g.font=`500 24px ${EXF}`; g.fillStyle=EXGREY; g.fillText(`${st.cls==='q'?'Quintis':'Intervalos iguais'} · ${ptBR(fmtN(vis.length))} ${vis.length===1?'setor':'setores'}`, cx0, y+6); y+=40;
+    const {th,c}=binsArr, cont=c.map(()=>0); let sd=0;
+    for(const f of vis){ const v=f.properties[i.k]; if(v==null||isNaN(v)) sd++; else cont[d3.bisectRight(th,v)]++; }
+    const lim=[-Infinity,...th,Infinity];
+    c.forEach((cor,k)=>{ const a=lim[k], b=lim[k+1]; if(!cont[k]&&(st.cls==='q'||(a!==-Infinity&&b!==Infinity&&fv(i.k,a)===fv(i.k,b))||(vis.length-sd)<2)) return;
+      linhaLeg(cor, (vis.length-sd)===1?fv(i.k,binsArr.ext[0]):a===-Infinity?'até '+fv(i.k,b):b===Infinity?(binsArr.ext[1]<=a?fv(i.k,a):'acima de '+fv(i.k,a)):fv(i.k,a)+' a '+fv(i.k,b), cont[k], OPA.set/100); });
+    linhaLeg('#c9cfca','Sem dado',sd);
+    g.font=`italic 400 21px ${EXF}`; g.fillStyle=EXGREY; y=exQuebra(g, i.pol==='n'?'Tons mais escuros = valores maiores.':'Vermelho = pior condição; amarelo = melhor.', cx0, y+16, cw, 26)-4;
+  } else if(EXRAMP[st.bg]){
+    const R=EXRAMP[st.bg]; g.font=`500 24px ${EXF}`; g.fillStyle=EXGREY; g.fillText(R[3], cx0, y+6); y+=24;
+    const gr=g.createLinearGradient(cx0,0,cx0+cw,0); R[0].forEach((c2,j)=>gr.addColorStop(j/(R[0].length-1),c2));
+    g.globalAlpha=OPA.ras/100; g.fillStyle=gr; g.fillRect(cx0,y,cw,36); g.globalAlpha=1; g.strokeStyle='rgba(0,0,0,.25)'; g.lineWidth=1.5; g.strokeRect(cx0,y,cw,36);
+    g.fillStyle=EXTXT; g.font=`500 23px ${EXMONO}`; g.fillText(R[1],cx0,y+70); g.textAlign='right'; g.fillText(R[2],cx0+cw,y+70); g.textAlign='left'; y+=100;
   } else {
-    const RP={ndvi:[['#8c510a','#d8b365','#f6e8c3','#c7e9c0','#74c476','#238b45','#00441b'],'−0,1 solo exposto','0,8 mata densa'],
-      lst:[['#313695','#4575b4','#abd9e9','#ffffbf','#fdae61','#d73027','#67001f'],'26 °C','40 °C'],
-      inunda:[['#c6dbef','#6baed6','#08519c'],'baixa','alta'],
-      inund:[['#c6dbef','#6baed6','#08519c'],'baixa','alta']
-    }[st.bg];
-    const gr=ctx.createLinearGradient(cx,0,cx+colW,0); RP[0].forEach((c2,j)=>gr.addColorStop(j/(RP[0].length-1),c2));
-    ctx.globalAlpha=OPA.ras/100; ctx.fillStyle=gr; ctx.fillRect(cx,y-14,colW,26); ctx.globalAlpha=1;
-    ctx.fillStyle='#0f1d3a'; ctx.font='18px Arial'; ctx.fillText(RP[1],cx,y+38); ctx.textAlign='right'; ctx.fillText(RP[2],cx+colW,y+38); ctx.textAlign='left'; y+=80; ctx.font='21px Arial';
+    const L={solos:RAST2.leg.solos,erosao:RAST2.leg.erosao,mbveg:RAST2.leg.mbveg}[st.bg]||[]; y+=4;
+    for(const [n,c2] of L.slice(0,14)){ g.globalAlpha=OPA.ras/100; g.fillStyle=c2; g.fillRect(cx0,y,64,38); g.globalAlpha=1; g.strokeStyle='rgba(0,0,0,.25)'; g.lineWidth=1.5; g.strokeRect(cx0,y,64,38);
+      g.fillStyle=EXTXT; g.font=`500 24px ${EXF}`; const y2=exQuebra(g, n, cx0+84, y+27, cw-84, 28); y=Math.max(y+50, y2+12); }
   }
-  const on=id=>document.getElementById(id).checked;
-  if(on('hid-on')){ ctx.strokeStyle='#2f7fc1'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(cx,y-7); ctx.lineTo(cx+34,y-7); ctx.stroke(); ctx.fillStyle='#0f1d3a'; ctx.fillText('Rio', cx+48, y); y+=32;
-    ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(cx,y-7); ctx.lineTo(cx+34,y-7); ctx.stroke(); ctx.fillText('Córrego / canal', cx+48, y); y+=32;
-    sw('#9cc7e6',y); ctx.fillStyle='#0f1d3a'; ctx.fillText("Espelho d'água", cx+48, y); y+=32; }
-  if(on('app-on')){ ctx.globalAlpha=OPA.app/100; sw('rgba(0,150,90,.85)',y); ctx.globalAlpha=1; ctx.fillStyle='#0f1d3a'; ctx.fillText('APP (faixas e nascentes)', cx+48, y); y+=32; }
-  if(on('fcu-on')){ ctx.globalAlpha=OPA.fcu/100*.62; sw('#b3179e',y); ctx.globalAlpha=1; ctx.strokeStyle='#5e0752'; ctx.lineWidth=2; ctx.strokeRect(cx,y-18,34,22); ctx.fillStyle='#0f1d3a'; ctx.fillText('Favela / comunidade urbana', cx+48, y); y+=32; }
-  if(on('mun-on')){ ctx.strokeStyle='#0f1d3a'; ctx.lineWidth=3; ctx.setLineDash([10,6]); ctx.beginPath(); ctx.moveTo(cx,y-7); ctx.lineTo(cx+34,y-7); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#0f1d3a'; ctx.fillText('Limite de distrito', cx+48, y); y+=32; }
-  for(const [k,v] of Object.entries(EQC)){ if(!document.getElementById('eq-'+k).checked) continue;
-    const p2=new Path2D(sym(v.s,11)); ctx.save(); ctx.translate(cx+17,y-7); ctx.fillStyle=v.c; ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke(p2); ctx.fill(p2); ctx.restore();
-    ctx.fillStyle='#0f1d3a'; ctx.fillText(v.n, cx+48, y); y+=32; }
-  // rodapé
-  ctx.fillStyle='#56607a'; ctx.font='18px Arial'; ctx.textAlign='left';
-  const foot=[...wrapText(ctx,'Fontes: '+fontesTxt().join(' · ')+'.', PW-2*PM)],
-    foot2=[
-    `Projeção de Mercator, datum WGS 84. IVSA com os pesos padrão do Atlas. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos · Instituto ANAP. Mapa gerado em ${hoje()}.`];
-  foot.push(...foot2); const lh=foot.length>2?21:26; if(foot.length>2) ctx.font='16px Arial'; foot.forEach((t,j)=>ctx.fillText(t, PM, PH-PM+4+j*lh));
+  // camadas
+  const cams=exCamadas();
+  y+=14; g.font=`700 24px ${EXF}`; g.fillStyle=EXNAVY; g.fillText('Camadas', cx0, y+20); y+=36;
+  for(const cm of cams){ cm.s(g,cx0,y); g.fillStyle=EXTXT2; g.font=`500 21px ${EXF}`;
+    const yy=exQuebra(g, `${cm.t} (${cm.f})`, cx0+62, y+22, cw-62-(cm.n!=null?60:0), 26);
+    if(cm.n!=null){ g.textAlign='right'; g.fillStyle=EXGREY; g.font=`500 21px ${EXMONO}`; g.fillText(String(cm.n), cx0+cw, y+22); g.textAlign='left'; }
+    y=Math.max(yy, y+30)+8; }
+  // setor em destaque
+  const selF=st.sel&&vis.find(f=>f.properties.id===st.sel);
+  if(selF){ const p=selF.properties; y+=14;
+    g.font=`700 24px ${EXF}`; g.fillStyle=EXNAVY; g.fillText('Setor em destaque', cx0, y+20); y+=36;
+    g.strokeStyle='#111'; g.lineWidth=4; g.strokeRect(cx0+2,y+5,40,22);
+    g.fillStyle=EXTXT; g.font=`600 23px ${EXF}`; y=exQuebra(g, `${p.bairro||p.dist} · setor ${p.id}`, cx0+62, y+24, cw-62, 28);
+    g.font=`500 21px ${EXF}`; g.fillStyle=EXTXT2;
+    y=exQuebra(g, `${bgr?'':i.n+': '+fv(i.k,p[i.k])+' · '}${fv('pop',p.pop)} moradores · ${p.sit==='Urbana'?'área urbana':'área rural'}`, cx0+62, y, cw-62, 26)+4; }
+  // norte, escala e localizador: ancorados no pé da coluna; descem se a legenda for longa
+  let lw0=480, lh0=307;   // localizador (ajustado ao espaço que sobra)
+  const blocoH=290+lh0+10;
+  let ny=Math.max(y+30, yMax-blocoH);
+  // norte geográfico (NG) e magnético (NM)
+  const d=exDecl(); const nx=cx0+90;
+  g.save(); g.translate(nx, ny+200); g.strokeStyle=EXNAVY; g.fillStyle=EXNAVY; g.lineWidth=5;
+  g.beginPath(); g.moveTo(0,0); g.lineTo(0,-160); g.stroke(); g.beginPath(); g.moveTo(-18,-125); g.lineTo(0,-175); g.lineTo(18,-125); g.closePath(); g.fill();
+  g.font=`800 34px ${EXF}`; g.textAlign='center'; g.fillText('NG',0,-186);
+  g.rotate(d.d*Math.PI/180); g.strokeStyle=EXOCHRE; g.fillStyle=EXOCHRE; g.setLineDash([14,8]); g.beginPath(); g.moveTo(0,0); g.lineTo(0,-140); g.stroke(); g.setLineDash([]);
+  g.beginPath(); g.moveTo(-12,-112); g.lineTo(0,-150); g.lineTo(12,-112); g.closePath(); g.fill(); g.font=`700 28px ${EXF}`; g.fillText('NM',0,-160); g.restore(); g.textAlign='left';
+  g.fillStyle=EXTXT2; g.font=`600 22px ${EXF}`; const tx=cx0+220, tw=cw-220; let yy=exQuebra(g, `Declinação magnética ${exDeclTxt(d.d)}`, tx, ny+50, tw, 28);
+  g.font=`500 21px ${EXF}`; yy=exQuebra(g, `WMM-2025 (NOAA/NCEI; BGS), centroide de Tupã, ${dataBR}; variação ${String(Math.round(d.va*60)).replace('-','−')}′/ano`, tx, yy+2, tw, 26);
+  // escala gráfica calculada na escala do mapa exportado
+  const mPerPx=R_T*Math.cos(LAT0)/proj.scale()/tr.k*vw/mw;   // metros por pixel da imagem
+  const alvo=mPerPx*440/1000, p10=Math.pow(10,Math.floor(Math.log10(alvo)));
+  const km=[1,2,5].map(x=>x*p10).filter(x=>x<=alvo).pop()||p10, spx=km*1000/mPerPx;
+  const sy=Math.max(ny+150, yy+24);
+  g.fillStyle=EXNAVY; g.font=`600 24px ${EXF}`; g.fillText('Escala aproximada', tx, sy);
+  for(let k=0;k<4;k++){ g.fillStyle=k%2?'#fff':EXNAVY; g.fillRect(tx+k*spx/4, sy+16, spx/4, 16); }
+  g.strokeStyle=EXNAVY; g.lineWidth=2; g.strokeRect(tx, sy+16, spx, 16);
+  const kmT=v=>v>=1?ptBR(String(+v.toFixed(2)))+' km':ptBR(fmtN(v*1000))+' m';
+  g.font=`500 22px ${EXMONO}`; g.fillStyle=EXTXT; g.fillText('0', tx-6, sy+62); g.textAlign='center'; g.fillText(kmT(km/2).replace(/ k?m$/,''), tx+spx/2, sy+62);
+  g.textAlign='left'; g.fillText(kmT(km), tx+spx-14, sy+62);
+  g.fillStyle=EXGREY; g.font=`500 20px ${EXF}`; g.fillText(`1 cm na folha A4 ≈ ${kmT(mPerPx*EXW/29.7/1000)} no terreno`, tx, sy+94);
+  // localizador no Estado de São Paulo
+  const ly=Math.max(ny+290, sy+130); lh0=Math.min(307, Math.round(yMax-ly-10)); lw0=Math.round(lh0/0.64);
+  if(ctxGeo&&lh0>=170){
+    const spF=ctxGeo.est.features.find(f=>f.properties.s==='SP');
+    const rings=gm=>gm.type==='Polygon'?gm.coordinates:gm.type==='MultiPolygon'?gm.coordinates.flat():[];
+    let b=[180,90,-180,-90]; rings(spF.geometry).forEach(r=>r.forEach(([x,yv])=>{ b=[Math.min(b[0],x),Math.min(b[1],yv),Math.max(b[2],x),Math.max(b[3],yv)]; }));
+    const kc=Math.cos(-22.3*Math.PI/180), sc=Math.min(lw0/((b[2]-b[0])*kc), lh0/(b[3]-b[1]))*0.9, ccx=(b[0]+b[2])/2, ccy=(b[1]+b[3])/2;
+    const P=(lon,lat)=>[cx0+lw0/2+(lon-ccx)*kc*sc, ly+lh0/2-(lat-ccy)*sc];
+    const tracar=gm=>{ g.beginPath(); for(const r of rings(gm)){ r.forEach(([lon,lat],q)=>{ const [px,py]=P(lon,lat); q?g.lineTo(px,py):g.moveTo(px,py); }); g.closePath(); } };
+    g.save(); g.beginPath(); g.rect(cx0,ly,lw0,lh0); g.clip();
+    g.fillStyle='#dfe8ec'; g.fillRect(cx0,ly,lw0,lh0);
+    for(const f of ctxGeo.est.features){ tracar(f.geometry); g.fillStyle=f.properties.s==='SP'?'#fff':'#f4f3ef'; g.fill('evenodd'); g.strokeStyle='#c9d3cd'; g.lineWidth=1; g.stroke(); }
+    g.strokeStyle='#e4e9e5'; g.lineWidth=.6; for(const f of ctxGeo.mun.features){ tracar(f.geometry); g.stroke(); }
+    tracar(spF.geometry); g.strokeStyle=EXNAVY; g.lineWidth=2; g.stroke();
+    const tu=ctxGeo.mun.features.find(f=>f.properties.c==='3555000');
+    if(tu){ tracar(tu.geometry); g.fillStyle='#c62828'; g.fill('evenodd'); }
+    const [a0,b0]=P(lonA,latA), [a1,b1]=P(lonB,latB), rw=Math.max(14,a1-a0), rh=Math.max(14,b1-b0);
+    g.strokeStyle='#c62828'; g.lineWidth=2.5; g.strokeRect((a0+a1)/2-rw/2-4,(b0+b1)/2-rh/2-4,rw+8,rh+8);
+    g.restore(); g.strokeStyle='#c9d3cd'; g.lineWidth=2; g.strokeRect(cx0,ly,lw0,lh0);
+    g.fillStyle=EXGREY; g.font=`500 20px ${EXF}`; g.fillText('Localização no Estado de São Paulo', cx0, ly+lh0+28);
+    g.fillStyle='#c62828'; g.fillRect(cx0+lw0+24, ly+lh0-58, 26, 18); g.fillStyle=EXGREY; g.font=`500 19px ${EXF}`; g.fillText('Tupã', cx0+lw0+60, ly+lh0-43);
+    g.strokeStyle='#c62828'; g.lineWidth=2.5; g.strokeRect(cx0+lw0+24, ly+lh0-26, 26, 18); g.fillText('área do mapa', cx0+lw0+60, ly+lh0-11);
+  }
+  // ---- rodapé
+  g.fillStyle=EXNAVY; g.fillRect(M, fy-34, FW, 3);
+  g.font=`500 23px ${EXF}`; g.fillStyle=EXTXT2;
+  let ty=exQuebra(g, fonteTxt, M, fy, FW, FLH);
+  ty=exQuebra(g, baseTxt, M, ty, FW, FLH);
+  g.fillStyle=EXNAVY; g.font=`600 23px ${EXF}`; exQuebra(g, credTxt, M, ty+8, FW, FLH);
   return cv;
 }
 const canvasBlob=(cv,type,q)=>new Promise(r=>cv.toBlob(r,type,q));
 const nomeMapa=()=>`mapa_${st.bg!=='set'?st.bg:st.ind}_${(st.mun==='all'?'tupa':'tupa_'+st.mun.normalize('NFD').replace(/[^A-Za-z0-9]+/g,'_').toLowerCase())}`;
+const loadJsPDF=()=>window.jspdf?Promise.resolve(window.jspdf):new Promise((ok,err)=>{ const s=document.createElement('script'); s.src='../vendor/jspdf.umd.min.js'; s.onload=()=>window.jspdf?ok(window.jspdf):err(new Error('jspdf')); s.onerror=()=>err(new Error('jspdf')); document.head.appendChild(s); });
 async function exportMap(kind){
   say('Montando o mapa para impressão…', 0);
   try{
     const cv=await composeMap();
     if(kind==='png'){ await saveFile(nomeMapa()+'.png', await canvasBlob(cv,'image/png')); return; }
-    const jb=new Uint8Array(await (await canvasBlob(cv,'image/jpeg',.92)).arrayBuffer());
-    const pdf=buildPDF([{w:842,h:595,content:'q 842 0 0 595 0 0 cm /Im1 Do Q',images:[{name:'Im1',bytes:jb,w:cv.width,h:cv.height}]}]);
+    const jpg=await canvasBlob(cv,'image/jpeg',.92); let pdf;
+    try{ const {jsPDF}=await loadJsPDF(); const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});
+      doc.setProperties({title:'Atlas Socioambiental de Tupã – '+exTitulo(byK[st.ind]), author:'Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos · Instituto ANAP', subject:'Mapa A4, 300 dpi', creator:'Atlas Socioambiental de Tupã'});
+      doc.addImage(new Uint8Array(await jpg.arrayBuffer()),'JPEG',0,0,297,210,undefined,'FAST'); pdf=doc.output('blob'); }
+    catch(e){ console.warn('jsPDF indisponível; usando o gerador interno', e);
+      pdf=buildPDF([{w:842,h:595,content:'q 842 0 0 595 0 0 cm /Im1 Do Q',images:[{name:'Im1',bytes:new Uint8Array(await jpg.arrayBuffer()),w:cv.width,h:cv.height}]}]); }
     await saveFile(nomeMapa()+'.pdf', pdf);
   }catch(e){ console.error(e); say('Não foi possível montar o mapa. Tente com menos camadas ligadas.'); }
 }
