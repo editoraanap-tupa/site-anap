@@ -1,0 +1,2059 @@
+{
+ "titulo": "Camadas do Atlas Interativo de São Paulo – Instituto ANAP",
+ "gerado": "2026-12-08",
+ "crs": "EPSG:4674 (SIRGAS 2000; equivalente ao WGS84 na escala do atlas), coordenadas com 5 casas decimais",
+ "caminhos": "arquivo relativo à pasta data/; tiles/<id>/index.json lista os ladrilhos ({lat sul}_{lon oeste}.png) com bounds [oeste, sul, leste, norte]",
+ "grupos": [
+  {
+   "nome": "Vegetação e uso",
+   "cor": "#31a354"
+  },
+  {
+   "nome": "Pressão ambiental",
+   "cor": "#e6550d"
+  },
+  {
+   "nome": "Meio físico",
+   "cor": "#8c6d31"
+  },
+  {
+   "nome": "Clima",
+   "cor": "#de2d26"
+  },
+  {
+   "nome": "Limites e territórios",
+   "cor": "#756bb1"
+  },
+  {
+   "nome": "Ruas e transporte",
+   "cor": "#636363"
+  },
+  {
+   "nome": "Água e meio ambiente",
+   "cor": "#3182bd"
+  },
+  {
+   "nome": "Infraestrutura e produção",
+   "cor": "#54278f"
+  },
+  {
+   "nome": "Relevo",
+   "cor": "#8c510a"
+  },
+  {
+   "nome": "Nomes no mapa",
+   "cor": "#252525"
+  },
+  {
+   "nome": "Referência e entorno",
+   "cor": "#969696"
+  }
+ ],
+ "camadas": [
+  {
+   "id": "bNdvi",
+   "grupo": "Vegetação e uso",
+   "nome": "Vegetação (NDVI), estiagem 2026",
+   "fonte": "EUROPEAN SPACE AGENCY. Copernicus Sentinel-2 MSI Nível 2A (B04, B08, SCL), via Earth Search (Element 84) / sentinel-cogs (AWS Open Data)",
+   "ano": "2026-07-14 a 2026-09-04",
+   "escala": "5″ (≈ 150 m) na vista estadual, por amostragem do pixel mais próximo dos PNGs municipais (≈ 70–100 m); o detalhe está nos PNGs de cada município (pacotes municipais)",
+   "tipo": "raster (ladrilhos 1°×1°)",
+   "arquivo": "tiles/bNdvi/index.json",
+   "ladrilhos": 37,
+   "bytes": 3530781,
+   "estilo": {
+    "opacidade": 0.75,
+    "mistura": "normal"
+   },
+   "legenda": [
+    {
+     "valor": 1,
+     "classe": "Água (máscara SCL)",
+     "cor": "#3b8bc2",
+     "pct_area": 2.11
+    },
+    {
+     "valor": 2,
+     "classe": "< 0,10",
+     "cor": "#8c510a",
+     "pct_area": 0.58
+    },
+    {
+     "valor": 3,
+     "classe": "0,10 – 0,20",
+     "cor": "#bf812d",
+     "pct_area": 6.08
+    },
+    {
+     "valor": 4,
+     "classe": "0,20 – 0,30",
+     "cor": "#dfc27d",
+     "pct_area": 6.83
+    },
+    {
+     "valor": 5,
+     "classe": "0,30 – 0,45",
+     "cor": "#f6e8a0",
+     "pct_area": 10.37
+    },
+    {
+     "valor": 6,
+     "classe": "0,45 – 0,60",
+     "cor": "#a6d96a",
+     "pct_area": 19.93
+    },
+    {
+     "valor": 7,
+     "classe": "0,60 – 0,70",
+     "cor": "#66bd63",
+     "pct_area": 16.67
+    },
+    {
+     "valor": 8,
+     "classe": "0,70 – 0,80",
+     "cor": "#1a9850",
+     "pct_area": 13.65
+    },
+    {
+     "valor": 9,
+     "classe": "≥ 0,80",
+     "cor": "#006837",
+     "pct_area": 23.66
+    }
+   ],
+   "nota": "Mosaico de composições municipais por melhor pixel (Sentinel-2 L2A, jul–set/2026); células vizinhas podem ter datas diferentes. Classes fixas para todo o estado.",
+   "detalhe_municipal": "PNG ndvi do pacote municipal (≈ 70–100 m)"
+  },
+  {
+   "id": "bVeg",
+   "grupo": "Vegetação e uso",
+   "nome": "Vegetação mapeada (IBGE)",
+   "fonte": "IBGE, Banco de Dados de Informações Ambientais (BDiA), base contínua 1:250.000 – vegetação (BDIA:vege_area)",
+   "ano": "2026 (versão do serviço consultada em 08/12/2026)",
+   "escala": "1:250.000; dissolvido por classe; simplificação topológica de 150.0 m; polígonos < 2 ha descartados",
+   "tipo": "poligono",
+   "arquivo": "camadas/bVeg.json",
+   "estilo": {
+    "preenchimento": "propriedade cor",
+    "opacidade": 0.6,
+    "linha": "#ffffff",
+    "espessura": 0.3
+   },
+   "legenda": [
+    {
+     "classe": "Floresta Ombrófila Densa (Mata Atlântica)",
+     "cor": "#00441b"
+    },
+    {
+     "classe": "Floresta Ombrófila Mista (mata de araucária)",
+     "cor": "#2d6a4f"
+    },
+    {
+     "classe": "Floresta Estacional",
+     "cor": "#238b45"
+    },
+    {
+     "classe": "Savana (Cerrado)",
+     "cor": "#a1d76a"
+    },
+    {
+     "classe": "Formações pioneiras (restinga, mangue, várzea)",
+     "cor": "#66c2a4"
+    },
+    {
+     "classe": "Refúgio vegetacional (campos de altitude)",
+     "cor": "#c7e9c0"
+    },
+    {
+     "classe": "Vegetação secundária",
+     "cor": "#74c476"
+    },
+    {
+     "classe": "Silvicultura (reflorestamento)",
+     "cor": "#8c6bb1"
+    },
+    {
+     "classe": "Pastagem",
+     "cor": "#fee391"
+    },
+    {
+     "classe": "Agricultura e agropecuária",
+     "cor": "#fdae6b"
+    },
+    {
+     "classe": "Influência urbana",
+     "cor": "#969696"
+    },
+    {
+     "classe": "Corpo d'água continental",
+     "cor": "#6baed6"
+    },
+    {
+     "classe": "Outros ou indiscriminada",
+     "cor": "#d9d9d9"
+    }
+   ],
+   "propriedades": {
+    "n": "cls",
+    "det": "det",
+    "cor": "cor",
+    "km2": "km2"
+   },
+   "nota": "Mapeamento 1:250.000 do IBGE (cobertura vegetal e uso antrópico na data das imagens de cada folha, sobretudo décadas de 1990–2010). Para uso atual, preferir NDVI recente; não substitui o Inventário Florestal do Estado de SP.",
+   "bytes": 7270778
+  },
+  {
+   "id": "bDesm",
+   "grupo": "Pressão ambiental",
+   "nome": "Desmatamento anual (PRODES)",
+   "fonte": "INPE, PRODES Cerrado e PRODES Mata Atlântica – incremento anual de desmatamento (TerraBrasilis, Programa BiomasBR)",
+   "ano": "2016–2026 (ano PRODES = ago/ano−1 a jul/ano)",
+   "escala": "mapeamento sobre imagens Landsat/Sentinel (área mínima conforme o bioma); simplificação de 15 m",
+   "tipo": "poligono",
+   "arquivo": "camadas/bDesm.json",
+   "estilo": {
+    "valor": "propriedade a (ano)",
+    "paleta_anos": "sequencial amarelo→vermelho escuro do mais antigo ao mais recente",
+    "linha": null
+   },
+   "legenda": [
+    {
+     "classe": "2016–2019",
+     "cor": "#fecc5c"
+    },
+    {
+     "classe": "2020–2022",
+     "cor": "#fd8d3c"
+    },
+    {
+     "classe": "2023–2026",
+     "cor": "#bd0026"
+    }
+   ],
+   "propriedades": {
+    "b": "bioma",
+    "a": "ano PRODES",
+    "ha": "área (ha)"
+   },
+   "nota": "Camada adicional (não consta do guia). Na Mata Atlântica excluídos os polígonos de supressão por enchimento de reservatório. Polígonos pequenos podem não aparecer na vista estadual.",
+   "bytes": 3769789
+  },
+  {
+   "id": "bMin",
+   "grupo": "Pressão ambiental",
+   "nome": "Extração mineral",
+   "fonte": "IBGE, Base Cartográfica Contínua do Brasil 1:250.000 – BC250, versão 2025 (eco_ext_mineral_p)",
+   "ano": "2025",
+   "escala": "1:250.000",
+   "tipo": "ponto",
+   "arquivo": "camadas/bMin.json",
+   "estilo": {
+    "cor": "#8c510a",
+    "raio": 3
+   },
+   "legenda": [
+    {
+     "classe": "Área de extração mineral (ponto)",
+     "cor": "#8c510a",
+     "forma": "ponto"
+    }
+   ],
+   "propriedades": {
+    "n": "nome",
+    "p": "produto"
+   },
+   "nota": "Camada adicional (não consta do guia). Títulos minerários oficiais estão na ANM/SIGMINE, não consultada.",
+   "bytes": 22662
+  },
+  {
+   "id": "bFoc",
+   "grupo": "Pressão ambiental",
+   "nome": "Focos de calor (satélite de referência)",
+   "fonte": "INPE, Programa Queimadas – BDQueimadas, focos do satélite de referência (AQUA_M-T); arquivos anuais 2020–2025 e mensais 2026",
+   "ano": "2020–2026 (2026 parcial, até 30/11/2026)",
+   "escala": "células de 0,1° (≈ 11 km), recortadas pelo limite estadual",
+   "tipo": "grade",
+   "arquivo": "camadas/bFoc.json",
+   "estilo": {
+    "valor": "propriedade a<ano> (ano escolhido) ou med (média anual 2020–2025)",
+    "classes": [
+     {
+      "min": 1,
+      "max": 1,
+      "cor": "#fee5d9"
+     },
+     {
+      "min": 2,
+      "max": 5,
+      "cor": "#fcae91"
+     },
+     {
+      "min": 6,
+      "max": 10,
+      "cor": "#fb6a4a"
+     },
+     {
+      "min": 11,
+      "max": 25,
+      "cor": "#de2d26"
+     },
+     {
+      "min": 26,
+      "max": null,
+      "cor": "#a50f15"
+     }
+    ],
+    "zero": "transparente",
+    "linha": "#ffffff",
+    "espessura": 0.2
+   },
+   "legenda": [
+    {
+     "classe": "1 focos",
+     "cor": "#fee5d9"
+    },
+    {
+     "classe": "2 a 5 focos",
+     "cor": "#fcae91"
+    },
+    {
+     "classe": "6 a 10 focos",
+     "cor": "#fb6a4a"
+    },
+    {
+     "classe": "11 a 25 focos",
+     "cor": "#de2d26"
+    },
+    {
+     "classe": "> 25 focos",
+     "cor": "#a50f15"
+    }
+   ],
+   "propriedades": {
+    "a2020": "focos em 2020",
+    "a2021": "focos em 2021",
+    "a2022": "focos em 2022",
+    "a2023": "focos em 2023",
+    "a2024": "focos em 2024",
+    "a2025": "focos em 2025",
+    "a2026": "focos em 2026",
+    "tot": "total 2020–2026",
+    "med": "média anual 2020–2025"
+   },
+   "anos": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "nota": "Foco de calor indica fogo ativo detectado por satélite, não área queimada; um incêndio pode gerar vários focos e fogos pequenos ou sob nuvens podem não ser detectados. O satélite de referência permite comparar anos. 2026 é parcial. Focos atribuídos a SP pelo município informado pelo INPE.",
+   "bytes": 510016
+  },
+  {
+   "id": "bEro",
+   "grupo": "Pressão ambiental",
+   "nome": "Vulnerabilidade à erosão hídrica (estimativa)",
+   "fonte": "Elaboração própria (Crepani et al., 2001) com IBGE BDiA 1:250.000 (geologia, geomorfologia, pedologia), vegetação: IBGE Monitoramento da Cobertura e Uso da Terra 2018 (grade 1 km); clima constante C=2.0",
+   "ano": "2026-12-06",
+   "escala": "5″ (≈ 150 m) na vista estadual, por amostragem do pixel mais próximo dos PNGs municipais (≈ 70–100 m); o detalhe está nos PNGs de cada município (pacotes municipais)",
+   "tipo": "raster (ladrilhos 1°×1°)",
+   "arquivo": "tiles/bEro/index.json",
+   "ladrilhos": 37,
+   "bytes": 410514,
+   "estilo": {
+    "opacidade": 0.75,
+    "mistura": "normal"
+   },
+   "legenda": [
+    {
+     "valor": 1,
+     "classe": "Estável (1,0–1,3)",
+     "cor": "#1a9641",
+     "pct_area": 0.01
+    },
+    {
+     "valor": 2,
+     "classe": "Moderadamente estável (1,4–1,7)",
+     "cor": "#a6d96a",
+     "pct_area": 9.39
+    },
+    {
+     "valor": 3,
+     "classe": "Medianamente estável/vulnerável (1,8–2,2)",
+     "cor": "#ffffbf",
+     "pct_area": 82.03
+    },
+    {
+     "valor": 4,
+     "classe": "Moderadamente vulnerável (2,3–2,6)",
+     "cor": "#fdae61",
+     "pct_area": 6.34
+    },
+    {
+     "valor": 5,
+     "classe": "Vulnerável (2,7–3,0)",
+     "cor": "#d7191c",
+     "pct_area": 0.0
+    }
+   ],
+   "nota": "Estimativa própria (Crepani et al., 2001) com BDiA 1:250.000, vegetação IBGE 2018 (grade de 1 km) e clima constante C = 2,0; triagem, não substitui carta oficial de risco.",
+   "estimativa": true,
+   "detalhe_municipal": "PNG erosao do pacote municipal (≈ 70–100 m)"
+  },
+  {
+   "id": "bBio",
+   "grupo": "Meio físico",
+   "nome": "Biomas",
+   "fonte": "IBGE, Biomas e Sistema Costeiro-Marinho do Brasil, escala 1:250.000 (camada CREN:lm_bioma_250)",
+   "ano": "2019",
+   "escala": "1:250.000; simplificação de 80 m",
+   "tipo": "poligono",
+   "arquivo": "camadas/bBio.json",
+   "estilo": {
+    "por": "n",
+    "classes": {
+     "Mata Atlântica": {
+      "preenchimento": "#41ab5d"
+     },
+     "Cerrado": {
+      "preenchimento": "#d9c27a"
+     }
+    },
+    "opacidade": 0.45,
+    "linha": "#555555"
+   },
+   "legenda": [
+    {
+     "classe": "Mata Atlântica",
+     "cor": "#41ab5d"
+    },
+    {
+     "classe": "Cerrado",
+     "cor": "#d9c27a"
+    }
+   ],
+   "propriedades": {
+    "n": "bioma",
+    "c": "código",
+    "km2": "área em SP (km²)"
+   },
+   "bytes": 660743
+  },
+  {
+   "id": "bDec",
+   "grupo": "Meio físico",
+   "nome": "Declividade",
+   "fonte": "ESA, Copernicus DEM GLO-30 (2021), via copernicus-dem-30m.s3.amazonaws.com",
+   "ano": "processamento 2026-12-08",
+   "escala": "5″ (≈ 150 m)",
+   "tipo": "raster (ladrilhos 1°×1°)",
+   "arquivo": "tiles/bDec/index.json",
+   "ladrilhos": 37,
+   "bytes": 2036893,
+   "estilo": {
+    "opacidade": 0.75,
+    "mistura": "normal"
+   },
+   "legenda": [
+    {
+     "valor": 1,
+     "classe": "Plano (0–3 %)",
+     "cor": "#f7f7d9"
+    },
+    {
+     "valor": 2,
+     "classe": "Suave ondulado (3–8 %)",
+     "cor": "#d9ef8b"
+    },
+    {
+     "valor": 3,
+     "classe": "Ondulado (8–20 %)",
+     "cor": "#fee08b"
+    },
+    {
+     "valor": 4,
+     "classe": "Forte ondulado (20–45 %)",
+     "cor": "#fc8d59"
+    },
+    {
+     "valor": 5,
+     "classe": "Montanhoso (45–75 %)",
+     "cor": "#d73027"
+    },
+    {
+     "valor": 6,
+     "classe": "Escarpado (> 75 %)",
+     "cor": "#7f0000"
+    }
+   ],
+   "nota": "Declividade calculada na grade de 150 m: subestima encostas curtas e íngremes em relação ao MDS de 30 m; MDS inclui copas e edificações."
+  },
+  {
+   "id": "bGeo",
+   "grupo": "Meio físico",
+   "nome": "Geologia (unidades litoestratigráficas)",
+   "fonte": "IBGE, Banco de Dados de Informações Ambientais (BDiA), base contínua 1:250.000 – geologia (BDIA:geol_area)",
+   "ano": "2026 (versão do serviço consultada em 08/12/2026)",
+   "escala": "1:250.000; dissolvido por classe; simplificação topológica de 150.0 m; polígonos < 2 ha descartados",
+   "tipo": "poligono",
+   "arquivo": "camadas/bGeo.json",
+   "estilo": {
+    "preenchimento": "propriedade cor",
+    "opacidade": 0.6,
+    "linha": "#ffffff",
+    "espessura": 0.3
+   },
+   "legenda": [
+    {
+     "classe": "Quaternário",
+     "cor": "#f9f97f"
+    },
+    {
+     "classe": "Neógeno",
+     "cor": "#ffe619"
+    },
+    {
+     "classe": "Paleógeno",
+     "cor": "#fd9a52"
+    },
+    {
+     "classe": "Cretáceo",
+     "cor": "#7fc64e"
+    },
+    {
+     "classe": "Jurássico",
+     "cor": "#34b2c9"
+    },
+    {
+     "classe": "Triássico",
+     "cor": "#812b92"
+    },
+    {
+     "classe": "Permiano",
+     "cor": "#f04028"
+    },
+    {
+     "classe": "Carbonífero",
+     "cor": "#67a599"
+    },
+    {
+     "classe": "Devoniano",
+     "cor": "#cb8c37"
+    },
+    {
+     "classe": "Cambriano",
+     "cor": "#7fa056"
+    },
+    {
+     "classe": "Neoproterozoica",
+     "cor": "#feb342"
+    },
+    {
+     "classe": "Mesoproterozoica",
+     "cor": "#fdb462"
+    },
+    {
+     "classe": "Paleoproterozoica",
+     "cor": "#f74370"
+    },
+    {
+     "classe": "Arqueano",
+     "cor": "#f0047f"
+    },
+    {
+     "classe": "Corpo d'água continental",
+     "cor": "#a6cee3"
+    }
+   ],
+   "propriedades": {
+    "n": "cls",
+    "per": "per",
+    "t": "nm_tempo_g",
+    "prov": "nm_sub_provincia",
+    "cor": "cor",
+    "km2": "km2"
+   },
+   "nota": "187 unidades geológicas; cor pela idade (período ou era, cores da Comissão Internacional de Estratigrafia); nome da unidade no clique.",
+   "bytes": 7082572
+  },
+  {
+   "id": "bGeom",
+   "grupo": "Meio físico",
+   "nome": "Geomorfologia (unidades de relevo)",
+   "fonte": "IBGE, Banco de Dados de Informações Ambientais (BDiA), base contínua 1:250.000 – geomorfologia (BDIA:geom_area)",
+   "ano": "2026 (versão do serviço consultada em 08/12/2026)",
+   "escala": "1:250.000; dissolvido por classe; simplificação topológica de 150.0 m; polígonos < 2 ha descartados",
+   "tipo": "poligono",
+   "arquivo": "camadas/bGeom.json",
+   "estilo": {
+    "preenchimento": "propriedade cor",
+    "opacidade": 0.6,
+    "linha": "#ffffff",
+    "espessura": 0.3
+   },
+   "legenda": [
+    {
+     "classe": "Colinas Costeiras",
+     "cor": "#1f77b4"
+    },
+    {
+     "classe": "Corpo d'água continental",
+     "cor": "#a6cee3"
+    },
+    {
+     "classe": "Depressão Periférica Paulista",
+     "cor": "#ff7f0e"
+    },
+    {
+     "classe": "Depressões do Rio Paraíba do Sul",
+     "cor": "#ffbb78"
+    },
+    {
+     "classe": "Escarpas e Reversos da Serra do Mar",
+     "cor": "#2ca02c"
+    },
+    {
+     "classe": "Formas Agradacionais Atuais e Subatuais Interioranas",
+     "cor": "#98df8a"
+    },
+    {
+     "classe": "Patamar Oriental da Bacia do Paraná",
+     "cor": "#d62728"
+    },
+    {
+     "classe": "Planalto de Amparo",
+     "cor": "#ff9896"
+    },
+    {
+     "classe": "Planalto de Paranapiacaba",
+     "cor": "#9467bd"
+    },
+    {
+     "classe": "Planalto de Poços de Caldas",
+     "cor": "#c5b0d5"
+    },
+    {
+     "classe": "Planalto do Rio Paraná",
+     "cor": "#8c564b"
+    },
+    {
+     "classe": "Planaltos Residuais Cuestiformes da Bacia do Rio Paraná",
+     "cor": "#c49c94"
+    },
+    {
+     "classe": "Planícies Deltáicas, Estuarinas e Praiais",
+     "cor": "#e377c2"
+    },
+    {
+     "classe": "Planícies do Rio Paraná",
+     "cor": "#f7b6d2"
+    },
+    {
+     "classe": "Serra da Mantiqueira Meridional",
+     "cor": "#7f7f7f"
+    },
+    {
+     "classe": "Superfícies Interdenudacionais da Bacia Sedimentar do Paraná",
+     "cor": "#c7c7c7"
+    },
+    {
+     "classe": "Tabuleiros e Colinas Sedimentares do Rifte Continental do SE do Brasil",
+     "cor": "#bcbd22"
+    }
+   ],
+   "propriedades": {
+    "n": "cls",
+    "reg": "nm_regiao",
+    "dom": "nm_dominio",
+    "cor": "cor",
+    "km2": "km2"
+   },
+   "nota": "57 unidades geomorfológicas; cor pela região geomorfológica; nome da unidade no clique.",
+   "bytes": 4623175
+  },
+  {
+   "id": "bSolm",
+   "grupo": "Meio físico",
+   "nome": "Solos (raster municipal)",
+   "fonte": "IBGE BDiA 1:250.000 rasterizado",
+   "ano": "2026",
+   "escala": "≈ 70–100 m",
+   "tipo": "pacote municipal",
+   "arquivo": null,
+   "pacote_municipal": "solos.png",
+   "nivel": "municipio",
+   "nota": "Disponível só na vista municipal, a partir dos pacotes atlas-sp/mun/z*.txt (idx.json). Sem versão estadual."
+  },
+  {
+   "id": "bSol",
+   "grupo": "Meio físico",
+   "nome": "Solos (subordem SiBCS)",
+   "fonte": "IBGE, Banco de Dados de Informações Ambientais (BDiA), base contínua 1:250.000 – pedologia (BDIA:pedo_area)",
+   "ano": "2026 (versão do serviço consultada em 08/12/2026)",
+   "escala": "1:250.000; dissolvido por classe; simplificação topológica de 150.0 m; polígonos < 2 ha descartados",
+   "tipo": "poligono",
+   "arquivo": "camadas/bSol.json",
+   "estilo": {
+    "preenchimento": "propriedade cor",
+    "opacidade": 0.6,
+    "linha": "#ffffff",
+    "espessura": 0.3
+   },
+   "legenda": [
+    {
+     "classe": "Argissolo Amarelo",
+     "cor": "#e8b04a"
+    },
+    {
+     "classe": "Argissolo Vermelho",
+     "cor": "#c0603a"
+    },
+    {
+     "classe": "Argissolo Vermelho-Amarelo",
+     "cor": "#d98b48"
+    },
+    {
+     "classe": "Cambissolo Flúvico",
+     "cor": "#b39b6b"
+    },
+    {
+     "classe": "Cambissolo Háplico",
+     "cor": "#a88a5a"
+    },
+    {
+     "classe": "Cambissolo Húmico",
+     "cor": "#7f6a45"
+    },
+    {
+     "classe": "Chernossolo Argilúvico",
+     "cor": "#5b4636"
+    },
+    {
+     "classe": "Corpo d'água continental",
+     "cor": "#6baed6"
+    },
+    {
+     "classe": "Dunas",
+     "cor": "#f3e6b3"
+    },
+    {
+     "classe": "Espodossolo Humilúvico",
+     "cor": "#9e9ac8"
+    },
+    {
+     "classe": "Gleissolo Háplico",
+     "cor": "#7fb3a8"
+    },
+    {
+     "classe": "Gleissolo Melânico",
+     "cor": "#4f8f86"
+    },
+    {
+     "classe": "Gleissolo Sálico",
+     "cor": "#8fc7c0"
+    },
+    {
+     "classe": "Latossolo Amarelo",
+     "cor": "#f2d06b"
+    },
+    {
+     "classe": "Latossolo Vermelho",
+     "cor": "#9e2a2b"
+    },
+    {
+     "classe": "Latossolo Vermelho-Amarelo",
+     "cor": "#cf5c36"
+    },
+    {
+     "classe": "Neossolo Flúvico",
+     "cor": "#c6dbef"
+    },
+    {
+     "classe": "Neossolo Litólico",
+     "cor": "#bdbdbd"
+    },
+    {
+     "classe": "Neossolo Quartzarênico",
+     "cor": "#f7f2c4"
+    },
+    {
+     "classe": "Nitossolo Háplico",
+     "cor": "#a05a7a"
+    },
+    {
+     "classe": "Nitossolo Vermelho",
+     "cor": "#7a1f3d"
+    },
+    {
+     "classe": "Organossolo Háplico",
+     "cor": "#3f3f3f"
+    },
+    {
+     "classe": "Planossolo Háplico",
+     "cor": "#b8a9c9"
+    },
+    {
+     "classe": "Área urbana (solo não mapeado)",
+     "cor": "#e0e0e0"
+    }
+   ],
+   "propriedades": {
+    "n": "n",
+    "cor": "cor",
+    "km2": "km2"
+   },
+   "nota": "Mapa exploratório 1:250.000: cada polígono é uma unidade de mapeamento com o solo dominante (subordem); inclusões e solos secundários não aparecem. O IBGE não mapeia solo nas manchas urbanas (\"Área urbana\"). Mesmas cores dos PNGs municipais de solos.",
+   "bytes": 5978196
+  },
+  {
+   "id": "bTst",
+   "grupo": "Clima",
+   "nome": "Temperatura de superfície (estiagem 2026)",
+   "fonte": "USGS, Landsat 8 e 9 Coleção 2 Nível 2 (ST_B10)",
+   "ano": "2026",
+   "escala": "≈ 70–100 m (PNG municipal); cálculo 30 m",
+   "tipo": "pacote municipal",
+   "arquivo": null,
+   "pacote_municipal": "lst.png",
+   "nivel": "municipio",
+   "nota": "Disponível só na vista municipal, a partir dos pacotes atlas-sp/mun/z*.txt (idx.json). Sem versão estadual (as escalas de cor da temperatura são ajustadas por município e não podem ser mosaicadas)."
+  },
+  {
+   "id": "bIbg",
+   "grupo": "Clima",
+   "nome": "Zonas climáticas",
+   "fonte": "IBGE, Mapa de Clima do Brasil, escala 1:5.000.000 (camada CREN:clima_5000)",
+   "ano": "2002",
+   "escala": "1:5.000.000; simplificação de 300 m",
+   "tipo": "poligono",
+   "arquivo": "camadas/bIbg.json",
+   "estilo": {
+    "preenchimento": "propriedade cor (por temperatura); hachura mais densa = mais meses secos",
+    "opacidade": 0.45,
+    "linha": "#666666"
+   },
+   "legenda": [
+    {
+     "classe": "quente",
+     "cor": "#d7301f"
+    },
+    {
+     "classe": "subquente",
+     "cor": "#fc8d59"
+    },
+    {
+     "classe": "mesotérmico brando",
+     "cor": "#9ecae1"
+    },
+    {
+     "classe": "mesotérmico mediano",
+     "cor": "#4292c6"
+    }
+   ],
+   "propriedades": {
+    "z": "zona",
+    "t": "regime térmico",
+    "u": "umidade",
+    "s": "meses secos",
+    "d": "descrição completa",
+    "cor": "cor sugerida"
+   },
+   "nota": "Escala 1:5.000.000: limites muito generalizados, uso apenas para a vista estadual.",
+   "bytes": 73434
+  },
+  {
+   "id": "bBai",
+   "grupo": "Limites e territórios",
+   "nome": "Bairros",
+   "fonte": "IBGE, Malha de Setores Censitários do Censo Demográfico 2022 (bairros cadastrados pelo IBGE em convênio com as prefeituras)",
+   "ano": "2022",
+   "escala": "setor censitário; simplificação de 20 m",
+   "tipo": "poligono (contorno e nome)",
+   "arquivo": "camadas/bBai.json",
+   "estilo": {
+    "linha": "#6a51a3",
+    "espessura": 0.6,
+    "preenchimento": null,
+    "rotulo": "n"
+   },
+   "legenda": [
+    {
+     "classe": "Bairro (só 58 municípios com bairros no Censo 2022)",
+     "cor": "#6a51a3",
+     "forma": "linha"
+    }
+   ],
+   "propriedades": {
+    "c": "código do bairro",
+    "n": "nome",
+    "m": "código do município",
+    "nm": "município"
+   },
+   "nota": "Só municípios com bairros oficiais na base do Censo 2022; limites formados pela união de setores.",
+   "bytes": 1949180
+  },
+  {
+   "id": "bDis",
+   "grupo": "Limites e territórios",
+   "nome": "Distritos",
+   "fonte": "IBGE, Censo 2022",
+   "ano": "2022",
+   "escala": "setor",
+   "tipo": "pacote municipal",
+   "arquivo": null,
+   "pacote_municipal": "distritos.geojson",
+   "nivel": "municipio",
+   "nota": "Disponível só na vista municipal, a partir dos pacotes atlas-sp/mun/z*.txt (idx.json). Sem versão estadual."
+  },
+  {
+   "id": "bDiv",
+   "grupo": "Limites e territórios",
+   "nome": "Divisa municipal",
+   "fonte": "IBGE, Malha Municipal 2022 (API de Malhas, v3)",
+   "ano": "2022",
+   "escala": "1:250.000; simplificação topológica de 80 m (vista estadual)",
+   "tipo": "poligono (desenhar só o contorno)",
+   "arquivo": "camadas/bDiv.json",
+   "estilo": {
+    "linha": "#3a3a3a",
+    "espessura": 0.8,
+    "preenchimento": null
+   },
+   "legenda": [
+    {
+     "classe": "Divisa municipal",
+     "cor": "#3a3a3a",
+     "forma": "linha"
+    }
+   ],
+   "propriedades": {
+    "c": "código IBGE",
+    "n": "nome",
+    "rgi": "código da região imediata",
+    "rgint": "código da região intermediária"
+   },
+   "nota": "Na vista municipal use a malha detalhada dos pacotes por município.",
+   "bytes": 946668
+  },
+  {
+   "id": "bFav",
+   "grupo": "Limites e territórios",
+   "nome": "Favelas e comunidades urbanas",
+   "fonte": "IBGE, Malha de Setores Censitários do Censo Demográfico 2022 (setores do tipo 1 – Favela e Comunidade Urbana, código CD_FCU)",
+   "ano": "2022",
+   "escala": "setor censitário; simplificação de 10 m (versão leve estadual)",
+   "tipo": "poligono",
+   "arquivo": "camadas/bFav.json",
+   "estilo": {
+    "preenchimento": "#e6550d",
+    "opacidade": 0.55,
+    "linha": "#a63603",
+    "espessura": 0.5
+   },
+   "legenda": [
+    {
+     "classe": "Favela ou comunidade urbana (Censo 2022)",
+     "cor": "#e6550d"
+    }
+   ],
+   "propriedades": {
+    "c": "código FCU",
+    "n": "nome",
+    "m": "código do município",
+    "nm": "município",
+    "ha": "área (ha)",
+    "ns": "nº de setores"
+   },
+   "nota": "Delimitação do IBGE para o Censo 2022; pode diferir dos cadastros municipais de assentamentos precários. Versão leve; o detalhe por município está nos pacotes municipais (fcu).",
+   "bytes": 1539653
+  },
+  {
+   "id": "bFcum",
+   "grupo": "Limites e territórios",
+   "nome": "Favelas e comunidades urbanas (detalhe)",
+   "fonte": "IBGE, Censo 2022",
+   "ano": "2022",
+   "escala": "setor",
+   "tipo": "pacote municipal",
+   "arquivo": null,
+   "pacote_municipal": "fcu.geojson",
+   "nivel": "municipio",
+   "nota": "Disponível só na vista municipal, a partir dos pacotes atlas-sp/mun/z*.txt (idx.json). Sem versão estadual."
+  },
+  {
+   "id": "bSet",
+   "grupo": "Limites e territórios",
+   "nome": "Malha de setores",
+   "fonte": "IBGE, Malha de Setores Censitários 2022",
+   "ano": "2022",
+   "escala": "setor",
+   "tipo": "pacote municipal",
+   "arquivo": null,
+   "pacote_municipal": "setores.geojson",
+   "nivel": "municipio",
+   "nota": "Disponível só na vista municipal, a partir dos pacotes atlas-sp/mun/z*.txt (idx.json). Sem versão estadual."
+  },
+  {
+   "id": "bPer",
+   "grupo": "Limites e territórios",
+   "nome": "Perímetro urbano (Censo)",
+   "fonte": "IBGE, Malha de Setores Censitários do Censo Demográfico 2022 (setores de situação urbana, códigos 1 a 3)",
+   "ano": "2022",
+   "escala": "setor censitário; simplificação de 25 m",
+   "tipo": "poligono (contorno)",
+   "arquivo": "camadas/bPer.json",
+   "estilo": {
+    "linha": "#c51b7d",
+    "espessura": 1.0,
+    "tracejado": [
+     4,
+     3
+    ],
+    "preenchimento": "#c51b7d",
+    "opacidade": 0.08
+   },
+   "legenda": [
+    {
+     "classe": "Área urbana segundo o Censo 2022 (pode diferir da lei municipal)",
+     "cor": "#c51b7d",
+     "forma": "linha tracejada"
+    }
+   ],
+   "propriedades": {
+    "c": "código do município",
+    "n": "município",
+    "km2": "área urbana (km²)"
+   },
+   "nota": "União dos setores de situação urbana do Censo 2022 por município. Pode diferir do perímetro urbano definido em lei municipal.",
+   "bytes": 2517457
+  },
+  {
+   "id": "bRgi",
+   "grupo": "Limites e territórios",
+   "nome": "Regiões geográficas imediatas",
+   "fonte": "IBGE, Divisão Regional do Brasil em Regiões Geográficas Imediatas e Intermediárias (2017), composição vigente no Censo 2022",
+   "ano": "2017/2022",
+   "escala": "limites municipais 1:250.000; simplificação de 80 m",
+   "tipo": "poligono",
+   "arquivo": "camadas/bRgi.json",
+   "estilo": {
+    "preenchimento": "categórico pela propriedade k",
+    "paleta": [
+     "#8dd3c7",
+     "#ffffb3",
+     "#bebada",
+     "#fb8072",
+     "#80b1d3",
+     "#fdb462",
+     "#b3de69",
+     "#fccde5",
+     "#d9d9d9",
+     "#bc80bd",
+     "#ccebc5",
+     "#ffed6f"
+    ],
+    "opacidade": 0.35,
+    "linha": "#555555",
+    "espessura": 1.2,
+    "rotulo": "n"
+   },
+   "legenda": [
+    {
+     "classe": "53 regiões (cores só para distinguir vizinhas)",
+     "cor": "#8dd3c7"
+    }
+   ],
+   "propriedades": {
+    "c": "código IBGE",
+    "n": "nome",
+    "nmun": "nº de municípios",
+    "k": "índice de cor (0–11)"
+   },
+   "bytes": 299075
+  },
+  {
+   "id": "bRgint",
+   "grupo": "Limites e territórios",
+   "nome": "Regiões geográficas intermediárias",
+   "fonte": "IBGE, Divisão Regional do Brasil em Regiões Geográficas Imediatas e Intermediárias (2017), composição vigente no Censo 2022",
+   "ano": "2017/2022",
+   "escala": "limites municipais 1:250.000; simplificação de 80 m",
+   "tipo": "poligono",
+   "arquivo": "camadas/bRgint.json",
+   "estilo": {
+    "preenchimento": "categórico pela propriedade k",
+    "paleta": [
+     "#8dd3c7",
+     "#ffffb3",
+     "#bebada",
+     "#fb8072",
+     "#80b1d3",
+     "#fdb462",
+     "#b3de69",
+     "#fccde5",
+     "#d9d9d9",
+     "#bc80bd",
+     "#ccebc5",
+     "#ffed6f"
+    ],
+    "opacidade": 0.35,
+    "linha": "#555555",
+    "espessura": 1.2,
+    "rotulo": "n"
+   },
+   "legenda": [
+    {
+     "classe": "11 regiões (cores só para distinguir vizinhas)",
+     "cor": "#8dd3c7"
+    }
+   ],
+   "propriedades": {
+    "c": "código IBGE",
+    "n": "nome",
+    "nmun": "nº de municípios",
+    "k": "índice de cor (0–11)"
+   },
+   "bytes": 153153
+  },
+  {
+   "id": "bTi",
+   "grupo": "Limites e territórios",
+   "nome": "Terras Indígenas",
+   "fonte": "IBGE, Quadro geográfico de referência do Censo Demográfico 2022 – Terras Indígenas (camada CGMAT:qg_2022_610_terraindigena, base Funai)",
+   "ano": "2022",
+   "escala": "limites Funai; simplificação de 20 m",
+   "tipo": "poligono",
+   "arquivo": "camadas/bTi.json",
+   "estilo": {
+    "preenchimento": "#d95f0e",
+    "opacidade": 0.35,
+    "linha": "#993404",
+    "espessura": 1.2,
+    "hachura": true,
+    "rotulo": "n"
+   },
+   "legenda": [
+    {
+     "classe": "Terra Indígena (todas as fases)",
+     "cor": "#d95f0e"
+    }
+   ],
+   "propriedades": {
+    "n": "nome",
+    "f": "fase do processo (Funai, 2022)",
+    "funai": "código Funai",
+    "km2": "área em SP (km²)"
+   },
+   "nota": "Situação fundiária na data de referência do Censo 2022; consultar a Funai para a fase atual. O geoserviço da Funai não estava acessível deste ambiente.",
+   "bytes": 48958
+  },
+  {
+   "id": "bQui",
+   "grupo": "Limites e territórios",
+   "nome": "Territórios quilombolas",
+   "fonte": "IBGE, Quadro geográfico de referência do Censo Demográfico 2022 – Territórios Quilombolas (camada CGMAT:qg_2022_620_territorioquilombola, bases INCRA e órgãos estaduais, entre eles o ITESP)",
+   "ano": "2022",
+   "escala": "limites oficialmente delimitados; simplificação de 20 m",
+   "tipo": "poligono",
+   "arquivo": "camadas/bQui.json",
+   "estilo": {
+    "preenchimento": "#7a0177",
+    "opacidade": 0.35,
+    "linha": "#49006a",
+    "espessura": 1.2,
+    "rotulo": "n"
+   },
+   "legenda": [
+    {
+     "classe": "Território quilombola oficialmente delimitado (2022)",
+     "cor": "#7a0177"
+    }
+   ],
+   "propriedades": {
+    "n": "nome",
+    "st": "etapa do processo de titulação",
+    "c": "código IBGE",
+    "km2": "área em SP (km²)"
+   },
+   "nota": "Só territórios com delimitação oficial em 2022; muitas comunidades quilombolas não têm território delimitado (ver o indicador de população quilombola por setor).",
+   "bytes": 121721
+  },
+  {
+   "id": "bUc",
+   "grupo": "Limites e territórios",
+   "nome": "Unidades de Conservação",
+   "fonte": "IBGE, Quadro geográfico de referência do Censo Demográfico 2022 – Unidades de Conservação (camada CGMAT:qg_2022_820_uc, com código CNUC/MMA)",
+   "ano": "2022",
+   "escala": "limites do CNUC/MMA e órgãos gestores; recorte pelo Estado de SP; simplificação de 30 m",
+   "tipo": "poligono (sobrepostos)",
+   "arquivo": "camadas/bUc.json",
+   "estilo": {
+    "por": "k",
+    "classes": {
+     "PI": {
+      "preenchimento": "#1b7837",
+      "opacidade": 0.45,
+      "linha": "#00441b"
+     },
+     "US": {
+      "preenchimento": "#a6dba0",
+      "opacidade": 0.35,
+      "linha": "#5aae61"
+     }
+    },
+    "ordem": "maiores primeiro (APAs ficam por baixo)",
+    "rotulo": "n"
+   },
+   "legenda": [
+    {
+     "valor": "PI",
+     "classe": "Proteção Integral",
+     "cor": "#1b7837"
+    },
+    {
+     "valor": "US",
+     "classe": "Uso Sustentável (inclui APAs)",
+     "cor": "#a6dba0"
+    }
+   ],
+   "propriedades": {
+    "n": "nome",
+    "cat": "categoria",
+    "g": "grupo",
+    "k": "PI/US",
+    "e": "esfera",
+    "cnuc": "código CNUC",
+    "km2": "área em SP (km²)"
+   },
+   "nota": "Base usada pelo IBGE no Censo 2022 (federais, estaduais e municipais cadastradas no CNUC). UCs criadas depois de 2022 ou só na base estadual (Fundação Florestal/SEMIL) podem faltar; o CNUC e a base estadual não estavam acessíveis deste ambiente. Polígonos se sobrepõem (APAs contêm outras UCs).",
+   "bytes": 1424172
+  },
+  {
+   "id": "bRod",
+   "grupo": "Ruas e transporte",
+   "nome": "Rodovias",
+   "fonte": "IBGE, Base Cartográfica Contínua do Brasil 1:250.000 – BC250, versão 2025 (rod_trecho_rodoviario_l)",
+   "ano": "2025",
+   "escala": "1:250.000; recorte pelo Estado de SP; simplificação de 40 m",
+   "tipo": "linha",
+   "arquivo": "camadas/bRod.json",
+   "estilo": {
+    "por": "cl",
+    "classes": {
+     "1": {
+      "cor": "#b30000",
+      "espessura": 2.2
+     },
+     "2": {
+      "cor": "#e34a33",
+      "espessura": 1.6
+     },
+     "3": {
+      "cor": "#fc8d59",
+      "espessura": 1.2
+     },
+     "4": {
+      "cor": "#bdbdbd",
+      "espessura": 0.7
+     }
+    },
+    "rotulo": "s"
+   },
+   "legenda": [
+    {
+     "valor": "1",
+     "classe": "Rodovia duplicada ou autoestrada",
+     "cor": "#b30000",
+     "forma": "linha"
+    },
+    {
+     "valor": "2",
+     "classe": "Rodovia federal pavimentada (simples)",
+     "cor": "#e34a33",
+     "forma": "linha"
+    },
+    {
+     "valor": "3",
+     "classe": "Rodovia pavimentada (estadual, municipal ou sem informação)",
+     "cor": "#fc8d59",
+     "forma": "linha"
+    },
+    {
+     "valor": "4",
+     "classe": "Rodovia não pavimentada",
+     "cor": "#bdbdbd",
+     "forma": "linha"
+    }
+   ],
+   "propriedades": {
+    "s": "sigla (ex.: SP-330)",
+    "j": "jurisdição",
+    "p": "pavimentação",
+    "d": "pistas",
+    "cl": "classe de desenho"
+   },
+   "nota": "Trechos sem jurisdição informada aparecem como \"Desconhecida\" na BC250. Para jurisdição estadual atualizada, a referência é o DER-SP (não consultado: fonte não acessível deste ambiente).",
+   "bytes": 3309941
+  },
+  {
+   "id": "bApp",
+   "grupo": "Água e meio ambiente",
+   "nome": "APP de rios e lagos (estimativa)",
+   "fonte": "Cálculo próprio sobre IBGE BC250 2025 (Lei 12.651/2012, art. 4º)",
+   "ano": "2025",
+   "escala": "≈ 4 m de simplificação",
+   "tipo": "pacote municipal",
+   "arquivo": null,
+   "pacote_municipal": "app.geojson",
+   "nivel": "municipio",
+   "nota": "Disponível só na vista municipal, a partir dos pacotes atlas-sp/mun/z*.txt (idx.json). Sem versão estadual."
+  },
+  {
+   "id": "bBac",
+   "grupo": "Água e meio ambiente",
+   "nome": "Bacias hidrográficas (nível 4)",
+   "fonte": "IBGE, Bacias Hidrográficas do Brasil – ottocodificação (BHB250), serviço WFS CREN:bacias_nivel_4",
+   "ano": "2021",
+   "escala": "1:250.000; recorte pelo Estado de SP; simplificação topológica de 100 m",
+   "tipo": "poligono",
+   "arquivo": "camadas/bBac.json",
+   "estilo": {
+    "preenchimento": "categórico pela propriedade k",
+    "paleta": [
+     "#a6cee3",
+     "#1f78b4",
+     "#b2df8a",
+     "#33a02c",
+     "#fb9a99",
+     "#e31a1c",
+     "#fdbf6f",
+     "#ff7f00",
+     "#cab2d6",
+     "#6a3d9a",
+     "#ffff99",
+     "#b15928"
+    ],
+    "opacidade": 0.3,
+    "linha": "#08519c",
+    "espessura": 1.0,
+    "rotulo": "n"
+   },
+   "legenda": [
+    {
+     "classe": "6 ottobacias de nível 4 (Otto Pfafstetter); cores só para distinguir vizinhas",
+     "cor": "#1f78b4"
+    }
+   ],
+   "propriedades": {
+    "c": "código Otto",
+    "n": "nome da bacia",
+    "rio": "curso principal",
+    "km2": "área dentro de SP (km²)",
+    "niv": "nível Otto do polígono",
+    "k": "índice de cor"
+   },
+   "cobertura_pct_estado": 97.0,
+   "nota": "A BHB250 não tem polígono próprio para parte das interbacias e do litoral: o nível 4 cobre 82.1 % da área do estado; as lacunas foram preenchidas com o nível imediatamente superior disponível (propriedade niv), cobertura final 97.0 %.",
+   "bytes": 542657
+  },
+  {
+   "id": "bCem",
+   "grupo": "Água e meio ambiente",
+   "nome": "Cemitérios",
+   "fonte": "IBGE, Base Cartográfica Contínua do Brasil 1:250.000 – BC250, versão 2025 (cbge_cemiterio_p)",
+   "ano": "2025",
+   "escala": "1:250.000",
+   "tipo": "ponto",
+   "arquivo": "camadas/bCem.json",
+   "estilo": {
+    "cor": "#636363",
+    "raio": 2.5,
+    "simbolo": "cruz ou ponto"
+   },
+   "legenda": [
+    {
+     "classe": "Cemitério",
+     "cor": "#636363",
+     "forma": "ponto"
+    }
+   ],
+   "propriedades": {
+    "n": "nome"
+   },
+   "nota": "Pontos da BC250 (não polígonos); cobertura pode ser incompleta. Relevantes para a proteção de aquíferos (Resolução CONAMA 335/2003).",
+   "bytes": 91374
+  },
+  {
+   "id": "bMic",
+   "grupo": "Água e meio ambiente",
+   "nome": "Microbacias (nível 6)",
+   "fonte": "IBGE, Bacias Hidrográficas do Brasil – ottocodificação (BHB250), serviço WFS CREN:bacias_nivel_6",
+   "ano": "2021",
+   "escala": "1:250.000; recorte pelo Estado de SP; simplificação topológica de 60 m",
+   "tipo": "poligono",
+   "arquivo": "camadas/bMic.json",
+   "estilo": {
+    "preenchimento": "categórico pela propriedade k",
+    "paleta": [
+     "#a6cee3",
+     "#1f78b4",
+     "#b2df8a",
+     "#33a02c",
+     "#fb9a99",
+     "#e31a1c",
+     "#fdbf6f",
+     "#ff7f00",
+     "#cab2d6",
+     "#6a3d9a",
+     "#ffff99",
+     "#b15928"
+    ],
+    "opacidade": 0.3,
+    "linha": "#08519c",
+    "espessura": 1.0,
+    "rotulo": "n"
+   },
+   "legenda": [
+    {
+     "classe": "145 ottobacias de nível 6 (Otto Pfafstetter); cores só para distinguir vizinhas",
+     "cor": "#1f78b4"
+    }
+   ],
+   "propriedades": {
+    "c": "código Otto",
+    "n": "nome da bacia",
+    "rio": "curso principal",
+    "km2": "área dentro de SP (km²)",
+    "niv": "nível Otto do polígono",
+    "k": "índice de cor"
+   },
+   "cobertura_pct_estado": 97.6,
+   "nota": "A BHB250 não tem polígono próprio para parte das interbacias e do litoral: o nível 6 cobre 48.5 % da área do estado; as lacunas foram preenchidas com o nível imediatamente superior disponível (propriedade niv), cobertura final 97.6 %.",
+   "bytes": 3602759
+  },
+  {
+   "id": "bMdt",
+   "grupo": "Água e meio ambiente",
+   "nome": "Microbacias delineadas no MDS (estimativa)",
+   "fonte": "Cálculo próprio sobre Copernicus DEM GLO-30 e BC250",
+   "ano": "2026",
+   "escala": "pixel de 30 m",
+   "tipo": "pacote municipal",
+   "arquivo": null,
+   "pacote_municipal": "microbacias.geojson",
+   "nivel": "municipio",
+   "nota": "Disponível só na vista municipal, a partir dos pacotes atlas-sp/mun/z*.txt (idx.json). Sem versão estadual."
+  },
+  {
+   "id": "bHidro",
+   "grupo": "Água e meio ambiente",
+   "nome": "Rede hídrica oficial",
+   "fonte": "IBGE, Base Cartográfica Contínua do Brasil 1:250.000 – BC250, versão 2025 (hid_trecho_drenagem_l), recortada por município",
+   "ano": "2025",
+   "escala": "1:250.000",
+   "tipo": "linha",
+   "arquivo": "../../hidro_sp.json",
+   "arquivo_no_site": "/atlas-sp/hidro_sp.json",
+   "reuso": true,
+   "estilo": {
+    "linha": "#4a90c8",
+    "espessura": "1,5 px se r=1 (rio/ribeirão), 0,7 px se r=0 (córrego)",
+    "rotulo": "n"
+   },
+   "legenda": [
+    {
+     "classe": "Rio ou ribeirão",
+     "cor": "#4a90c8",
+     "forma": "linha grossa"
+    },
+    {
+     "classe": "Córrego",
+     "cor": "#4a90c8",
+     "forma": "linha fina"
+    }
+   ],
+   "propriedades": {
+    "m": "município",
+    "n": "nome",
+    "r": "1 = rio/ribeirão, 0 = córrego"
+   },
+   "nota": "Arquivo já publicado no site (atlas-sp/hidro_sp.json, 7,7 MB); não duplicado. Massas d'água e detalhe (≈ 5 m) nos pacotes municipais (hidro)."
+  },
+  {
+   "id": "bSub",
+   "grupo": "Água e meio ambiente",
+   "nome": "Sub-bacias (nível 5)",
+   "fonte": "IBGE, Bacias Hidrográficas do Brasil – ottocodificação (BHB250), serviço WFS CREN:bacias_nivel_5",
+   "ano": "2021",
+   "escala": "1:250.000; recorte pelo Estado de SP; simplificação topológica de 80 m",
+   "tipo": "poligono",
+   "arquivo": "camadas/bSub.json",
+   "estilo": {
+    "preenchimento": "categórico pela propriedade k",
+    "paleta": [
+     "#a6cee3",
+     "#1f78b4",
+     "#b2df8a",
+     "#33a02c",
+     "#fb9a99",
+     "#e31a1c",
+     "#fdbf6f",
+     "#ff7f00",
+     "#cab2d6",
+     "#6a3d9a",
+     "#ffff99",
+     "#b15928"
+    ],
+    "opacidade": 0.3,
+    "linha": "#08519c",
+    "espessura": 1.0,
+    "rotulo": "n"
+   },
+   "legenda": [
+    {
+     "classe": "23 ottobacias de nível 5 (Otto Pfafstetter); cores só para distinguir vizinhas",
+     "cor": "#1f78b4"
+    }
+   ],
+   "propriedades": {
+    "c": "código Otto",
+    "n": "nome da bacia",
+    "rio": "curso principal",
+    "km2": "área dentro de SP (km²)",
+    "niv": "nível Otto do polígono",
+    "k": "índice de cor"
+   },
+   "cobertura_pct_estado": 96.9,
+   "nota": "A BHB250 não tem polígono próprio para parte das interbacias e do litoral: o nível 5 cobre 43.2 % da área do estado; as lacunas foram preenchidas com o nível imediatamente superior disponível (propriedade niv), cobertura final 96.9 %.",
+   "bytes": 1226221
+  },
+  {
+   "id": "bHand",
+   "grupo": "Água e meio ambiente",
+   "nome": "Suscetibilidade a inundação – HAND (estimativa)",
+   "fonte": "Elaboração própria (HAND; Rennó et al., 2008) sobre ESA Copernicus DEM GLO-30 (MDS) e drenagem IBGE BC250 2025 + área de contribuição ≥ 1 km²",
+   "ano": "2026-12-06",
+   "escala": "5″ (≈ 150 m) na vista estadual, por amostragem do pixel mais próximo dos PNGs municipais (≈ 70–100 m); o detalhe está nos PNGs de cada município (pacotes municipais)",
+   "tipo": "raster (ladrilhos 1°×1°)",
+   "arquivo": "tiles/bHand/index.json",
+   "ladrilhos": 37,
+   "bytes": 1649451,
+   "estilo": {
+    "opacidade": 0.75,
+    "mistura": "normal"
+   },
+   "legenda": [
+    {
+     "valor": 1,
+     "classe": "Alta (≤2 m córregos / ≤4 m rios)",
+     "cor": "#08519c",
+     "pct_area": 12.76
+    },
+    {
+     "valor": 2,
+     "classe": "Média (≤5 m / ≤8 m)",
+     "cor": "#4292c6",
+     "pct_area": 5.42
+    },
+    {
+     "valor": 3,
+     "classe": "Baixa (≤8 m / ≤12 m)",
+     "cor": "#9ecae1",
+     "pct_area": 5.96
+    }
+   ],
+   "nota": "Estimativa própria (HAND, Rennó et al., 2008) sobre MDS Copernicus GLO-30 e drenagem BC250; triagem, não substitui mapeamento oficial de áreas de risco (SGB/CPRM, IG-SP).",
+   "estimativa": true,
+   "detalhe_municipal": "PNG hand_mds do pacote municipal (≈ 70–100 m)"
+  },
+  {
+   "id": "bAer",
+   "grupo": "Infraestrutura e produção",
+   "nome": "Aeroportos e pistas de pouso",
+   "fonte": "IBGE, Base Cartográfica Contínua do Brasil 1:250.000 – BC250, versão 2025 (aer_complexo_aeroportuario_p, aer_pista_ponto_pouso_p; helipontos excluídos)",
+   "ano": "2025",
+   "escala": "1:250.000",
+   "tipo": "ponto",
+   "arquivo": "camadas/bAer.json",
+   "estilo": {
+    "Aeroporto": {
+     "cor": "#4a1486",
+     "raio": 5
+    },
+    "Pista de pouso pública": {
+     "cor": "#807dba",
+     "raio": 3.5
+    },
+    "Pista de pouso particular ou outra": {
+     "cor": "#bcbddc",
+     "raio": 2.5
+    }
+   },
+   "legenda": [
+    {
+     "classe": "Aeroporto",
+     "cor": "#4a1486",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Pista de pouso pública",
+     "cor": "#807dba",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Pista de pouso particular ou outra",
+     "cor": "#bcbddc",
+     "forma": "ponto"
+    }
+   ],
+   "propriedades": {
+    "n": "nome",
+    "t": "tipo"
+   },
+   "nota": "Fonte do guia (Infra S.A./ANAC) não acessível deste ambiente; usada a BC250.",
+   "bytes": 34775
+  },
+  {
+   "id": "bGas",
+   "grupo": "Infraestrutura e produção",
+   "nome": "Dutos (gasodutos e outros)",
+   "fonte": "IBGE, Base Cartográfica Contínua do Brasil 1:250.000 – BC250, versão 2025 (dut_trecho_duto_l)",
+   "ano": "2025",
+   "escala": "1:250.000; simplificação de 30 m",
+   "tipo": "linha",
+   "arquivo": "camadas/bGas.json",
+   "estilo": {
+    "por": "m",
+    "classes": {
+     "Gás": {
+      "cor": "#e7298a",
+      "espessura": 1.4
+     },
+     "Desconhecido": {
+      "cor": "#969696",
+      "espessura": 1.0
+     },
+     "Água": {
+      "cor": "#3182bd",
+      "espessura": 1.0
+     },
+     "Minério": {
+      "cor": "#8c6d31",
+      "espessura": 1.0
+     }
+    }
+   },
+   "legenda": [
+    {
+     "classe": "Gasoduto",
+     "cor": "#e7298a",
+     "forma": "linha"
+    },
+    {
+     "classe": "Outro duto ou sem informação",
+     "cor": "#969696",
+     "forma": "linha"
+    }
+   ],
+   "propriedades": {
+    "m": "material transportado"
+   },
+   "nota": "Traçados aproximados na escala 1:250.000; fonte do guia (Infra S.A./EPE) não acessível deste ambiente.",
+   "bytes": 29379
+  },
+  {
+   "id": "bFer",
+   "grupo": "Infraestrutura e produção",
+   "nome": "Ferrovias",
+   "fonte": "IBGE, Base Cartográfica Contínua do Brasil 1:250.000 – BC250, versão 2025 (fer_trecho_ferroviario_l)",
+   "ano": "2025",
+   "escala": "1:250.000; simplificação de 30 m",
+   "tipo": "linha",
+   "arquivo": "camadas/bFer.json",
+   "estilo": {
+    "linha": "#252525",
+    "espessura": 1.3,
+    "tracos_transversais": true
+   },
+   "legenda": [
+    {
+     "classe": "Ferrovia (em operação ou sem informação)",
+     "cor": "#252525",
+     "forma": "linha com travessas"
+    }
+   ],
+   "propriedades": {
+    "op": "operacional (Sim/Desconhecido)"
+   },
+   "nota": "Fonte do guia (Infra S.A.) não acessível deste ambiente; usada a BC250 do IBGE.",
+   "bytes": 184201
+  },
+  {
+   "id": "bHdv",
+   "grupo": "Infraestrutura e produção",
+   "nome": "Hidrovias e portos",
+   "fonte": "IBGE, Base Cartográfica Contínua do Brasil 1:250.000 – BC250, versão 2025 (hdv_trecho_hidroviario_l, hdv_complexo_portuario_p)",
+   "ano": "2025",
+   "escala": "1:250.000",
+   "tipo": "linha e ponto",
+   "arquivo": "camadas/bHdv.json",
+   "estilo": {
+    "Hidrovia": {
+     "linha": "#2171b5",
+     "espessura": 2.0,
+     "tracejado": [
+      6,
+      3
+     ]
+    },
+    "Porto ou terminal": {
+     "ponto": "#08306b",
+     "raio": 4,
+     "simbolo": "âncora ou quadrado"
+    }
+   },
+   "legenda": [
+    {
+     "classe": "Hidrovia (Tietê-Paraná)",
+     "cor": "#2171b5",
+     "forma": "linha tracejada"
+    },
+    {
+     "classe": "Porto ou terminal",
+     "cor": "#08306b",
+     "forma": "ponto"
+    }
+   ],
+   "propriedades": {
+    "n": "nome",
+    "t": "tipo"
+   },
+   "bytes": 29830
+  },
+  {
+   "id": "bEne",
+   "grupo": "Infraestrutura e produção",
+   "nome": "Usinas de energia elétrica",
+   "fonte": "IBGE, Base Cartográfica Contínua do Brasil 1:250.000 – BC250, versão 2025 (enc_est_gerad_energia_eletrica_p, enc_hidreletrica_p)",
+   "ano": "2025",
+   "escala": "1:250.000",
+   "tipo": "ponto",
+   "arquivo": "camadas/bEne.json",
+   "estilo": {
+    "Hidrelétrica (UHE)": {
+     "cor": "#08519c",
+     "raio": 5
+    },
+    "Hidrelétrica (PCH/CGH ou sem informação)": {
+     "cor": "#6baed6",
+     "raio": 3.5
+    },
+    "Termelétrica": {
+     "cor": "#cb181d",
+     "raio": 4
+    }
+   },
+   "legenda": [
+    {
+     "classe": "Hidrelétrica (UHE)",
+     "cor": "#08519c",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Hidrelétrica (PCH/CGH ou sem informação)",
+     "cor": "#6baed6",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Termelétrica",
+     "cor": "#cb181d",
+     "forma": "ponto"
+    }
+   ],
+   "propriedades": {
+    "n": "nome",
+    "t": "tipo"
+   },
+   "nota": "Só as usinas representadas na BC250 (grandes e médias). O cadastro completo (ANEEL/SIGEL, incluindo solares e biomassa) não estava acessível deste ambiente.",
+   "bytes": 8192
+  },
+  {
+   "id": "bCur",
+   "grupo": "Relevo",
+   "nome": "Curvas de nível (calculadas no navegador)",
+   "fonte": "ESA, Copernicus DEM GLO-30 (2021), via copernicus-dem-30m.s3.amazonaws.com",
+   "ano": "",
+   "escala": "15″ (≈ 450 m)",
+   "tipo": "raster de altitude (Terrarium) para curvas no navegador",
+   "arquivo": "tiles/bCur/index.json",
+   "ladrilhos": 37,
+   "bytes": 4495434,
+   "estilo": {
+    "linha": "#8c6d31",
+    "espessura": 0.5,
+    "mestra_a_cada": 5,
+    "intervalo_sugerido_m": {
+     "estado": 200,
+     "regiao": 100,
+     "municipio": 50,
+     "detalhe": 20
+    }
+   },
+   "legenda": [
+    {
+     "classe": "Curva de nível (intervalo pelo zoom)",
+     "cor": "#8c6d31",
+     "forma": "linha"
+    }
+   ],
+   "nota": "MDS (inclui copas e edificações); altitudes aproximadas"
+  },
+  {
+   "id": "bRel",
+   "grupo": "Relevo",
+   "nome": "Relevo sombreado",
+   "fonte": "ESA, Copernicus DEM GLO-30 (2021), via copernicus-dem-30m.s3.amazonaws.com",
+   "ano": "modelo 2011–2015 (publicação 2021); processamento 2026-12-08",
+   "escala": "5″ (≈ 150 m); original 1″ (≈ 30 m) reamostrado pela média",
+   "tipo": "raster (ladrilhos 1°×1°)",
+   "arquivo": "tiles/bRel/index.json",
+   "ladrilhos": 37,
+   "bytes": 8273519,
+   "estilo": {
+    "opacidade": 0.5,
+    "mistura": "multiply"
+   },
+   "legenda": [
+    {
+     "classe": "Sombreamento (claro = encosta voltada ao sol)",
+     "cor": "#808080"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "id": "bLug",
+   "grupo": "Nomes no mapa",
+   "nome": "Sedes municipais (lugares)",
+   "fonte": "IBGE, Base Cartográfica Contínua do Brasil 1:250.000 – BC250, versão 2025 (lml_cidade_p)",
+   "ano": "2025",
+   "escala": "1:250.000",
+   "tipo": "ponto (rótulo)",
+   "arquivo": "camadas/bLug.json",
+   "estilo": {
+    "cor": "#000000",
+    "raio": 2,
+    "rotulo": "n",
+    "halo": "#ffffff"
+   },
+   "legenda": [
+    {
+     "classe": "Sede municipal",
+     "cor": "#000000",
+     "forma": "ponto"
+    }
+   ],
+   "propriedades": {
+    "c": "código IBGE",
+    "n": "nome"
+   },
+   "bytes": 81805
+  },
+  {
+   "id": "bUtm",
+   "grupo": "Referência e entorno",
+   "nome": "Grade UTM",
+   "fonte": "—",
+   "ano": "—",
+   "escala": "—",
+   "tipo": "pacote municipal",
+   "arquivo": null,
+   "pacote_municipal": "utm.geojson",
+   "nivel": "municipio",
+   "nota": "Disponível só na vista municipal, a partir dos pacotes atlas-sp/mun/z*.txt (idx.json). Sem versão estadual."
+  },
+  {
+   "id": "bGrade",
+   "grupo": "Referência e entorno",
+   "nome": "Grade de coordenadas",
+   "fonte": "—",
+   "ano": "—",
+   "escala": "intervalo pelo zoom (1°, 30′, 10′, 5′)",
+   "tipo": "linha (calculada no navegador)",
+   "arquivo": null,
+   "estilo": {
+    "linha": "#9e9e9e",
+    "espessura": 0.5,
+    "tracejado": [
+     2,
+     3
+    ],
+    "rotulo": "graus e minutos (ex.: 47° O, 23°30′ S)"
+   },
+   "legenda": [
+    {
+     "classe": "Meridianos e paralelos (SIRGAS 2000)",
+     "cor": "#9e9e9e",
+     "forma": "linha"
+    }
+   ],
+   "nota": "Sem arquivo: desenhar no navegador."
+  },
+  {
+   "id": "cBr",
+   "grupo": "Referência e entorno",
+   "nome": "Limite do Brasil",
+   "fonte": "IBGE, Malha Municipal e Malha de Unidades da Federação 2022 (via Atlas do Brasil – Instituto ANAP, malhas simplificadas)",
+   "ano": "2022",
+   "escala": "simplificação de 500 m; 4 casas decimais",
+   "tipo": "linha (contorno)",
+   "arquivo": "camadas/cBr.json",
+   "estilo": {
+    "linha": "#000000",
+    "espessura": 1.5
+   },
+   "legenda": [
+    {
+     "classe": "Limite do Brasil",
+     "cor": "#000000",
+     "forma": "linha"
+    }
+   ],
+   "propriedades": {
+    "n": "nome"
+   },
+   "nota": "Só limite, como contexto.",
+   "bytes": 374185
+  },
+  {
+   "id": "cUf",
+   "grupo": "Referência e entorno",
+   "nome": "Limites e nomes das UFs",
+   "fonte": "IBGE, Malha Municipal e Malha de Unidades da Federação 2022 (via Atlas do Brasil – Instituto ANAP, malhas simplificadas)",
+   "ano": "2022",
+   "escala": "simplificação de 500 m; 4 casas decimais",
+   "tipo": "linha (contorno) e rótulo",
+   "arquivo": "camadas/cUf.json",
+   "estilo": {
+    "linha": "#737373",
+    "espessura": 1.0,
+    "rotulo": "s ou n"
+   },
+   "legenda": [
+    {
+     "classe": "Limite de UF",
+     "cor": "#737373",
+     "forma": "linha"
+    }
+   ],
+   "propriedades": {
+    "c": "código",
+    "s": "sigla",
+    "n": "nome"
+   },
+   "nota": "Só limites e nomes, sem dados.",
+   "bytes": 232677
+  },
+  {
+   "id": "cMun",
+   "grupo": "Referência e entorno",
+   "nome": "Municípios vizinhos (MG, RJ, PR, MS)",
+   "fonte": "IBGE, Malha Municipal e Malha de Unidades da Federação 2022 (via Atlas do Brasil – Instituto ANAP, malhas simplificadas)",
+   "ano": "2022",
+   "escala": "simplificação de 100 m",
+   "tipo": "linha (contorno) e rótulo",
+   "arquivo": "camadas/cMun.json",
+   "estilo": {
+    "linha": "#a3a3a3",
+    "espessura": 0.6,
+    "rotulo": "n",
+    "cor_rotulo": "#8a8a8a"
+   },
+   "legenda": [
+    {
+     "classe": "Município de outra UF (só limite e nome)",
+     "cor": "#a3a3a3",
+     "forma": "linha"
+    }
+   ],
+   "propriedades": {
+    "c": "código IBGE",
+    "n": "nome",
+    "uf": "UF"
+   },
+   "nota": "Municípios de outras UFs que fazem divisa com SP: só limites e nomes, sem dados (regra 18).",
+   "bytes": 54890
+  }
+ ],
+ "nao_construidas": [
+  {
+   "id": "bCb",
+   "nome": "Imagem CBERS-4A WPM",
+   "motivo": "Excluída a pedido (sem imagem de satélite)."
+  },
+  {
+   "id": "bCob",
+   "nome": "Cobertura e uso da terra (MapBiomas/WorldCover)",
+   "motivo": "Rasters do MapBiomas negam acesso anônimo (403) e o WorldCover não é fonte oficial brasileira; há a vegetação do IBGE (bVeg) e o NDVI (bNdvi)."
+  },
+  {
+   "id": "bAme",
+   "nome": "Espécies ameaçadas",
+   "motivo": "GBIF/IUCN não são fontes oficiais nem estavam no escopo de hosts acessíveis."
+  },
+  {
+   "id": "bAr / bChu / bSec / bCrc / bMod",
+   "nome": "Temperatura do ar, chuva histórica, estação seca, chuva recente, variação anual (WorldClim, CHIRPS, MODIS)",
+   "motivo": "Servidores (geodata.ucdavis.edu, data.chc.ucsb.edu, NASA) inacessíveis deste ambiente."
+  },
+  {
+   "id": "bTst (estadual)",
+   "nome": "Temperatura de superfície – mosaico estadual",
+   "motivo": "Os PNGs municipais usam escala de cor própria de cada município; um mosaico seria enganoso. Fica só na vista municipal."
+  },
+  {
+   "id": "bIlha",
+   "nome": "Ilha de calor relativa",
+   "motivo": "Depende do LST por município (pacotes); sem versão estadual."
+  },
+  {
+   "id": "fBase / bVias / bHosm / bAte",
+   "nome": "Mapa-base, ruas, rede hídrica detalhada e aterros (OpenStreetMap)",
+   "motivo": "Overpass e Geofabrik inacessíveis em 08/12/2026; para aterros a fonte preferida (CETESB) bloqueia clientes automatizados."
+  },
+  {
+   "id": "bFaces",
+   "nome": "Faces de logradouros",
+   "motivo": "Arquivo do IBGE muito pesado para a vista estadual; recomendado por município sob demanda (CGMAT:qg_2022_800_facelogradouro) em etapa futura."
+  },
+  {
+   "id": "bUgrhi",
+   "nome": "UGRHI (22 unidades)",
+   "motivo": "Sem fonte oficial acessível (sigrh.sp.gov.br, datageo.ambiente.sp.gov.br e CETESB bloqueados). Nenhuma estimativa foi feita."
+  },
+  {
+   "id": "bUrb",
+   "nome": "Microbacias urbanas (ANA BHO)",
+   "motivo": "Servidores da ANA (metadados.snirh.gov.br) inacessíveis."
+  },
+  {
+   "id": "bNasc",
+   "nome": "Nascentes (estimativa)",
+   "motivo": "Sem versão estadual; as nascentes entram no cálculo da APP dos pacotes municipais."
+  },
+  {
+   "id": "bArq / bCav",
+   "nome": "Sítios arqueológicos e cavernas",
+   "motivo": "IPHAN/Infra S.A. e CECAV/ICMBio inacessíveis."
+  },
+  {
+   "id": "bOut / bAss",
+   "nome": "Outorgas de água e assentamentos rurais",
+   "motivo": "ANA, SP Águas e INCRA inacessíveis."
+  }
+ ],
+ "fontes_e_metodo": "FONTES_camadas.md"
+}

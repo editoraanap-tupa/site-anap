@@ -1,0 +1,367 @@
+{
+ "id": "bHand",
+ "titulo": "Suscetibilidade a inundação (HAND sobre MDS) – estimativa",
+ "fonte": "Elaboração própria (HAND; Rennó et al., 2008) sobre ESA Copernicus DEM GLO-30 (MDS) e drenagem IBGE BC250 2025 + área de contribuição ≥ 1 km²",
+ "data": "2026-12-06",
+ "resolucao": "5″ (≈ 150 m) na vista estadual, por amostragem do pixel mais próximo dos PNGs municipais (≈ 70–100 m); o detalhe está nos PNGs de cada município (pacotes municipais)",
+ "tipo": "PNG com paleta; índice 0 transparente",
+ "legenda": [
+  {
+   "valor": 1,
+   "classe": "Alta (≤2 m córregos / ≤4 m rios)",
+   "cor": "#08519c",
+   "pct_area": 12.76
+  },
+  {
+   "valor": 2,
+   "classe": "Média (≤5 m / ≤8 m)",
+   "cor": "#4292c6",
+   "pct_area": 5.42
+  },
+  {
+   "valor": 3,
+   "classe": "Baixa (≤8 m / ≤12 m)",
+   "cor": "#9ecae1",
+   "pct_area": 5.96
+  }
+ ],
+ "cobertura_pct": 24.14,
+ "municipios": 645,
+ "nota_grade": "Ladrilhos de 1°×1°; nome = {lat sul}_{lon oeste}; bounds = [oeste, sul, leste, norte]; fora de SP transparente",
+ "ladrilhos": [
+  {
+   "arquivo": "-26_-49.png",
+   "bounds": [
+    -49,
+    -26,
+    -48,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-26_-48.png",
+   "bounds": [
+    -48,
+    -26,
+    -47,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-25_-50.png",
+   "bounds": [
+    -50,
+    -25,
+    -49,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-49.png",
+   "bounds": [
+    -49,
+    -25,
+    -48,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-48.png",
+   "bounds": [
+    -48,
+    -25,
+    -47,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-47.png",
+   "bounds": [
+    -47,
+    -25,
+    -46,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-24_-50.png",
+   "bounds": [
+    -50,
+    -24,
+    -49,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-49.png",
+   "bounds": [
+    -49,
+    -24,
+    -48,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-48.png",
+   "bounds": [
+    -48,
+    -24,
+    -47,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-47.png",
+   "bounds": [
+    -47,
+    -24,
+    -46,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-46.png",
+   "bounds": [
+    -46,
+    -24,
+    -45,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-45.png",
+   "bounds": [
+    -45,
+    -24,
+    -44,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-23_-54.png",
+   "bounds": [
+    -54,
+    -23,
+    -53,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-53.png",
+   "bounds": [
+    -53,
+    -23,
+    -52,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-52.png",
+   "bounds": [
+    -52,
+    -23,
+    -51,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-51.png",
+   "bounds": [
+    -51,
+    -23,
+    -50,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-50.png",
+   "bounds": [
+    -50,
+    -23,
+    -49,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-49.png",
+   "bounds": [
+    -49,
+    -23,
+    -48,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-48.png",
+   "bounds": [
+    -48,
+    -23,
+    -47,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-47.png",
+   "bounds": [
+    -47,
+    -23,
+    -46,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-46.png",
+   "bounds": [
+    -46,
+    -23,
+    -45,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-45.png",
+   "bounds": [
+    -45,
+    -23,
+    -44,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-22_-53.png",
+   "bounds": [
+    -53,
+    -22,
+    -52,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-52.png",
+   "bounds": [
+    -52,
+    -22,
+    -51,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-51.png",
+   "bounds": [
+    -51,
+    -22,
+    -50,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-50.png",
+   "bounds": [
+    -50,
+    -22,
+    -49,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-49.png",
+   "bounds": [
+    -49,
+    -22,
+    -48,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-48.png",
+   "bounds": [
+    -48,
+    -22,
+    -47,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-47.png",
+   "bounds": [
+    -47,
+    -22,
+    -46,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-21_-52.png",
+   "bounds": [
+    -52,
+    -21,
+    -51,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-51.png",
+   "bounds": [
+    -51,
+    -21,
+    -50,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-50.png",
+   "bounds": [
+    -50,
+    -21,
+    -49,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-49.png",
+   "bounds": [
+    -49,
+    -21,
+    -48,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-48.png",
+   "bounds": [
+    -48,
+    -21,
+    -47,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-20_-51.png",
+   "bounds": [
+    -51,
+    -20,
+    -50,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-50.png",
+   "bounds": [
+    -50,
+    -20,
+    -49,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-48.png",
+   "bounds": [
+    -48,
+    -20,
+    -47,
+    -19
+   ]
+  }
+ ],
+ "nota": "Estimativa própria (HAND, Rennó et al., 2008) sobre MDS Copernicus GLO-30 e drenagem BC250; triagem, não substitui mapeamento oficial de áreas de risco (SGB/CPRM, IG-SP)."
+}

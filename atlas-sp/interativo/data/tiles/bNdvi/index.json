@@ -1,0 +1,403 @@
+{
+ "id": "bNdvi",
+ "titulo": "NDVI (índice de vegetação), estiagem 2026",
+ "fonte": "EUROPEAN SPACE AGENCY. Copernicus Sentinel-2 MSI Nível 2A (B04, B08, SCL), via Earth Search (Element 84) / sentinel-cogs (AWS Open Data)",
+ "data": "2026-07-14 a 2026-09-04",
+ "resolucao": "5″ (≈ 150 m) na vista estadual, por amostragem do pixel mais próximo dos PNGs municipais (≈ 70–100 m); o detalhe está nos PNGs de cada município (pacotes municipais)",
+ "tipo": "PNG com paleta; índice 0 transparente",
+ "legenda": [
+  {
+   "valor": 1,
+   "classe": "Água (máscara SCL)",
+   "cor": "#3b8bc2",
+   "pct_area": 2.11
+  },
+  {
+   "valor": 2,
+   "classe": "< 0,10",
+   "cor": "#8c510a",
+   "pct_area": 0.58
+  },
+  {
+   "valor": 3,
+   "classe": "0,10 – 0,20",
+   "cor": "#bf812d",
+   "pct_area": 6.08
+  },
+  {
+   "valor": 4,
+   "classe": "0,20 – 0,30",
+   "cor": "#dfc27d",
+   "pct_area": 6.83
+  },
+  {
+   "valor": 5,
+   "classe": "0,30 – 0,45",
+   "cor": "#f6e8a0",
+   "pct_area": 10.37
+  },
+  {
+   "valor": 6,
+   "classe": "0,45 – 0,60",
+   "cor": "#a6d96a",
+   "pct_area": 19.93
+  },
+  {
+   "valor": 7,
+   "classe": "0,60 – 0,70",
+   "cor": "#66bd63",
+   "pct_area": 16.67
+  },
+  {
+   "valor": 8,
+   "classe": "0,70 – 0,80",
+   "cor": "#1a9850",
+   "pct_area": 13.65
+  },
+  {
+   "valor": 9,
+   "classe": "≥ 0,80",
+   "cor": "#006837",
+   "pct_area": 23.66
+  }
+ ],
+ "cobertura_pct": 99.87,
+ "municipios": 645,
+ "nota_grade": "Ladrilhos de 1°×1°; nome = {lat sul}_{lon oeste}; bounds = [oeste, sul, leste, norte]; fora de SP transparente",
+ "ladrilhos": [
+  {
+   "arquivo": "-26_-49.png",
+   "bounds": [
+    -49,
+    -26,
+    -48,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-26_-48.png",
+   "bounds": [
+    -48,
+    -26,
+    -47,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-25_-50.png",
+   "bounds": [
+    -50,
+    -25,
+    -49,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-49.png",
+   "bounds": [
+    -49,
+    -25,
+    -48,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-48.png",
+   "bounds": [
+    -48,
+    -25,
+    -47,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-47.png",
+   "bounds": [
+    -47,
+    -25,
+    -46,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-24_-50.png",
+   "bounds": [
+    -50,
+    -24,
+    -49,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-49.png",
+   "bounds": [
+    -49,
+    -24,
+    -48,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-48.png",
+   "bounds": [
+    -48,
+    -24,
+    -47,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-47.png",
+   "bounds": [
+    -47,
+    -24,
+    -46,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-46.png",
+   "bounds": [
+    -46,
+    -24,
+    -45,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-45.png",
+   "bounds": [
+    -45,
+    -24,
+    -44,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-23_-54.png",
+   "bounds": [
+    -54,
+    -23,
+    -53,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-53.png",
+   "bounds": [
+    -53,
+    -23,
+    -52,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-52.png",
+   "bounds": [
+    -52,
+    -23,
+    -51,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-51.png",
+   "bounds": [
+    -51,
+    -23,
+    -50,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-50.png",
+   "bounds": [
+    -50,
+    -23,
+    -49,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-49.png",
+   "bounds": [
+    -49,
+    -23,
+    -48,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-48.png",
+   "bounds": [
+    -48,
+    -23,
+    -47,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-47.png",
+   "bounds": [
+    -47,
+    -23,
+    -46,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-46.png",
+   "bounds": [
+    -46,
+    -23,
+    -45,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-45.png",
+   "bounds": [
+    -45,
+    -23,
+    -44,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-22_-53.png",
+   "bounds": [
+    -53,
+    -22,
+    -52,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-52.png",
+   "bounds": [
+    -52,
+    -22,
+    -51,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-51.png",
+   "bounds": [
+    -51,
+    -22,
+    -50,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-50.png",
+   "bounds": [
+    -50,
+    -22,
+    -49,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-49.png",
+   "bounds": [
+    -49,
+    -22,
+    -48,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-48.png",
+   "bounds": [
+    -48,
+    -22,
+    -47,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-47.png",
+   "bounds": [
+    -47,
+    -22,
+    -46,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-21_-52.png",
+   "bounds": [
+    -52,
+    -21,
+    -51,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-51.png",
+   "bounds": [
+    -51,
+    -21,
+    -50,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-50.png",
+   "bounds": [
+    -50,
+    -21,
+    -49,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-49.png",
+   "bounds": [
+    -49,
+    -21,
+    -48,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-48.png",
+   "bounds": [
+    -48,
+    -21,
+    -47,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-20_-51.png",
+   "bounds": [
+    -51,
+    -20,
+    -50,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-50.png",
+   "bounds": [
+    -50,
+    -20,
+    -49,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-48.png",
+   "bounds": [
+    -48,
+    -20,
+    -47,
+    -19
+   ]
+  }
+ ],
+ "nota": "Mosaico de composições municipais por melhor pixel (Sentinel-2 L2A, jul–set/2026); células vizinhas podem ter datas diferentes. Classes fixas para todo o estado."
+}
