@@ -401,3 +401,6 @@ tbody tr.clic:hover td{background:var(--panel2)}
 .legp .lp-cl .lp-msg{grid-column:1/-1;white-space:normal}
 .legp .lp-cl.cat{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));max-width:760px}
 .legp .lp-cl.cat span{white-space:normal}
+.tm.inativa,.cam.inativa,.cam.inativa label{cursor:pointer}
+#fBusca.pisca{outline:3px solid #f2c766;outline-offset:2px;animation:pisca 0.8s ease 3}
+@keyframes pisca{50%{outline-color:transparent}}

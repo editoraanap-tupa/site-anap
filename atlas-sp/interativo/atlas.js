@@ -150,7 +150,7 @@
     { id: 'bMdt', g: 'Água e meio ambiente', nome: 'Microbacias delineadas no MDS (estimativa)', fonte: 'Elaboração própria, Copernicus GLO-30', ano: '2026', esc: '30 m', on: false, op: 1, req: 'mun', cor: '#6fa8dc', vet: 'microbacias' },
     { id: 'bApp', g: 'Água e meio ambiente', nome: 'APP hídrica (estimativa)', fonte: 'Elaboração própria sobre IBGE BC250', ano: '2025', esc: '1:250.000', on: false, op: 0.6, req: 'mun', cor: '#2e7d32', vet: 'app' },
     { id: 'bNdvi', g: 'Vegetação e uso', nome: 'Vegetação (NDVI)', fonte: 'Copernicus Sentinel-2 L2A', ano: 'estiagem 2026', esc: '10 m (exibição ≈ 40 m)', on: false, op: 0.85, req: 'mun', rk: 'ndvi' },
-    { id: 'bTst', g: 'Clima', nome: 'Temperatura da superfície', fonte: 'USGS, Landsat 8/9 C2 L2', ano: 'ago.–set./2026', esc: '30 m (exibição ≈ 40 m)', on: false, op: 0.85, req: 'mun', rk: 'lst' },
+    { id: 'bTst', g: 'Clima', nome: 'Temperatura da superfície (detalhe do município)', fonte: 'USGS, Landsat 8/9 C2 L2', ano: 'ago.–set./2026', esc: '30 m (exibição ≈ 40 m)', on: false, op: 0.85, req: 'mun', rk: 'lst' },
     { id: 'bSolm', g: 'Meio físico', nome: 'Solos (raster do município)', fonte: 'IBGE, BDiA', ano: '2026', esc: '1:250.000', on: false, op: 0.85, req: 'mun', rk: 'solos' },
     { id: 'bEro', g: 'Pressão ambiental', nome: 'Vulnerabilidade à erosão (Crepani)', fonte: 'Elaboração própria (IBGE BDiA, GLO-30)', ano: '2026', esc: '30 m (exibição ≈ 60 m)', on: false, op: 0.85, req: 'mun', rk: 'erosao' },
     { id: 'bHand', g: 'Água e meio ambiente', nome: 'Suscetibilidade a inundação (HAND, estimativa)', fonte: 'Elaboração própria (GLO-30, IBGE BC250)', ano: '2026', esc: '30 m (exibição ≈ 60 m)', on: false, op: 0.85, req: 'mun', rk: 'hand_mds' },
@@ -563,8 +563,8 @@
       for (const c of tem) {
         if (c.id !== 'tema' && c.g !== gAnt) { gAnt = c.g; corpo += `<div class="tm-g">${esc(c.g)}</div>`; }
         const ok = camDisponivel(c), on = atv === c.id;
-        const aviso = ok ? '' : c.req === 'mun' ? ' · escolha um município' : '';
-        corpo += `<label class="tm${on ? ' on' : ''}${ok ? '' : ' inativa'}" title="${esc(`${c.nome}. Fonte: ${c.fonte}${c.ano && c.ano !== '—' ? ', ' + c.ano : ''}${c.esc && c.esc !== '—' ? '. Escala: ' + c.esc : ''}`)}"><input type="radio" name="tematico" value="${c.id}"${on ? ' checked' : ''}${ok ? '' : ' disabled'}><span class="tm-t"><b>${esc(nomeCam(c))}</b><small>${esc(fonteCam(c))}${aviso}</small></span>${rampa(c)}</label>` + (on && ok ? opacHtml(c) : '');
+        const aviso = ok ? '' : c.req === 'mun' ? ' · clique e escolha um município' : '';
+        corpo += `<label class="tm${on ? ' on' : ''}${ok ? '' : ' inativa'}" title="${esc(`${c.nome}. Fonte: ${c.fonte}${c.ano && c.ano !== '—' ? ', ' + c.ano : ''}${c.esc && c.esc !== '—' ? '. Escala: ' + c.esc : ''}`)}"><input type="radio" name="tematico" value="${c.id}"${on ? ' checked' : ''}${ok ? '' : ' aria-disabled="true"'}><span class="tm-t"><b>${esc(nomeCam(c))}</b><small>${esc(fonteCam(c))}${aviso}</small></span>${rampa(c)}</label>` + (on && ok ? opacHtml(c) : '');
       }
       h += grupoCam('Mapa temático', corpo, atv ? 1 : 0);
     }
@@ -573,8 +573,8 @@
       const l = porG[g]; let n = 0;
       const corpo = l.map((c) => {
         const ok = camDisponivel(c), on = !!st.cam[c.id] && ok; if (on) n++;
-        const aviso = ok ? '' : c.req === 'mun' ? ' · escolha um município' : ' · em preparação';
-        return `<div class="cam${ok ? '' : ' inativa'}" title="${esc(`${c.nome}. Fonte: ${c.fonte}${c.ano && c.ano !== '—' ? ', ' + c.ano : ''}${c.esc && c.esc !== '—' ? '. Escala: ' + c.esc : ''}`)}"><input type="checkbox" id="cam_${c.id}" data-cam="${c.id}"${on ? ' checked' : ''}${ok ? '' : ' disabled'}><label for="cam_${c.id}">${esc(nomeCam(c))}<small>${esc(fonteCam(c))}${aviso}</small></label>${on && c.id !== 'bNomes' ? opacHtml(c) : ''}</div>`;
+        const aviso = ok ? '' : c.req === 'mun' ? ' · clique e escolha um município' : ' · em preparação';
+        return `<div class="cam${ok ? '' : ' inativa'}" title="${esc(`${c.nome}. Fonte: ${c.fonte}${c.ano && c.ano !== '—' ? ', ' + c.ano : ''}${c.esc && c.esc !== '—' ? '. Escala: ' + c.esc : ''}`)}"><input type="checkbox" id="cam_${c.id}" data-cam="${c.id}"${on ? ' checked' : ''}${ok ? '' : ' aria-disabled="true"'}><label for="cam_${c.id}">${esc(nomeCam(c))}<small>${esc(fonteCam(c))}${aviso}</small></label>${on && c.id !== 'bNomes' ? opacHtml(c) : ''}</div>`;
       }).join('');
       if (g === 'Fundo e imagem') continue; // vai junto com os fundos, abaixo
       h += grupoCam(g, corpo, n);
@@ -669,6 +669,7 @@
     st.sel = null; st.foco = null;
     if (!cod) { st.mun = null; PK = null; if (!opts.manterVista) { enquadra(alvoBB()); } atualizaTudo(); return; }
     st.rec = null; st.mun = cod; $('#fBusca').value = MUNI[cod].n;
+    if (camPendente && CAM[camPendente]) { const pc = CAM[camPendente]; if (ehTematico(pc)) escolheTematico(pc.id); else st.cam[pc.id] = true; camPendente = null; }
     enquadra(MUNI[cod].bb); atualizaTudo();
     try { await preparaPacote(cod); } catch (e) { $('#carga').hidden = true; if (e.message === 'cancelado') return; PK = null; aviso(`Não foi possível carregar os setores de ${MUNI[cod].n} (${e.message}). O mapa segue no nível municipal.`); }
     if (st.mun !== cod) return;
@@ -1016,6 +1017,9 @@
     const ra = (cm.b && cm.b.rampa) || cm.rampa; if (ra && Array.isArray(ra.cores)) { const n = ra.cores.length; return ra.cores.map((c, k) => [c, k === 0 ? `${NF(ra.min, 1)}${ra.unidade ? ' ' + ra.unidade : ''}` : k === n - 1 ? `${NF(ra.max, 1)}${ra.unidade ? ' ' + ra.unidade : ''}` : '']).filter((x, k) => k === 0 || k === n - 1 || x[1]); }
     return [[cm.cor || '#777', cm.nome]];
   }
+  let camPendente = null;
+  // camada que só existe por município: clicar leva à busca de município
+  document.addEventListener('click', (e) => { const it = e.target.closest('.tm.inativa, .cam.inativa'); if (!it) return; const inp = it.querySelector('input'); const c = inp && CAM[inp.value || inp.dataset.cam]; if (!c || c.req !== 'mun') return; e.preventDefault(); e.stopPropagation(); camPendente = c.id; const b = $('#fBusca'); if (!b) return; b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.focus(); b.classList.add('pisca'); b.placeholder = `Escolha um município para ver “${nomeCam(c)}”`; setTimeout(() => b.classList.remove('pisca'), 2400); }, true);
   function legendaTematica() {
     const ta = CAM[tematicoAtivo()];
     $('#legp').classList.add('so1'); $('#cmpBox').hidden = true; $('#legHist').innerHTML = '';
@@ -1109,7 +1113,7 @@
     return out;
   }
   function cabecalho(r) {
-    const i = IND[st.ind]; if (!i) return; $('#tTema').textContent = st.painel ? st.painel.t : 'Atlas completo'; $('#tNome').textContent = tituloInd(i);
+    const i = IND[st.ind]; if (!i) return; $('#tTema').textContent = st.painel ? st.painel.t : 'Atlas completo'; $('#tNome').textContent = !st.cam.tema && CAM[tematicoAtivo()] ? nomeCam(CAM[tematicoAtivo()]) : tituloInd(i);
     const onde = st.mun ? `${MUNI[st.mun].n} (SP)` + (st.foco ? ` · ${st.foco.nome}` : '') : st.rec ? `${st.rec.nome}` : 'Estado de São Paulo';
     $('#tDesc').textContent = onde + (st.urb || st.vis === 'urb' ? ' · só área urbana' : '');
     $('#tNivel').textContent = r.tema.nivel === 'setor' ? 'Nível: setor censitário' : 'Nível: município';
