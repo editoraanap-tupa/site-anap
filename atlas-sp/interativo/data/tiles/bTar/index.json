@@ -4,7 +4,7 @@
  "data": "normal 1991–2020; processamento 2026-12-08",
  "resolucao": "15″ (≈ 450 m) após ajuste pela altitude; dado original 0,25° (≈ 28 km)",
  "tipo": "PNG com paleta; índice 0 transparente; classes de 1 °C",
- "nota": "Estimativa: média de 4 horários sinóticos (00, 06, 12 e 18 UTC) em 4 dias de cada mês (dias 4, 11, 18 e 25) de 1991 a 2020; temperatura da reanálise interpolada e corrigida pela diferença entre a altitude do MDE e a do modelo, com gradiente de 6,0 °C por 1.000 m. Substitui o WorldClim (servidor inacessível).",
+ "nota": "Estimativa: média de 4 horários sinóticos (00, 06, 12 e 18 UTC) em 4 dias de cada mês (dias 4, 11, 18 e 25) de 1991 a 2020; temperatura da reanálise interpolada e corrigida pela diferença entre a altitude do MDE e a do modelo, com gradiente de 6,0 °C por 1.000 m. Complementa a carta do WorldClim 2.1 1970–2000 (bTarW), que é a fonte do atlas de MT.",
  "pct_area": {
   "< 14 °C": 0.02,
   "14 – 15 °C": 0.09,

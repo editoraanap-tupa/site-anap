@@ -120,6 +120,111 @@
   "nota": "Classificação global automática (exatidão ≈ 77 %). \"Cobertura arbórea\" inclui eucalipto e pínus; pastagem e campo nativo ficam juntos; cana pode aparecer como campestre ou agricultura conforme a fase. Mais detalhada que a do IBGE, porém não oficial brasileira. MapBiomas (preferível) nega acesso anônimo (403)."
  },
  {
+  "id": "bTarW",
+  "g": "Mapa temático – Clima",
+  "nome": "Temperatura média do ar – WorldClim",
+  "fonte": "FICK & HIJMANS, WorldClim 2.1 – temperatura média mensal 1970–2000, 2,5′ (wc2.1_2.5m_tavg), worldclim.org",
+  "ano": "1970–2000",
+  "esc": "dado 2,5′ (≈ 4,6 km), interpolado (bilinear) para 30″ (≈ 0,9 km) só para exibição",
+  "tipo": "raster",
+  "arquivo": "tiles/bTarW/index.json",
+  "legenda": [
+   {
+    "cor": "#313695",
+    "rotulo": "< 14 °C",
+    "valor": 1
+   },
+   {
+    "cor": "#4575b4",
+    "rotulo": "14 – 15 °C",
+    "valor": 2
+   },
+   {
+    "cor": "#74add1",
+    "rotulo": "15 – 16 °C",
+    "valor": 3
+   },
+   {
+    "cor": "#abd9e9",
+    "rotulo": "16 – 17 °C",
+    "valor": 4
+   },
+   {
+    "cor": "#e0f3f8",
+    "rotulo": "17 – 18 °C",
+    "valor": 5
+   },
+   {
+    "cor": "#ffffbf",
+    "rotulo": "18 – 19 °C",
+    "valor": 6
+   },
+   {
+    "cor": "#fee090",
+    "rotulo": "19 – 20 °C",
+    "valor": 7
+   },
+   {
+    "cor": "#fdae61",
+    "rotulo": "20 – 21 °C",
+    "valor": 8
+   },
+   {
+    "cor": "#f46d43",
+    "rotulo": "21 – 22 °C",
+    "valor": 9
+   },
+   {
+    "cor": "#e34a33",
+    "rotulo": "22 – 23 °C",
+    "valor": 10
+   },
+   {
+    "cor": "#d73027",
+    "rotulo": "23 – 24 °C",
+    "valor": 11
+   }
+  ],
+  "exclusivo": true,
+  "op": 0.8,
+  "nota": "Média das 12 temperaturas médias mensais do WorldClim 2.1 (interpolação de estações com altitude, distância ao mar e satélite; a mesma fonte do atlas de MT). Período 1970–2000: nas cidades conferidas fica 0–2 °C abaixo da carta ERA5 1991–2020 (bTar), em parte pelo aquecimento recente e em parte por diferença de método (ver FONTES_camadas.md). A versão de 30″ não pôde ser baixada (servidor fora do ar). Isotermas em bTarWIso.",
+  "rampa": {
+   "cores": [
+    "#313695",
+    "#74add1",
+    "#e0f3f8",
+    "#ffffbf",
+    "#fdae61",
+    "#d73027",
+    "#67001f"
+   ],
+   "min": 14,
+   "max": 25,
+   "unidade": "°C"
+  }
+ },
+ {
+  "id": "bTarWIso",
+  "g": "Mapa temático – Clima",
+  "nome": "Isotermas WorldClim (1 °C)",
+  "fonte": "FICK & HIJMANS, WorldClim 2.1 – temperatura média mensal 1970–2000, 2,5′ (wc2.1_2.5m_tavg), worldclim.org",
+  "ano": "1970–2000",
+  "esc": "1 °C; campo suavizado ≈ 2 km",
+  "tipo": "linha",
+  "arquivo": "camadas/bTarWIso.json",
+  "prop": "t",
+  "legenda": [
+   {
+    "cor": "#4a1486",
+    "rotulo": "Isoterma (rótulo em r)",
+    "valor": null
+   }
+  ],
+  "exclusivo": false,
+  "op": 0.9,
+  "nota": "Sobrepor à carta bTarW. Rótulo na propriedade r."
+ },
+ {
   "id": "bTar",
   "g": "Mapa temático – Clima",
   "nome": "Carta de temperatura do ar",
@@ -197,7 +302,7 @@
   ],
   "exclusivo": true,
   "op": 0.8,
-  "nota": "Estimativa: média de 00, 06, 12 e 18 UTC em 4 dias por mês, 1991–2020, corrigida pela altitude (6,0 °C por 1.000 m). Conferida com normais do INMET (São Paulo-Mirante 20,0 °C; Campinas 21,6 °C; Presidente Prudente 23,4 °C). Substitui o WorldClim (servidor inacessível). Isotermas em bTarIso.",
+  "nota": "Estimativa: média de 00, 06, 12 e 18 UTC em 4 dias por mês, 1991–2020, corrigida pela altitude (6,0 °C por 1.000 m). Conferida com normais do INMET (São Paulo-Mirante 20,0 °C; Campinas 21,6 °C; Presidente Prudente 23,4 °C). Complementa a carta do WorldClim 2.1 1970–2000 (bTarW), que é a fonte do atlas de MT. Isotermas em bTarIso.",
   "rampa": {
    "cores": [
     "#313695",
@@ -285,72 +390,78 @@
  {
   "id": "bChu",
   "g": "Mapa temático – Clima",
-  "nome": "Chuva média anual",
-  "fonte": "NOAA, Climate Data Record CMORPH v1.0 – precipitação diária 0,25° ajustada a pluviômetros, via AWS Open Data (s3://noaa-cdr-precip-cmorph-pds)",
-  "ano": "1998–2025",
-  "esc": "dado 0,25° (≈ 28 km), interpolado para 1′ só para exibição",
+  "nome": "Chuva média anual (1991–2020)",
+  "fonte": "CHC/UCSB, CHIRPS v3.0 – precipitação mensal 0,05° (satélite + pluviômetros), data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/tifs/",
+  "ano": "normal 1991–2020",
+  "esc": "dado 0,05° (≈ 5,5 km), interpolado (bilinear) para 30″ (≈ 0,9 km) só para exibição",
   "tipo": "raster",
   "arquivo": "tiles/bChu/index.json",
   "legenda": [
    {
     "cor": "#fff7d6",
-    "rotulo": "< 1.000 mm",
+    "rotulo": "< 1.200 mm",
     "valor": 1
    },
    {
     "cor": "#f6e8a0",
-    "rotulo": "1.000 – 1.100 mm",
+    "rotulo": "1.200 – 1.300 mm",
     "valor": 2
    },
    {
     "cor": "#d9f0a3",
-    "rotulo": "1.100 – 1.200 mm",
+    "rotulo": "1.300 – 1.400 mm",
     "valor": 3
    },
    {
     "cor": "#addd8e",
-    "rotulo": "1.200 – 1.300 mm",
+    "rotulo": "1.400 – 1.500 mm",
     "valor": 4
    },
    {
     "cor": "#78c679",
-    "rotulo": "1.300 – 1.400 mm",
+    "rotulo": "1.500 – 1.600 mm",
     "valor": 5
    },
    {
     "cor": "#41ab5d",
-    "rotulo": "1.400 – 1.500 mm",
+    "rotulo": "1.600 – 1.800 mm",
     "valor": 6
    },
    {
     "cor": "#238b45",
-    "rotulo": "1.500 – 1.600 mm",
+    "rotulo": "1.800 – 2.000 mm",
     "valor": 7
    },
    {
     "cor": "#1d7d6b",
-    "rotulo": "1.600 – 1.700 mm",
+    "rotulo": "2.000 – 2.500 mm",
     "valor": 8
    },
    {
     "cor": "#08589e",
-    "rotulo": "≥ 1.700 mm",
+    "rotulo": "2.500 – 3.000 mm",
     "valor": 9
+   },
+   {
+    "cor": "#08306b",
+    "rotulo": "≥ 3.000 mm",
+    "valor": 10
    }
   ],
   "exclusivo": true,
   "op": 0.8,
-  "nota": "Estimativa por satélite ajustada a pluviômetros. Na escala de 28 km subestima a chuva das serras (Serra do Mar/Mantiqueira, localmente > 3.000 mm) e tende a ficar 10–15 % abaixo dos postos no interior. Substitui WorldClim/CHIRPS (servidores inacessíveis).",
+  "nota": "Soma das 12 médias mensais 1991–2020 do CHIRPS v3.0 (satélite infravermelho calibrado com pluviômetros). No estado, de ≈ 1.040 a ≈ 3.900 mm (mediana ≈ 1.450 mm). Ainda suaviza os máximos pontuais da Serra do Mar (postos com > 3.500 mm). Substitui a versão anterior NOAA CMORPH (0,25°, 1998–2025).",
   "rampa": {
    "cores": [
     "#fff7d6",
     "#d9f0a3",
     "#78c679",
     "#238b45",
-    "#08589e"
+    "#08589e",
+    "#08306b"
    ],
-   "min": 1000,
-   "max": 1700,
+   "min": 1200,
+   "max": 3000,
    "unidade": "mm/ano"
   }
  },
@@ -358,86 +469,149 @@
   "id": "bChr",
   "g": "Mapa temático – Clima",
   "nome": "Chuva recente – 12 meses",
-  "fonte": "NOAA, Climate Data Record CMORPH v1.0 – precipitação diária 0,25° ajustada a pluviômetros, via AWS Open Data (s3://noaa-cdr-precip-cmorph-pds)",
-  "ano": "01/07/2025 a 30/06/2026",
-  "esc": "dado 0,25° (≈ 28 km), interpolado para 1′ só para exibição",
+  "fonte": "CHC/UCSB, CHIRPS v3.0 – precipitação mensal 0,05° (satélite + pluviômetros), data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/tifs/",
+  "ano": "01/11/2025 a 31/10/2026",
+  "esc": "dado 0,05° (≈ 5,5 km), interpolado (bilinear) para 30″ (≈ 0,9 km) só para exibição",
   "tipo": "raster",
   "arquivo": "tiles/bChr/index.json",
   "legenda": [
    {
     "cor": "#fff7d6",
-    "rotulo": "< 600 mm",
+    "rotulo": "< 1.200 mm",
     "valor": 1
    },
    {
     "cor": "#f6e8a0",
-    "rotulo": "600 – 700 mm",
+    "rotulo": "1.200 – 1.300 mm",
     "valor": 2
    },
    {
     "cor": "#d9f0a3",
-    "rotulo": "700 – 800 mm",
+    "rotulo": "1.300 – 1.400 mm",
     "valor": 3
    },
    {
     "cor": "#addd8e",
-    "rotulo": "800 – 900 mm",
+    "rotulo": "1.400 – 1.500 mm",
     "valor": 4
    },
    {
     "cor": "#78c679",
-    "rotulo": "900 – 1.000 mm",
+    "rotulo": "1.500 – 1.600 mm",
     "valor": 5
    },
    {
     "cor": "#41ab5d",
-    "rotulo": "1.000 – 1.100 mm",
+    "rotulo": "1.600 – 1.800 mm",
     "valor": 6
    },
    {
     "cor": "#238b45",
-    "rotulo": "1.100 – 1.200 mm",
+    "rotulo": "1.800 – 2.000 mm",
     "valor": 7
    },
    {
     "cor": "#1d7d6b",
-    "rotulo": "1.200 – 1.300 mm",
+    "rotulo": "2.000 – 2.500 mm",
     "valor": 8
    },
    {
     "cor": "#08589e",
-    "rotulo": "1.300 – 1.400 mm",
+    "rotulo": "2.500 – 3.000 mm",
     "valor": 9
    },
    {
     "cor": "#08306b",
-    "rotulo": "≥ 1.400 mm",
+    "rotulo": "≥ 3.000 mm",
     "valor": 10
    }
   ],
   "exclusivo": true,
   "op": 0.8,
-  "nota": "Total dos últimos 12 meses publicados (CMORPH CDR até jun./2026). Classes próprias (mais baixas que as da média anual). Em média -25 % em relação a 1998–2025 no estado. Dados recentes podem ser revistos.",
+  "nota": "Total dos últimos 12 meses completos publicados (CHIRPS v3.0, até out./2026), com as mesmas classes da chuva média anual. Em média +14 % em relação a 1991–2020 no estado (ver bChrA). Os meses mais recentes do CHIRPS usam menos pluviômetros e podem ser revistos. Substitui a versão CMORPH (jul./2025–jun./2026).",
   "rampa": {
    "cores": [
     "#fff7d6",
     "#d9f0a3",
     "#78c679",
     "#238b45",
+    "#08589e",
     "#08306b"
    ],
-   "min": 600,
-   "max": 1400,
+   "min": 1200,
+   "max": 3000,
    "unidade": "mm"
+  }
+ },
+ {
+  "id": "bChrA",
+  "g": "Mapa temático – Clima",
+  "nome": "Chuva recente – diferença da média (%)",
+  "fonte": "CHC/UCSB, CHIRPS v3.0 – precipitação mensal 0,05° (satélite + pluviômetros), data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/tifs/",
+  "ano": "01/11/2025 a 31/10/2026 comparado à normal 1991–2020",
+  "esc": "dado 0,05° (≈ 5,5 km), interpolado (bilinear) para 30″ (≈ 0,9 km) só para exibição",
+  "tipo": "raster",
+  "arquivo": "tiles/bChrA/index.json",
+  "legenda": [
+   {
+    "cor": "#dfc27d",
+    "rotulo": "−20 a −10 %",
+    "valor": 3
+   },
+   {
+    "cor": "#f6e8c3",
+    "rotulo": "−10 a −5 %",
+    "valor": 4
+   },
+   {
+    "cor": "#f5f5f5",
+    "rotulo": "perto da média (−5 a +5 %)",
+    "valor": 5
+   },
+   {
+    "cor": "#c7eae5",
+    "rotulo": "+5 a +10 %",
+    "valor": 6
+   },
+   {
+    "cor": "#80cdc1",
+    "rotulo": "+10 a +20 %",
+    "valor": 7
+   },
+   {
+    "cor": "#35978f",
+    "rotulo": "+20 a +30 %",
+    "valor": 8
+   },
+   {
+    "cor": "#01665e",
+    "rotulo": "acima de +30 %",
+    "valor": 9
+   }
+  ],
+  "exclusivo": true,
+  "op": 0.8,
+  "nota": "Diferença percentual entre o total dos últimos 12 meses e a média anual 1991–2020 (mesma fonte e grade). Média no estado: +14 % (1 % da área abaixo de -6 %; 1 % acima de +36 %). Tons marrons = mais seco que o normal; verde-azulados = mais chuvoso.",
+  "rampa": {
+   "cores": [
+    "#8c510a",
+    "#dfc27d",
+    "#f5f5f5",
+    "#80cdc1",
+    "#01665e"
+   ],
+   "min": -30,
+   "max": 30,
+   "unidade": "%"
   }
  },
  {
   "id": "bSec",
   "g": "Mapa temático – Clima",
   "nome": "Estação seca histórica",
-  "fonte": "NOAA, Climate Data Record CMORPH v1.0 – precipitação diária 0,25° ajustada a pluviômetros, via AWS Open Data (s3://noaa-cdr-precip-cmorph-pds)",
-  "ano": "1998–2025",
-  "esc": "dado 0,25° (≈ 28 km), interpolado para 1′ só para exibição",
+  "fonte": "CHC/UCSB, CHIRPS v3.0 – precipitação mensal 0,05° (satélite + pluviômetros), data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/tifs/",
+  "ano": "normal 1991–2020",
+  "esc": "dado 0,05° (≈ 5,5 km); contagem no dado original, sem interpolação (degraus de 0,05°)",
   "tipo": "raster",
   "arquivo": "tiles/bSec/index.json",
   "legenda": [
@@ -479,7 +653,7 @@
   ],
   "exclusivo": true,
   "op": 0.8,
-  "nota": "Número de meses cuja chuva média (1998–2025) fica abaixo de 60 mm (critério de Köppen).",
+  "nota": "Número de meses cuja chuva média 1991–2020 fica abaixo de 60 mm (critério de mês seco de Köppen). Substitui a versão CMORPH (1998–2025).",
   "rampa": {
    "cores": [
     "#f7fcf5",
@@ -547,7 +721,7 @@
   ],
   "exclusivo": true,
   "op": 0.75,
-  "nota": "Número de espécies da lista oficial (MMA 2014) cuja área de distribuição cobre a célula; não são registros de campo. A lista nacional foi atualizada em 2022 (Portaria MMA 148/2022), ainda sem grade do IBGE. Substitui GBIF/IUCN (inacessíveis).",
+  "nota": "Número de espécies da lista oficial (MMA 2014) cuja área de distribuição cobre a célula; não são registros de campo. A lista nacional foi atualizada em 2022 (Portaria MMA 148/2022), ainda sem grade do IBGE. Registros de ocorrência da GBIF (categorias globais da IUCN) estão em bAmeG.",
   "propriedades": {
    "tot": "espécies ameaçadas (fauna + flora) com ocorrência na célula",
    "fa": "fauna",
@@ -555,6 +729,74 @@
    "cr": "criticamente em perigo (CR)",
    "en": "em perigo (EN)",
    "vu": "vulnerável (VU)"
+  }
+ },
+ {
+  "id": "bAmeG",
+  "g": "Mapa temático – Biodiversidade",
+  "nome": "Espécies ameaçadas registradas (GBIF)",
+  "fonte": "GBIF.org, busca de ocorrências pela API (api.gbif.org/v1/occurrence/search), filtro gadmGid=BRA.25_1 e categorias globais da Lista Vermelha da IUCN CR/EN/VU, consulta de 08/12/2026",
+  "ano": "registros de 1834 a 2026 (consulta de 08/12/2026)",
+  "esc": "células de 0,1° (≈ 11 km), recortadas pelo limite estadual",
+  "tipo": "grade",
+  "arquivo": "camadas/bAmeG.json",
+  "prop": "tot",
+  "legenda": [
+   {
+    "cor": "#edf8e9",
+    "rotulo": "1 espécie",
+    "valor": [
+     1,
+     1
+    ]
+   },
+   {
+    "cor": "#bae4b3",
+    "rotulo": "2–3 espécies",
+    "valor": [
+     2,
+     3
+    ]
+   },
+   {
+    "cor": "#74c476",
+    "rotulo": "4–10 espécies",
+    "valor": [
+     4,
+     10
+    ]
+   },
+   {
+    "cor": "#31a354",
+    "rotulo": "11–30 espécies",
+    "valor": [
+     11,
+     30
+    ]
+   },
+   {
+    "cor": "#006d2c",
+    "rotulo": "31 espécies ou mais",
+    "valor": [
+     31,
+     null
+    ]
+   }
+  ],
+  "exclusivo": true,
+  "op": 0.75,
+  "nota": "Registros de ocorrência (não área de distribuição) de 577 espécies classificadas pela Lista Vermelha GLOBAL da IUCN (não a lista nacional MMA nem a estadual). Forte viés de amostragem: muitas células refletem onde há pesquisadores, unidades de conservação, coleções e observadores (iNaturalist, eBird), e ausência de registro não significa ausência da espécie. Ficaram de fora ≈ 914 registros sem ano (não retornados pela busca por faixa de ano) e 1160 registros com incerteza de coordenada > 20 km. Consulta pela API de busca (sem DOI); para publicação científica, gerar download oficial com DOI na GBIF.",
+  "propriedades": {
+   "tot": "espécies ameaçadas distintas com registro na célula",
+   "reg": "número de registros",
+   "cr": "espécies criticamente em perigo (CR)",
+   "en": "espécies em perigo (EN)",
+   "vu": "espécies vulneráveis (VU)",
+   "an": "espécies de animais",
+   "pl": "espécies de plantas",
+   "fu": "espécies de fungos",
+   "a0": "ano do registro mais antigo",
+   "a1": "ano do registro mais recente"
   }
  },
  {
@@ -634,5 +876,134 @@
   "exclusivo": true,
   "op": 0.75,
   "nota": "Mesmo arquivo da camada bFoc (2020–2026), lendo a propriedade a2025; células com 0 ficam transparentes. Foco de calor não é área queimada."
+ },
+ {
+  "id": "bArqG",
+  "g": "Mapa temático – Patrimônio",
+  "nome": "Sítios arqueológicos (células de 10 km)",
+  "fonte": "IPHAN, Sistema Integrado de Conhecimento e Gestão (SICG) – camadas SICG:sitios e SICG:sitios_pol, GeoServer WFS (geoserver.iphan.gov.br)",
+  "ano": "cadastro consultado em 08/12/2026",
+  "esc": "células de 10 km × 10 km (projeção equivalente de Albers), recortadas pelo limite estadual",
+  "tipo": "grade",
+  "arquivo": "camadas/bArqG.json",
+  "prop": "tot",
+  "legenda": [
+   {
+    "cor": "#f2e6f5",
+    "rotulo": "1 sítio",
+    "valor": [
+     1,
+     1
+    ]
+   },
+   {
+    "cor": "#d4b9da",
+    "rotulo": "2–3 sítios",
+    "valor": [
+     2,
+     3
+    ]
+   },
+   {
+    "cor": "#c994c7",
+    "rotulo": "4–7 sítios",
+    "valor": [
+     4,
+     7
+    ]
+   },
+   {
+    "cor": "#df65b0",
+    "rotulo": "8–15 sítios",
+    "valor": [
+     8,
+     15
+    ]
+   },
+   {
+    "cor": "#7a0177",
+    "rotulo": "16 sítios ou mais",
+    "valor": [
+     16,
+     null
+    ]
+   }
+  ],
+  "exclusivo": true,
+  "op": 0.75,
+  "nota": "Contagem de 1731 sítios georreferenciados no SICG com código iniciado por SP (pontos; os 1124 polígonos são dos mesmos sítios e não foram contados de novo). A localização exata não é mostrada para reduzir o risco de saque. Nem todo sítio do antigo CNSA já está georreferenciado no SICG; 7 sítios fora do território (sobretudo naufrágios no mar) não entram na grade.",
+  "propriedades": {
+   "tot": "sítios arqueológicos cadastrados na célula",
+   "pc": "com componente pré-colonial/indígena ou de contato",
+   "hi": "com componente histórico",
+   "sc": "sem classificação no SICG"
+  }
+ },
+ {
+  "id": "bAte",
+  "g": "Mapa temático – Pressão ambiental",
+  "nome": "Aterros e lixões (OSM)",
+  "fonte": "© colaboradores do OpenStreetMap (ODbL 1.0), extrato Geofabrik Sudeste de 07/12/2026 (sudeste-261207.osm.pbf), recortado pelo limite estadual do IBGE",
+  "ano": "07/12/2026",
+  "esc": "polígonos do OSM + ponto central",
+  "tipo": "poligono",
+  "arquivo": "camadas/bAte.json",
+  "prop": "t",
+  "legenda": [
+   {
+    "cor": "#8c2d04",
+    "rotulo": "Aterro sanitário ou lixão",
+    "valor": "Aterro sanitário ou lixão"
+   },
+   {
+    "cor": "#969696",
+    "rotulo": "Desativado ou antigo",
+    "valor": "Desativado ou antigo"
+   },
+   {
+    "cor": "#fdae61",
+    "rotulo": "Inertes ou resíduos da construção civil",
+    "valor": "Inertes ou resíduos da construção civil"
+   },
+   {
+    "cor": "#a6761d",
+    "rotulo": "Pilha de estéril (mineração)",
+    "valor": "Pilha de estéril (mineração)"
+   },
+   {
+    "cor": "#e6550d",
+    "rotulo": "Sem nome no OSM",
+    "valor": "Sem nome no OSM"
+   }
+  ],
+  "exclusivo": false,
+  "op": 1,
+  "nota": "Lista incompleta, sem validação oficial: 103 áreas com landuse=landfill no OSM (102 polígonos, ≈ 1946 ha, e 1 ponto), cada uma também marcada por um ponto no centro para aparecer na vista estadual. O tipo vem do nome no OSM (44 sem nome). Não inclui amenity=waste_disposal (no OSM são sobretudo caçambas/contêineres). Para a situação oficial dos aterros, ver o Inventário de Resíduos Sólidos da CETESB."
+ },
+ {
+  "id": "bHosm",
+  "g": "Mapa temático – Água e meio ambiente",
+  "nome": "Rede hídrica detalhada (OSM)",
+  "fonte": "© colaboradores do OpenStreetMap (ODbL 1.0), extrato Geofabrik Sudeste de 07/12/2026 (sudeste-261207.osm.pbf), recortado pelo limite estadual do IBGE",
+  "ano": "07/12/2026",
+  "esc": "rios ≈ 20 m; córregos nomeados ≈ 30 m",
+  "tipo": "linha",
+  "arquivo": "camadas/bHosm.json",
+  "prop": "k",
+  "legenda": [
+   {
+    "cor": "#1f5fa8",
+    "rotulo": "Rio",
+    "valor": "r"
+   },
+   {
+    "cor": "#5aa0d8",
+    "rotulo": "Córrego com nome",
+    "valor": "c"
+   }
+  ],
+  "exclusivo": false,
+  "op": 1,
+  "nota": "Versão estadual leve: todos os rios do OSM (6932 trechos brutos) e só os córregos COM NOME (14709 de 75318), trechos de mesmo nome unidos. Os córregos sem nome (≈ 61 mil) ficam de fora porque o atlas carrega cada camada estadual inteira e desenha tudo em qualquer zoom; o detalhe completo exige ladrilhos vetoriais (ver FONTES_camadas.md). Mapeamento colaborativo: cobertura desigual entre municípios; não é a base oficial (ver bHidro, IBGE BC250)."
  }
 ]

@@ -1,72 +1,72 @@
 {
- "titulo": "Chuva recente – julho/2025 a junho/2026",
- "fonte": "NOAA. CMORPH CDR v1.0, precipitação diária 0,25°, ajustada a pluviômetros, via AWS Open Data (s3://noaa-cdr-precip-cmorph-pds)",
- "data": "01/07/2025 a 30/06/2026 (últimos 12 meses publicados em 08/12/2026); processamento 2026-12-08",
- "resolucao": "0,25° (≈ 28 km) interpolado para 1′ (≈ 1,8 km) só para exibição",
- "nota": "Total de 12 meses (classes próprias, mais baixas que as da chuva média anual). Dados recentes do CMORPH CDR podem ser revistos. Média estadual da diferença em relação a 1998–2025: -25 %.",
+ "titulo": "Chuva recente – novembro/2025 a outubro/2026 (12 meses)",
+ "fonte": "FUNK, C. et al. CHIRPS – Climate Hazards Center InfraRed Precipitation with Station data, versão 3.0, mensal, 0,05° (UCSB Climate Hazards Center), https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/tifs/",
+ "data": "01/11/2025 a 31/10/2026 (últimos 12 meses completos publicados em 08/12/2026); processamento 2026-12-08",
+ "resolucao": "dado original 0,05° (≈ 5,5 km), interpolado (bilinear) para 30″ (≈ 0,9 km) só para exibição",
+ "nota": "Total dos 12 meses mais recentes do CHIRPS v3.0 (mesmas classes da chuva média anual, para comparar). Os meses mais recentes do CHIRPS usam menos pluviômetros e podem ser revistos.",
  "pct_area": {
-  "< 600 mm": 0.55,
-  "600 – 700 mm": 5.56,
-  "700 – 800 mm": 11.77,
-  "800 – 900 mm": 28.29,
-  "900 – 1.000 mm": 32.0,
-  "1.000 – 1.100 mm": 15.37,
-  "1.100 – 1.200 mm": 4.49,
-  "1.200 – 1.300 mm": 1.59,
-  "1.300 – 1.400 mm": 0.34,
-  "≥ 1.400 mm": 0.06
+  "< 1.200 mm": 0.02,
+  "1.200 – 1.300 mm": 0.93,
+  "1.300 – 1.400 mm": 6.36,
+  "1.400 – 1.500 mm": 15.36,
+  "1.500 – 1.600 mm": 13.22,
+  "1.600 – 1.800 mm": 34.53,
+  "1.800 – 2.000 mm": 20.96,
+  "2.000 – 2.500 mm": 7.09,
+  "2.500 – 3.000 mm": 1.33,
+  "≥ 3.000 mm": 0.2
  },
  "id": "bChr",
  "tipo": "PNG com paleta; índice 0 transparente",
  "legenda": [
   {
    "valor": 1,
-   "classe": "< 600 mm",
+   "classe": "< 1.200 mm",
    "cor": "#fff7d6"
   },
   {
    "valor": 2,
-   "classe": "600 – 700 mm",
+   "classe": "1.200 – 1.300 mm",
    "cor": "#f6e8a0"
   },
   {
    "valor": 3,
-   "classe": "700 – 800 mm",
+   "classe": "1.300 – 1.400 mm",
    "cor": "#d9f0a3"
   },
   {
    "valor": 4,
-   "classe": "800 – 900 mm",
+   "classe": "1.400 – 1.500 mm",
    "cor": "#addd8e"
   },
   {
    "valor": 5,
-   "classe": "900 – 1.000 mm",
+   "classe": "1.500 – 1.600 mm",
    "cor": "#78c679"
   },
   {
    "valor": 6,
-   "classe": "1.000 – 1.100 mm",
+   "classe": "1.600 – 1.800 mm",
    "cor": "#41ab5d"
   },
   {
    "valor": 7,
-   "classe": "1.100 – 1.200 mm",
+   "classe": "1.800 – 2.000 mm",
    "cor": "#238b45"
   },
   {
    "valor": 8,
-   "classe": "1.200 – 1.300 mm",
+   "classe": "2.000 – 2.500 mm",
    "cor": "#1d7d6b"
   },
   {
    "valor": 9,
-   "classe": "1.300 – 1.400 mm",
+   "classe": "2.500 – 3.000 mm",
    "cor": "#08589e"
   },
   {
    "valor": 10,
-   "classe": "≥ 1.400 mm",
+   "classe": "≥ 3.000 mm",
    "cor": "#08306b"
   }
  ],

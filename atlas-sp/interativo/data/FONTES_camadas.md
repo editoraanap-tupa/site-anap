@@ -110,9 +110,9 @@ Objetivo: reproduzir para o Estado de São Paulo o painel de meio ambiente do at
 | bTar | Temperatura média anual do ar, normal 1991–2020 | ERA5 (ARCO-ERA5) + Copernicus DEM | média de 5.760 campos (00/06/12/18 UTC, dias 4/11/18/25 de cada mês, 1991–2020); interpolação bilinear e correção pela altitude (6,0 °C/1.000 m) a 15″; classes de 1 °C | tiles/bTar (37, 0,15 MB) |
 | bTarIso | Isotermas (1 °C) | idem | campo de bTar suavizado (gaussiano, ≈ 3 km), curvas de 1 °C, simplificação ≈ 200 m | camadas/bTarIso.json (0,12 MB) |
 | bTsf | Temperatura da superfície – mediana da estiagem 2026 | Landsat 8/9 C2 L2 | 227 cenas (ago.–out./2026), máscara de nuvem/sombra (QA_PIXEL), visão de 240 m, reprojeção a 15″ e mediana por pixel (mediana de 7 observações); classes fixas de 3 °C | tiles/bTsf (37, 0,32 MB) |
-| bChu | Chuva média anual 1998–2025 | NOAA CMORPH CDR | 10.408 arquivos diários; média mensal por ano e climatologia 1998–2025; interpolação cúbica de 0,25° para 1′ só para exibição | tiles/bChu (37, 0,04 MB) |
-| bSec | Estação seca (meses < 60 mm) | NOAA CMORPH CDR | número de meses da climatologia 1998–2025 abaixo de 60 mm | tiles/bSec (37, 0,04 MB) |
-| bChr | Chuva recente (jul./2025–jun./2026) | NOAA CMORPH CDR | total dos 12 meses mais recentes publicados | tiles/bChr (37, 0,04 MB) |
+| bChu | Chuva média anual 1998–2025 | NOAA CMORPH CDR | 10.408 arquivos diários; média mensal por ano e climatologia 1998–2025; interpolação cúbica de 0,25° para 1′ só para exibição | tiles/bChu (37, 0,04 MB) — **substituída pelo CHIRPS v3.0 em 08/12/2026 (ver abaixo)** |
+| bSec | Estação seca (meses < 60 mm) | NOAA CMORPH CDR | número de meses da climatologia 1998–2025 abaixo de 60 mm | tiles/bSec (37, 0,04 MB) — **substituída pelo CHIRPS v3.0 em 08/12/2026 (ver abaixo)** |
+| bChr | Chuva recente (jul./2025–jun./2026) | NOAA CMORPH CDR | total dos 12 meses mais recentes publicados | tiles/bChr (37, 0,04 MB) — **substituída pelo CHIRPS v3.0 em 08/12/2026 (ver abaixo)** |
 
 Total novo: ≈ 2,5 MB. Scripts: `atlas-sp/interativo_scripts/ambiente/` (projeto).
 
@@ -126,4 +126,68 @@ Total novo: ≈ 2,5 MB. Scripts: `atlas-sp/interativo_scripts/ambiente/` (projet
 
 ## Ainda não construídas (testado em 08/12/2026)
 
-MapBiomas (403), MODIS LST "variação no ano" (NASA e armazenamento MODIS do Planetary Computer inacessíveis), WorldClim/CHIRPS originais (servidores inacessíveis; substituídos), registros GBIF (api.gbif.org inacessível; substituído pela grade do IBGE), geologia por tipo de rocha (campos de litologia vazios no BDiA), aterros e lixões (OSM/CETESB inacessíveis; BC250 sem depósitos em SP), sítios arqueológicos (IPHAN inacessível), cavernas (ICMBio/CECAV sem arquivo acessível), nascentes e APP em versão estadual (só pacotes municipais). Detalhes em `index.json → nao_construidas`.
+MapBiomas (403), MODIS LST "variação no ano" (NASA e armazenamento MODIS do Planetary Computer inacessíveis), WorldClim/CHIRPS originais e registros GBIF (construídos depois pelo agente H, abaixo), geologia por tipo de rocha (campos de litologia vazios no BDiA), aterros e lixões e sítios arqueológicos (construídos depois pelo agente H, abaixo), cavernas (ICMBio/CECAV sem arquivo acessível), nascentes e APP em versão estadual (só pacotes municipais). Detalhes em `index.json → nao_construidas`.
+
+---
+
+# Camadas adicionadas com os dados originais (Agente H, 08/12/2026)
+
+Dados brutos baixados no computador do usuário em 08/12/2026 (servidores bloqueados para o ambiente de processamento) e convertidos aqui. As camadas de chuva **bChu, bSec e bChr mantêm o id**, mas o conteúdo passou do NOAA CMORPH (0,25°) para o CHIRPS v3.0 (0,05°). Scripts: `atlas-sp/interativo_scripts/ambiente2/` (projeto).
+
+## Referências (ABNT)
+
+- FUNK, C. et al. The climate hazards infrared precipitation with stations – a new environmental record for monitoring extremes. **Scientific Data**, v. 2, 150066, 2015. DOI: 10.1038/sdata.2015.66. Dados: CLIMATE HAZARDS CENTER (UCSB). **CHIRPS – Climate Hazards Center InfraRed Precipitation with Station data**, versão 3.0, mensal, 0,05° (arquivos chirps-v3.0.AAAA.MM.tif, 1991.01 a 2026.10). Santa Barbara: University of California. Disponível em: https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/tifs/. Acesso em: 08/12/2026. (A versão 2.0 foi retirada do servidor; usada a 3.0.)
+- FICK, S. E.; HIJMANS, R. J. WorldClim 2: new 1-km spatial resolution climate surfaces for global land areas. **International Journal of Climatology**, v. 37, n. 12, p. 4302–4315, 2017. DOI: 10.1002/joc.5086. Dados: **WorldClim 2.1**, clima histórico 1970–2000, temperatura média mensal, 2,5′ (wc2.1_2.5m_tavg.zip). Disponível em: https://geodata.ucdavis.edu/climate/worldclim/2_1/base/wc2.1_2.5m_tavg.zip. Acesso em: 08/12/2026 (cópia baixada em 30/10/2026, recortada em 08/12/2026).
+- GBIF.ORG. **GBIF Occurrence Search** (API v1, busca de ocorrências; não é um download com DOI). Consulta: https://api.gbif.org/v1/occurrence/search?gadmGid=BRA.25_1&hasCoordinate=true&hasGeospatialIssue=false&iucnRedListCategory=CR&iucnRedListCategory=EN&iucnRedListCategory=VU&year=<faixa>. Acesso em: 08/12/2026. Citar como “GBIF.org (08/12/2026) GBIF Occurrence Search”. Categorias: IUCN. **The IUCN Red List of Threatened Species** (categorias globais atribuídas pela GBIF a cada espécie). Para publicação científica, a GBIF recomenda gerar um download oficial com DOI (conta gratuita) com o mesmo filtro.
+- INSTITUTO DO PATRIMÔNIO HISTÓRICO E ARTÍSTICO NACIONAL (IPHAN). **Sistema Integrado de Conhecimento e Gestão (SICG)** – bens arqueológicos georreferenciados, camadas SICG:sitios (pontos) e SICG:sitios_pol (polígonos), filtro co_iphan LIKE 'SP%'. GeoServer WFS 1.0.0. Brasília: IPHAN. Disponível em: https://geoserver.iphan.gov.br/geoserver/ows. Acesso em: 08/12/2026.
+- OPENSTREETMAP CONTRIBUTORS. **OpenStreetMap**. Extrato regional Geofabrik “sudeste-261207.osm.pbf” (dados de 07/12/2026), recortado pelo limite estadual do IBGE; etiquetas landuse=landfill, waterway=river e waterway=stream. Licença Open Database License (ODbL) 1.0. Disponível em: https://download.geofabrik.de/south-america/brazil/sudeste-261207.osm.pbf. Acesso em: 08/12/2026. Atribuição no mapa: “© colaboradores do OpenStreetMap”.
+- IBGE. **API de Malhas Territoriais v3** – limite do Estado de São Paulo, qualidade máxima (recorte do OSM). Disponível em: https://servicodados.ibge.gov.br/api/v3/malhas/estados/35. Acesso em: 08/12/2026.
+
+## Camadas produzidas
+
+| id | Camada | Fonte | Tratamento | Arquivo (tamanho) |
+|---|---|---|---|---|
+| bChu | Chuva média anual (1991–2020) – **substitui o CMORPH** | CHIRPS v3.0 | soma das 12 médias mensais 1991–2020 (0,05°); oceano preenchido pelo vizinho mais próximo; interpolação **bilinear** para 30″ (≈ 0,9 km) **só para exibição**; 10 classes de 1.200 a 3.000 mm | tiles/bChu (37, 0,06 MB) |
+| bSec | Estação seca – meses < 60 mm – **substitui o CMORPH** | CHIRPS v3.0 | contagem dos meses da climatologia abaixo de 60 mm no dado original (sem interpolação; degraus de 0,05°) | tiles/bSec (37, 0,04 MB) |
+| bChr | Chuva recente nov./2025–out./2026 – **substitui o CMORPH (jul./2025–jun./2026)** | CHIRPS v3.0 | soma das bandas 2025.11 a 2026.10 (últimos 12 meses completos; o arquivo vai de 2025.07 a 2026.10); mesmas classes de bChu | tiles/bChr (37, 0,06 MB) |
+| bChrA | Anomalia da chuva recente (%) – **nova** | CHIRPS v3.0 | (total 12 meses ÷ média anual 1991–2020 − 1) × 100, na grade original, depois bilinear; 9 classes de −30 % a +30 % | tiles/bChrA (37, 0,05 MB) |
+| bTarW | Temperatura média do ar (WorldClim 2.1, 1970–2000) – **nova, primeira da lista** | WorldClim 2.1, 2,5′ | média das 12 bandas mensais; bilinear para 30″ só para exibição; sem correção adicional pela altitude; mesmas classes de 1 °C de bTar | tiles/bTarW (37, 0,05 MB) |
+| bTarWIso | Isotermas WorldClim (1 °C) – **nova** | idem | campo de 30″ suavizado (gaussiano σ = 2 px), curvas de 1 °C, simplificação ≈ 200 m, recorte estadual | camadas/bTarWIso.json (0,10 MB) |
+| bAmeG | Espécies ameaçadas registradas (GBIF, IUCN) – **nova** (bAme do IBGE mantida) | GBIF, busca pela API | 25.398 registros lidos; 1.160 com incerteza > 20 km excluídos; 24.167 agregados em 1.039 células de 0,1° (recortadas pelo limite): espécies distintas (tot), registros (reg), CR/EN/VU, animais/plantas/fungos, anos | camadas/bAmeG.json (0,26 MB) |
+| bArqG | Sítios arqueológicos (IPHAN/SICG) – contagem em células de 10 km – **nova** (grupo Patrimônio) | IPHAN, SICG | 1.731 sítios únicos por código IPHAN (os 1.124 polígonos são todos de sítios também presentes como ponto; usado o ponto); grade de 10 km na projeção equivalente de Albers (SIRGAS 2000), recortada pelo limite; 7 sítios no mar/fora do estado sem célula | camadas/bArqG.json (0,14 MB) |
+| bAte | Aterros e lixões mapeados (OSM) – **nova** | OSM (Geofabrik) | 103 feições landuse=landfill (102 polígonos, ≈ 1.946 ha, + 1 ponto; a única relação em linhas foi poligonizada); cada polígono também recebe um ponto central para a vista estadual; tipo pelo nome | camadas/bAte.json (0,07 MB) |
+| bHosm | Rede hídrica detalhada (OSM) – **nova, versão leve** | OSM (Geofabrik) | todos os rios (6.932 trechos) + córregos com nome (14.709 de 75.318); trechos de mesmo nome unidos; simplificação ≈ 20 m (rios) e ≈ 30 m (córregos); 4 casas decimais | camadas/bHosm.json (5,12 MB) |
+
+Total novo no site: ≈ 5,8 MB (bChu/bSec/bChr apenas trocaram de conteúdo, ≈ 0,15 MB).
+
+**Não publicada (decisão pendente):** camada com a localização exata dos 1.731 sítios arqueológicos (pontos; para os que só tivessem polígono seria usado o centroide) preparada fora do site, sem registro no index.json, por causa do risco de saque. A recomendação do próprio README dos dados é generalizar (município ou grade), como em bArqG.
+
+## Observações e conferências
+
+1. **Temperatura – WorldClim × ERA5 (bTar) por cidade** (°C; altitude do Copernicus DEM; chuva CHIRPS em mm):
+
+| Cidade | Alt. (m) | WorldClim 1970–2000 | ERA5 ajustado 1991–2020 | Diferença | Chuva 1991–2020 | Chuva nov./25–out./26 |
+|---|---|---|---|---|---|---|
+| São Paulo (Mirante de Santana) | 765 | 19,1 | 20,2 | -1,1 | 1.624 | 1.565 |
+| Campinas | 681 | 20,2 | 21,5 | -1,2 | 1.507 | 1.754 |
+| Presidente Prudente | 460 | 23,0 | 23,2 | -0,2 | 1.404 | 1.572 |
+| Franca | 995 | 20,0 | 21,0 | -1,0 | 1.712 | 1.791 |
+| Tupã | 525 | 21,3 | 22,9 | -1,6 | 1.462 | 1.622 |
+| Campos do Jordão | 1618 | 13,4 | 15,7 | -2,3 | 1.794 | 1.927 |
+| Santos | 6 | 22,6 | 23,3 | -0,7 | 2.120 | 2.212 |
+| Ribeirão Preto | 546 | 22,4 | 23,5 | -1,1 | 1.570 | 1.639 |
+| Sorocaba | 559 | 19,4 | 21,6 | -2,2 | 1.371 | 1.700 |
+| Registro | 20 | 22,5 | 22,4 | 0,1 | 1.804 | 1.701 |
+
+   O WorldClim fica em geral 1–1,5 °C abaixo do ERA5 ajustado. Parte é o período (1970–2000 × 1991–2020; o aquecimento no Sudeste entre esses períodos é de ≈ 0,5–0,8 °C) e parte é método: o ERA5 foi corrigido pela altitude com gradiente fixo de 6 °C/km e tende a ficar quente nas serras (Campos do Jordão 15,7 °C contra ≈ 14 °C na estação do INMET, valor aproximado); o WorldClim acompanha melhor as serras, mas a diferença passa de 1,5 °C em alguns pontos do interior (Sorocaba 19,4 × 21,6 °C; Tupã 21,3 × 22,9 °C), o que sugere WorldClim frio ali (poucas estações na interpolação) e não só efeito do período. Referências aproximadas das normais INMET 1991–2020 (conferir no portal do INMET antes de citar): São Paulo-Mirante ≈ 20,0 °C; Campinas ≈ 21,6 °C; Presidente Prudente ≈ 23,4 °C; Franca ≈ 20,8 °C. Nessas estações o ERA5 ajustado fica a ±0,3 °C e o WorldClim 0,4–1,4 °C abaixo, coerente com o período mais antigo. Por isso as duas cartas ficam disponíveis, com o WorldClim primeiro (é a fonte do atlas de MT).
+2. **Chuva CHIRPS × CMORPH**: o CHIRPS (5,5 km) mostra bem a chuva orográfica da Serra do Mar (2.000–3.900 mm) e do Vale do Ribeira, que o CMORPH (28 km) suavizava, e fica mais perto dos postos do interior (Campinas ≈ 1.500 mm; o CMORPH dava ≈ 1.200). Mediana no estado ≈ 1.450 mm.
+3. **Chuva recente**: nov./2025–out./2026 foi em média **+14 %** em relação a 1991–2020 (≈ 78 % da área acima de +5 %; só ≈ 2 % abaixo de −5 %, no norte do estado, Vale do Paraíba e litoral sul). O período anterior do CMORPH (jul./2025–jun./2026) era ≈ 25 % abaixo de 1998–2025: períodos, fontes e normais diferentes; os meses recentes de ambas as bases podem ser revistos.
+4. **Estação seca (CHIRPS)**: 3 meses secos em ≈ 49 % da área; 4–6 meses no norte/noroeste; nenhum no litoral e na Serra do Mar.
+5. **GBIF**: a contagem reflete o esforço de amostragem (Grande São Paulo, Serra do Mar, Vale do Ribeira e Campinas concentram registros; o oeste aparece vazio em boa parte) e não a distribuição real das espécies. 399 das 1039 células têm uma só espécie. Categorias globais da IUCN, não a lista nacional (Portaria MMA 148/2022) nem a estadual de SP. Ficaram fora ≈ 914 registros sem ano (a busca foi feita por faixas de ano por causa do bloqueio HTTP 429) e 71 registros que caem em células fora do limite estadual.
+6. **IPHAN**: o cadastro georreferenciado do SICG não inclui todos os sítios do antigo CNSA; a concentração de células reflete também onde houve licenciamento ambiental (hidrelétricas do Paranapanema e do Paraná, obras viárias, mineração). Nove registros caem fora do território (naufrágios no mar e um ponto em MG, provável erro do cadastro).
+7. **Aterros e lixões (OSM)**: lista incompleta, sem validação oficial; muitos municípios não têm o aterro mapeado. Os tipos vêm só do nome no OSM. Não inclui amenity=waste_disposal (caçambas/contêineres).
+8. **Rede hídrica OSM**: o motor do atlas (atlas.js) carrega cada camada vetorial estadual de uma vez e desenha todas as feições em qualquer zoom (não há ladrilhos vetoriais nem visibilidade por zoom). Por isso só entram rios e córregos com nome (≈ 5,12 MB). Para o detalhe completo foram gerados, fora do site, 37 ladrilhos GeoJSON de 1°×1° com todos os córregos (simplificação ≈ 15 m, 5 casas; total ≈ 21,0 MB, maior 2,7 MB); falta no atlas.js um tipo de camada “ladrilhos vetoriais” que carregue só os ladrilhos visíveis a partir de um certo zoom.
+
+## Ainda não construídas (08/12/2026)
+
+MapBiomas (bucket público nega acesso anônimo; exige conta GEE ou a Plataforma, com login), cavernas CANIE/CECAV (acesso com login ou pedido por e-mail), WorldClim precipitação e versão de 30″ (servidor fora do ar), localização exata dos sítios arqueológicos (decisão pendente) e todos os córregos do OSM (falta suporte a ladrilhos vetoriais). Detalhes em `index.json → nao_construidas`.

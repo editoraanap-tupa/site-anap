@@ -1,67 +1,73 @@
 {
- "titulo": "Chuva média anual (1998–2025)",
- "fonte": "NOAA. Climate Data Record (CDR) of CPC Morphing Technique (CMORPH) – precipitação diária 0,25°, versão 1.0, ajustada a pluviômetros (bias-corrected), via AWS Open Data (s3://noaa-cdr-precip-cmorph-pds)",
- "data": "1998–2025 (28 anos completos); processamento 2026-12-08",
- "resolucao": "dado original 0,25° (≈ 28 km), interpolado (cúbico) para 1′ (≈ 1,8 km) só para exibição",
- "nota": "Estimativa por satélite corrigida por pluviômetros; na escala de 28 km subestima a chuva orográfica da Serra do Mar e da Mantiqueira (localmente > 3.000 mm/ano). Substitui WorldClim/CHIRPS (servidores inacessíveis).",
+ "titulo": "Chuva média anual (normal 1991–2020)",
+ "fonte": "FUNK, C. et al. CHIRPS – Climate Hazards Center InfraRed Precipitation with Station data, versão 3.0, mensal, 0,05° (UCSB Climate Hazards Center), https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/tifs/",
+ "data": "normal 1991–2020 (soma das 12 médias mensais); dados baixados em 08/12/2026; processamento 2026-12-08",
+ "resolucao": "dado original 0,05° (≈ 5,5 km), interpolado (bilinear) para 30″ (≈ 0,9 km) só para exibição",
+ "nota": "Satélite (infravermelho) combinado com pluviômetros; resolução de 0,05° (≈ 5,5 km), bem melhor que a do CMORPH (0,25°) usado antes. Ainda suaviza os máximos pontuais da Serra do Mar (postos com > 3.500 mm/ano em Cubatão/Bertioga). Valores interpolados (bilinear) de 0,05° para 30″ só para exibição.",
  "pct_area": {
-  "< 1.000 mm": 0.59,
-  "1.000 – 1.100 mm": 12.58,
-  "1.100 – 1.200 mm": 37.23,
-  "1.200 – 1.300 mm": 29.61,
-  "1.300 – 1.400 mm": 12.84,
-  "1.400 – 1.500 mm": 4.77,
-  "1.500 – 1.600 mm": 1.78,
-  "1.600 – 1.700 mm": 0.57,
-  "≥ 1.700 mm": 0.03
+  "< 1.200 mm": 0.08,
+  "1.200 – 1.300 mm": 5.35,
+  "1.300 – 1.400 mm": 29.19,
+  "1.400 – 1.500 mm": 30.05,
+  "1.500 – 1.600 mm": 17.38,
+  "1.600 – 1.800 mm": 11.36,
+  "1.800 – 2.000 mm": 2.59,
+  "2.000 – 2.500 mm": 2.92,
+  "2.500 – 3.000 mm": 0.95,
+  "≥ 3.000 mm": 0.14
  },
  "id": "bChu",
  "tipo": "PNG com paleta; índice 0 transparente",
  "legenda": [
   {
    "valor": 1,
-   "classe": "< 1.000 mm",
+   "classe": "< 1.200 mm",
    "cor": "#fff7d6"
   },
   {
    "valor": 2,
-   "classe": "1.000 – 1.100 mm",
+   "classe": "1.200 – 1.300 mm",
    "cor": "#f6e8a0"
   },
   {
    "valor": 3,
-   "classe": "1.100 – 1.200 mm",
+   "classe": "1.300 – 1.400 mm",
    "cor": "#d9f0a3"
   },
   {
    "valor": 4,
-   "classe": "1.200 – 1.300 mm",
+   "classe": "1.400 – 1.500 mm",
    "cor": "#addd8e"
   },
   {
    "valor": 5,
-   "classe": "1.300 – 1.400 mm",
+   "classe": "1.500 – 1.600 mm",
    "cor": "#78c679"
   },
   {
    "valor": 6,
-   "classe": "1.400 – 1.500 mm",
+   "classe": "1.600 – 1.800 mm",
    "cor": "#41ab5d"
   },
   {
    "valor": 7,
-   "classe": "1.500 – 1.600 mm",
+   "classe": "1.800 – 2.000 mm",
    "cor": "#238b45"
   },
   {
    "valor": 8,
-   "classe": "1.600 – 1.700 mm",
+   "classe": "2.000 – 2.500 mm",
    "cor": "#1d7d6b"
   },
   {
    "valor": 9,
-   "classe": "≥ 1.700 mm",
+   "classe": "2.500 – 3.000 mm",
    "cor": "#08589e"
+  },
+  {
+   "valor": 10,
+   "classe": "≥ 3.000 mm",
+   "cor": "#08306b"
   }
  ],
  "nota_grade": "Ladrilhos de 1°×1° em grade latitude/longitude (SIRGAS 2000 ≈ WGS84); nome = {lat sul}_{lon oeste}; bounds = [oeste, sul, leste, norte]; pixels fora do Estado de SP transparentes.",

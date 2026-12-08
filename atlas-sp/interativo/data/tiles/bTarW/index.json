@@ -1,0 +1,417 @@
+{
+ "titulo": "Temperatura média anual do ar (WorldClim 2.1, 1970–2000)",
+ "fonte": "FICK, S. E.; HIJMANS, R. J. WorldClim 2.1 – dados climáticos históricos 1970–2000, temperatura média mensal (tavg), resolução 2,5′ (wc2.1_2.5m_tavg), https://www.worldclim.org/data/worldclim21.html",
+ "data": "1970–2000 (média das 12 médias mensais); processamento 2026-12-08",
+ "resolucao": "dado original 2,5′ (≈ 4,6 km), interpolado (bilinear) para 30″ (≈ 0,9 km) só para exibição; sem correção adicional pela altitude",
+ "tipo": "PNG com paleta; índice 0 transparente; classes de 1 °C",
+ "nota": "Interpolação de estações meteorológicas com covariáveis (altitude, distância ao mar, satélite) feita pelos autores do WorldClim. Período 1970–2000: tende a ficar ≈ 0,5–1 °C abaixo das normais 1991–2020 por causa do aquecimento recente. A versão de 30″ (≈ 1 km) não pôde ser baixada (servidor fora do ar em 08/12/2026).",
+ "pct_area": {
+  "< 14 °C": 0.12,
+  "14 – 15 °C": 0.22,
+  "15 – 16 °C": 0.44,
+  "16 – 17 °C": 1.11,
+  "17 – 18 °C": 6.07,
+  "18 – 19 °C": 8.23,
+  "19 – 20 °C": 10.35,
+  "20 – 21 °C": 19.36,
+  "21 – 22 °C": 19.36,
+  "22 – 23 °C": 29.53,
+  "23 – 24 °C": 5.21,
+  "24 – 25 °C": 0.0,
+  "≥ 25 °C": 0.0
+ },
+ "id": "bTarW",
+ "legenda": [
+  {
+   "valor": 1,
+   "classe": "< 14 °C",
+   "cor": "#313695"
+  },
+  {
+   "valor": 2,
+   "classe": "14 – 15 °C",
+   "cor": "#4575b4"
+  },
+  {
+   "valor": 3,
+   "classe": "15 – 16 °C",
+   "cor": "#74add1"
+  },
+  {
+   "valor": 4,
+   "classe": "16 – 17 °C",
+   "cor": "#abd9e9"
+  },
+  {
+   "valor": 5,
+   "classe": "17 – 18 °C",
+   "cor": "#e0f3f8"
+  },
+  {
+   "valor": 6,
+   "classe": "18 – 19 °C",
+   "cor": "#ffffbf"
+  },
+  {
+   "valor": 7,
+   "classe": "19 – 20 °C",
+   "cor": "#fee090"
+  },
+  {
+   "valor": 8,
+   "classe": "20 – 21 °C",
+   "cor": "#fdae61"
+  },
+  {
+   "valor": 9,
+   "classe": "21 – 22 °C",
+   "cor": "#f46d43"
+  },
+  {
+   "valor": 10,
+   "classe": "22 – 23 °C",
+   "cor": "#e34a33"
+  },
+  {
+   "valor": 11,
+   "classe": "23 – 24 °C",
+   "cor": "#d73027"
+  }
+ ],
+ "nota_grade": "Ladrilhos de 1°×1° em grade latitude/longitude (SIRGAS 2000 ≈ WGS84); nome = {lat sul}_{lon oeste}; bounds = [oeste, sul, leste, norte]; pixels fora do Estado de SP transparentes.",
+ "ladrilhos": [
+  {
+   "arquivo": "-26_-49.png",
+   "bounds": [
+    -49,
+    -26,
+    -48,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-26_-48.png",
+   "bounds": [
+    -48,
+    -26,
+    -47,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-25_-50.png",
+   "bounds": [
+    -50,
+    -25,
+    -49,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-49.png",
+   "bounds": [
+    -49,
+    -25,
+    -48,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-48.png",
+   "bounds": [
+    -48,
+    -25,
+    -47,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-47.png",
+   "bounds": [
+    -47,
+    -25,
+    -46,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-24_-50.png",
+   "bounds": [
+    -50,
+    -24,
+    -49,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-49.png",
+   "bounds": [
+    -49,
+    -24,
+    -48,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-48.png",
+   "bounds": [
+    -48,
+    -24,
+    -47,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-47.png",
+   "bounds": [
+    -47,
+    -24,
+    -46,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-46.png",
+   "bounds": [
+    -46,
+    -24,
+    -45,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-45.png",
+   "bounds": [
+    -45,
+    -24,
+    -44,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-23_-54.png",
+   "bounds": [
+    -54,
+    -23,
+    -53,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-53.png",
+   "bounds": [
+    -53,
+    -23,
+    -52,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-52.png",
+   "bounds": [
+    -52,
+    -23,
+    -51,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-51.png",
+   "bounds": [
+    -51,
+    -23,
+    -50,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-50.png",
+   "bounds": [
+    -50,
+    -23,
+    -49,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-49.png",
+   "bounds": [
+    -49,
+    -23,
+    -48,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-48.png",
+   "bounds": [
+    -48,
+    -23,
+    -47,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-47.png",
+   "bounds": [
+    -47,
+    -23,
+    -46,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-46.png",
+   "bounds": [
+    -46,
+    -23,
+    -45,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-45.png",
+   "bounds": [
+    -45,
+    -23,
+    -44,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-22_-53.png",
+   "bounds": [
+    -53,
+    -22,
+    -52,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-52.png",
+   "bounds": [
+    -52,
+    -22,
+    -51,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-51.png",
+   "bounds": [
+    -51,
+    -22,
+    -50,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-50.png",
+   "bounds": [
+    -50,
+    -22,
+    -49,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-49.png",
+   "bounds": [
+    -49,
+    -22,
+    -48,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-48.png",
+   "bounds": [
+    -48,
+    -22,
+    -47,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-47.png",
+   "bounds": [
+    -47,
+    -22,
+    -46,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-21_-52.png",
+   "bounds": [
+    -52,
+    -21,
+    -51,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-51.png",
+   "bounds": [
+    -51,
+    -21,
+    -50,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-50.png",
+   "bounds": [
+    -50,
+    -21,
+    -49,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-49.png",
+   "bounds": [
+    -49,
+    -21,
+    -48,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-48.png",
+   "bounds": [
+    -48,
+    -21,
+    -47,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-20_-51.png",
+   "bounds": [
+    -51,
+    -20,
+    -50,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-50.png",
+   "bounds": [
+    -50,
+    -20,
+    -49,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-48.png",
+   "bounds": [
+    -48,
+    -20,
+    -47,
+    -19
+   ]
+  }
+ ]
+}
