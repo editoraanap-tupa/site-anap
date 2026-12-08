@@ -271,7 +271,7 @@
     gestao: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     tudo: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>'
   };
-  const FOTOS = { censo: '../../img/atlas/atlas-sp-mapa.w800.webp', sanea: '../../img/canva/hero-rio.w800.webp', saude: '../../img/anap/cidade-encosta.w800.webp', educ: '../../img/canva/page-educacao.w800.webp', cidades: '../../img/anap/cidade-rio.w800.webp', verde: '../../img/anap/acao-parque.w800.webp', amb: '../../img/anap/floresta-neblina.w800.webp', gestao: '../../img/atlas/card-instituto.w800.webp', tudo: '../../img/atlas/card-sp.w800.webp' };
+  const FOTOS = { censo: '../../img/atlas/atlas-sp-mapa.w800.webp', sanea: '../../img/canva/hero-rio.w800.webp', saude: '../../img/anap/cidade-encosta.w800.webp', educ: '../../img/canva/page-educacao.w800.webp', mobil: '../../img/atlas/painel-mobil.w800.webp', econ: '../../img/atlas/painel-econ.w800.webp', cidades: '../../img/anap/cidade-rio.w800.webp', verde: '../../img/atlas/painel-verde.w800.webp', amb: '../../img/anap/floresta-neblina.w800.webp', gestao: '../../img/atlas/card-instituto.w800.webp', tudo: '../../img/atlas/card-sp.w800.webp' };
 
   function indsPainel(p) { p = p === undefined ? st.painel : p; if (!p || p.ind === '*') return CAT.inds; return p.ind.map((id) => IND[id]).filter(Boolean); }
   function camsPainel() {
