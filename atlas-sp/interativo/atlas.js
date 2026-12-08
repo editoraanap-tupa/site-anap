@@ -501,7 +501,7 @@
   function rotTema() { const i = IND[st.ind]; return st.mun && PK && PK.cod === st.mun && i && i.nivel === 'setor' ? 'Indicador por setor' : 'Indicador por município'; }
   function montaChips() {
     const ch = [];
-    const i = IND[st.ind]; if (i) ch.push(['ind', nomeLista(i)]);
+    const i = IND[st.ind]; if (i && st.cam.tema) ch.push(['ind', nomeLista(i)]);
     if (st.cam.tema) ch.push(['cam:tema', rotTema()]);
     if (st.mun) ch.push(['mun', MUNI[st.mun].n]); else if (st.rec) ch.push(['rec', st.rec.nome]);
     if (st.foco) ch.push(['foco', st.foco.nome]);
@@ -1006,6 +1006,30 @@
   function locView() { const b = BB_SP; const k = Math.cos(-22.3 * Math.PI / 180); const s = Math.min(150 / ((b[2] - b[0]) * k), 104 / (b[3] - b[1])) * 0.9; return { cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2 - 0.15, s, k }; }
 
   // ---------------------------------------------------------------- Legenda
+  // legenda quando o mapa temático é uma camada (indicador desligado): só o que está ativo
+  function itensLegCam(cm) {
+    if (!cm) return [];
+    if (cm.rk && PK && PK.cod === st.mun && PK.ras && PK.ras[cm.rk] && Array.isArray(PK.ras[cm.rk].legenda)) return PK.ras[cm.rk].legenda.map((l) => [l.cor || l.color, l.classe || l.rotulo || l.nome || '']);
+    if (Array.isArray(cm.legenda) && cm.legenda.length) return cm.legenda.map((l) => [l.cor || l.color, l.classe || l.rotulo || l.nome || '']);
+    const e = (cm.b && cm.b.estilo) || {}; const cl = Array.isArray(e.classes) ? e.classes : [];
+    if (cl.length) return cl.map((k, n) => [k.cor, k.rotulo || k.classe || (k.max == null ? `${NF(k.min, 0)} ou mais` : k.min === k.max ? NF(k.min, 0) : `${NF(k.min, 0)} a ${NF(k.max, 0)}`)]);
+    const ra = (cm.b && cm.b.rampa) || cm.rampa; if (ra && Array.isArray(ra.cores)) { const n = ra.cores.length; return ra.cores.map((c, k) => [c, k === 0 ? `${NF(ra.min, 1)}${ra.unidade ? ' ' + ra.unidade : ''}` : k === n - 1 ? `${NF(ra.max, 1)}${ra.unidade ? ' ' + ra.unidade : ''}` : '']).filter((x, k) => k === 0 || k === n - 1 || x[1]); }
+    return [[cm.cor || '#777', cm.nome]];
+  }
+  function legendaTematica() {
+    const ta = CAM[tematicoAtivo()];
+    $('#legp').classList.add('so1'); $('#cmpBox').hidden = true; $('#legHist').innerHTML = '';
+    if (!ta) {
+      $('#leg').className = 'lp-cl cat'; $('#leg').innerHTML = `<span class="sd lp-msg">Nenhum mapa temático ligado. Escolha um em Camadas › Mapa temático.</span>`; $('#legNota').textContent = '';
+    } else {
+      const it = itensLegCam(ta).filter((x) => x[1]);
+      $('#leg').className = 'lp-cl cat'; $('#leg').innerHTML = `<b class="lp-tt">${esc(nomeCam(ta))}</b>` + it.map(([cor, t]) => `<span><i style="background:${cor}"></i>${esc(t)}</span>`).join('');
+      $('#legNota').textContent = '';
+    }
+    const ov = camadasSobrepostas();
+    $('#legCam').innerHTML = ov.join(''); $('#legCamW').hidden = !ov.length;
+    $('#legFonte').innerHTML = ta ? `Fonte: ${esc(ta.fonte)}${ta.ano && ta.ano !== '—' ? ', ' + esc(ta.ano) : ''}.${ta.esc && ta.esc !== '—' ? ' Escala/resolução: ' + esc(ta.esc) + '.' : ''}${ta.b && ta.b.nota ? ' ' + esc(ta.b.nota) : ''} Base cartográfica: IBGE, malha municipal 2022, SIRGAS 2000.` : '';
+  }
   function legenda(r) {
     const i = IND[st.ind]; if (!i || !r || !r.tema) return; const t = r.tema, q = r.q, p = r.pal; const c = i.casas != null ? i.casas : 1;
     const setorial = t.nivel === 'setor';
@@ -1022,7 +1046,8 @@
     }
     h += `<span class="sd" title="${NF(r.sd, 0)}"><i style="background:${COR_SEMDADO}"></i>sem dado</span>`;
     if (setorial || r.oc) h += `<span class="sd" title="${NF(r.oc, 0)}"><i class="hach"></i>oculto pelo IBGE</span>`;
-    if (!st.cam.tema) { const ta = CAM[tematicoAtivo()]; h = `<span class="sd">Indicador oculto no mapa${ta ? ` (mapa temático: ${esc(nomeCam(ta))}; classes abaixo, em Camadas sobrepostas)` : ''}. Ligue “${esc(rotTema())}” na aba Camadas para vê-lo.</span>`; }
+    if (!st.cam.tema) { legendaTematica(); return; }
+    $('#legp').classList.remove('so1'); $('#cmpBox').hidden = false;
     $('#leg').className = 'lp-cl' + (r.cat || !st.cam.tema ? ' cat' : ''); $('#leg').innerHTML = h;
     // nota de leitura das cores
     const ivs = i.id === 'ivse' || i.id === 'ivsa';
@@ -1068,7 +1093,7 @@
     const FIX = { bDiv: ['line', '#0d2b3e', 'Divisa municipal'], bRgi: ['dash', null], bRgint: ['thick', null], bRm: ['fill', null], bDis: ['dash', '#6a1b9a'], bFcum: ['fill', '#d81b60'], bBac: ['thick', '#0b5394'], bSub: ['line', '#3d85c6'], bMdt: ['thin', '#6fa8dc'], bApp: ['fill', '#2e7d32'], bUtm: ['thin', '#6d4c41', 'Grade UTM'], bGrade: ['dot', '#5c6f68', 'Grade de coordenadas'], cUf: ['dash', '#5a6862', 'Limites das UFs vizinhas'], bNomes: ['abc', '#24342d', 'Nomes dos municípios'] };
     const out = []; const item = (tp, cor, nome, tit) => out.push(`<span${tit ? ` title="${esc(tit)}"` : ''}>${simbolo(tp, cor || '#777')}${esc(nome)}</span>`);
     for (const cm of CAMADAS) {
-      if (!st.cam[cm.id] || ['tema', 'bSet'].includes(cm.id) || !camDisponivel(cm)) continue;
+      if (!st.cam[cm.id] || ['tema', 'bSet'].includes(cm.id) || !camDisponivel(cm) || (!st.cam.tema && ehTematico(cm))) continue;
       const tit = `${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''}`;
       if (cm.id === 'bHidro') { item('thick', '#2a7fc1', 'Rio', tit); item('thin', '#2a7fc1', 'Córrego / canal', tit); if (PK && PK.cod === st.mun) item('fill', '#5b9fd0', 'Espelho d’água', tit); continue; }
       if (cm.rk && PK && PK.cod === st.mun && PK.ras[cm.rk]) { const ra = PK.ras[cm.rk]; const lg = Array.isArray(ra.legenda) ? ra.legenda : []; if (!lg.length) item('fill', cm.cor, ra.titulo || cm.nome, tit); lg.slice(0, 10).forEach((l) => item('fill', l.cor, l.classe, ra.titulo || cm.nome)); continue; }
@@ -1091,6 +1116,7 @@
   }
   function descricao(r) {
     const i = IND[st.ind]; if (!i) return; const t = r.tema;
+    if (!st.cam.tema) { const ta = CAM[tematicoAtivo()]; $('#descMapa').textContent = ta ? `Descrição do mapa: ${nomeCam(ta)} (${fonteCurta(ta)}${ta.ano && ta.ano !== '—' ? ', ' + ta.ano : ''}). Classes: ${itensLegCam(ta).map((x) => x[1]).filter(Boolean).join('; ')}.` : 'Nenhum mapa temático ligado.'; return; }
     if (r.cat) { $('#descMapa').textContent = `Descrição do mapa: ${i.nome}, ${i.ano}, por ${t.nivel === 'setor' ? 'setor censitário' : 'município'}. ` + r.cont.map((n, k) => n ? `${r.cat.rot[k]}: ${NF(n, 0)}` : '').filter(Boolean).join('; ') + '.'; return; }
     const vals = t.feats.map((f) => [f, t.val(f)]).filter((x) => isNum(x[1])).sort((a, b) => b[1] - a[1]);
     if (!vals.length) { $('#descMapa').textContent = `Mapa de ${i.nome}, ${i.ano}: sem valores nesta seleção.`; return; }
@@ -1271,12 +1297,13 @@
     const WX = 3508, HX = 2480; const c = document.createElement('canvas'); c.width = WX; c.height = HX; const g = c.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, WX, HX);
     const i = IND[st.ind]; const M = 100; const fam = 'Inter,"Segoe UI",system-ui,sans-serif';
+    const TA = !st.cam.tema ? CAM[tematicoAtivo()] || null : null; const tituloMapa = TA ? nomeCam(TA) : tituloInd(i);
     // cabeçalho
     g.fillStyle = '#0d2b3e'; g.fillRect(0, 0, WX, 26); g.fillStyle = '#f2c766'; g.fillRect(0, 26, WX, 6);
     g.fillStyle = '#a8781c'; g.font = `700 34px ${fam}`; g.textBaseline = 'alphabetic'; g.fillText('INSTITUTO ANAP · ATLAS INTERATIVO DE SÃO PAULO' + (st.painel ? ' · ' + st.painel.t.toUpperCase() : ''), M, 108);
-    g.fillStyle = '#0d2b3e'; g.font = `700 64px "Source Serif 4",Georgia,serif`; let tt = tituloInd(i); while (g.measureText(tt).width > WX - 2 * M && tt.length > 20) tt = tt.slice(0, -2); g.fillText(tt, M, 190);
+    g.fillStyle = '#0d2b3e'; g.font = `700 64px "Source Serif 4",Georgia,serif`; let tt = tituloMapa; while (g.measureText(tt).width > WX - 2 * M && tt.length > 20) tt = tt.slice(0, -2); g.fillText(tt, M, 190);
     const onde = st.mun ? `${MUNI[st.mun].n} (SP)${st.foco ? ' · ' + st.foco.nome : ''}` : st.rec ? st.rec.nome : 'Estado de São Paulo';
-    const r0 = ultimo || {}; g.fillStyle = '#56645d'; g.font = `500 36px ${fam}`; g.fillText(`${onde} · ${r0.tema && r0.tema.nivel === 'setor' ? 'por setor censitário' : 'por município'}${st.urb || st.vis === 'urb' ? ' (só área urbana)' : ''} · ${st.classe === 'qui' ? 'quintis' : 'intervalos iguais'}`, M, 248);
+    const r0 = ultimo || {}; g.fillStyle = '#56645d'; g.font = `500 36px ${fam}`; g.fillText(TA ? `${onde} · ${fonteCurta(TA)}${TA.ano && TA.ano !== '—' ? ', ' + TA.ano : ''}` : `${onde} · ${r0.tema && r0.tema.nivel === 'setor' ? 'por setor censitário' : 'por município'}${st.urb || st.vis === 'urb' ? ' (só área urbana)' : ''} · ${st.classe === 'qui' ? 'quintis' : 'intervalos iguais'}`, M, 248);
     // mapa
     const mx = M, my = 290, mw = 2400, mh = 1830; const u = 2.6; const Wc = mw / u, Hc = mh / u;
     const v = { ...st.view }; const f = Math.min(Wc / W, Hc / H); v.s = st.view.s * f; // mesma extensão da tela
@@ -1295,14 +1322,15 @@
     // coluna direita
     const cx0 = mx + mw + 70, cw = WX - M - cx0; let y = my + 10;
     g.fillStyle = '#0d2b3e'; g.font = `700 30px ${fam}`; g.fillText('LEGENDA', cx0, y + 24); g.fillStyle = '#f2c766'; g.fillRect(cx0, y + 38, cw, 5); y += 80;
-    g.font = `700 27px ${fam}`; g.fillStyle = '#0d2b3e'; y = quebra(g, tituloInd(i), cx0, y, cw, 34) + 8;
-    g.font = `500 24px ${fam}`; g.fillStyle = '#56645d'; g.fillText(`${st.classe === 'qui' ? 'Quintis' : 'Intervalos iguais'} · ${NF(r.nFeats, 0)} ${r.tema.nivel === 'setor' ? 'setores' : 'municípios'}`, cx0, y + 6); y += 40;
+    g.font = `700 27px ${fam}`; g.fillStyle = '#0d2b3e'; y = quebra(g, tituloMapa, cx0, y, cw, 34) + 8;
+    if (!TA) { g.font = `500 24px ${fam}`; g.fillStyle = '#56645d'; g.fillText(`${st.classe === 'qui' ? 'Quintis' : 'Intervalos iguais'} · ${NF(r.nFeats, 0)} ${r.tema.nivel === 'setor' ? 'setores' : 'municípios'}`, cx0, y + 6); y += 40; }
     const lim = [-Infinity, ...r.q, Infinity]; const cc = i.casas != null ? i.casas : 1;
     const linhaLeg = (fill, t, n) => { g.fillStyle = fill; g.fillRect(cx0, y, 64, 38); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1.5; g.strokeRect(cx0, y, 64, 38); g.fillStyle = '#14231b'; g.font = `500 26px ${fam}`; g.fillText(t, cx0 + 84, y + 28); if (n != null) { g.textAlign = 'right'; g.fillStyle = '#56645d'; g.font = `500 22px "IBM Plex Mono",monospace`; g.fillText(NF(n, 0), cx0 + cw, y + 27); g.textAlign = 'left'; } y += 50; };
-    if (r.q.length) r.pal.forEach((cor, k) => { if (r.cat) { if (r.cont[k]) linhaLeg(cor, r.cat.rot[k], r.cont[k]); return; } if (st.classe === 'qui' && !r.cont[k]) return; const a = lim[k], b = lim[k + 1]; linhaLeg(cor, a === -Infinity ? 'até ' + NF(b, cc) : b === Infinity ? 'acima de ' + NF(a, cc) : NF(a, cc) + ' a ' + NF(b, cc), r.cont[k]); });
-    linhaLeg(COR_SEMDADO, 'Sem dado', r.sd); const hp = hachura(g, 3); linhaLeg(hp, 'Oculto pelo IBGE (sigilo)', r.oc);
+    if (TA) { y += 6; itensLegCam(TA).filter((x) => x[1]).slice(0, 16).forEach(([cor, t]) => linhaLeg(cor, t, null)); }
+    else if (r.q.length) r.pal.forEach((cor, k) => { if (r.cat) { if (r.cont[k]) linhaLeg(cor, r.cat.rot[k], r.cont[k]); return; } if (st.classe === 'qui' && !r.cont[k]) return; const a = lim[k], b = lim[k + 1]; linhaLeg(cor, a === -Infinity ? 'até ' + NF(b, cc) : b === Infinity ? 'acima de ' + NF(a, cc) : NF(a, cc) + ' a ' + NF(b, cc), r.cont[k]); });
+    if (!TA) { linhaLeg(COR_SEMDADO, 'Sem dado', r.sd); const hp = hachura(g, 3); linhaLeg(hp, 'Oculto pelo IBGE (sigilo)', r.oc); }
     // camadas ativas
-    const ativas = CAMADAS.filter((cm) => st.cam[cm.id] && camDisponivel(cm) && !['tema', 'bSet', 'cUf', 'bNomes'].includes(cm.id));
+    const ativas = CAMADAS.filter((cm) => st.cam[cm.id] && camDisponivel(cm) && !['tema', 'bSet', 'cUf', 'bNomes'].includes(cm.id) && cm !== TA);
     if (ativas.length) { y += 10; g.font = `700 24px ${fam}`; g.fillStyle = '#0d2b3e'; g.fillText('Camadas', cx0, y + 20); y += 34; g.font = `500 21px ${fam}`; for (const cm of ativas.slice(0, 9)) { g.fillStyle = cm.cor || '#999'; g.fillRect(cx0, y + 4, 40, cm.rk ? 22 : 8); g.fillStyle = '#33413a'; y = quebra(g, `${cm.nome} (${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''})`, cx0 + 56, y + 20, cw - 56, 26) + 10; } }
     // norte
     const d = declAtual(); const ny = Math.max(y + 30, my + mh - 860); const nx = cx0 + 110;
@@ -1319,8 +1347,8 @@
     const fy = my + mh + 70; g.fillStyle = '#0d2b3e'; g.fillRect(M, fy - 8, WX - 2 * M, 3);
     g.font = `500 23px ${fam}`; g.fillStyle = '#33413a';
     const camF = ativas.filter((cm) => !['bDiv', 'bGrade', 'bUtm'].includes(cm.id)).map((cm) => `${cm.nome}: ${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''}`).join('; ');
-    let ty = quebra(g, `Fonte: ${i.fonte}, ${i.ano}.${i.nota ? ' ' + i.nota : ''}${camF ? ' Camadas: ' + camF + '.' : ''}`, M, fy + 30, WX - 2 * M, 30);
-    ty = quebra(g, `Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022 (simplificação topológica de 4 a 20 m). Coordenadas geográficas, SIRGAS 2000, com correção de aspecto pela latitude central.${FF && !r.semFundo ? ` Mapa de fundo: ${FF.fonte}; ladrilhos Web Mercator reprojetados para as coordenadas do mapa.` : ''}${notaFundo} Média municipal ponderada ${({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: '(soma)' })[i.pond] || 'pela população'}. "Sem dado" inclui setores sem moradores; "oculto" é o sigilo do IBGE.`, M, ty + 2, WX - 2 * M, 30);
+    let ty = quebra(g, TA ? `Fonte: ${TA.fonte}${TA.ano && TA.ano !== '—' ? ', ' + TA.ano : ''}.${TA.esc && TA.esc !== '—' ? ' Escala/resolução: ' + TA.esc + '.' : ''}${camF ? ' Camadas: ' + camF + '.' : ''}` : `Fonte: ${i.fonte}, ${i.ano}.${i.nota ? ' ' + i.nota : ''}${camF ? ' Camadas: ' + camF + '.' : ''}`, M, fy + 30, WX - 2 * M, 30);
+    ty = quebra(g, `Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022 (simplificação topológica de 4 a 20 m). Coordenadas geográficas, SIRGAS 2000, com correção de aspecto pela latitude central.${FF && !r.semFundo ? ` Mapa de fundo: ${FF.fonte}; ladrilhos Web Mercator reprojetados para as coordenadas do mapa.` : ''}${notaFundo}${TA ? '' : ` Média municipal ponderada ${({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: '(soma)' })[i.pond] || 'pela população'}. "Sem dado" inclui setores sem moradores; "oculto" é o sigilo do IBGE.`}`, M, ty + 2, WX - 2 * M, 30);
     g.fillStyle = '#0d2b3e'; g.font = `600 23px ${fam}`; quebra(g, `Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Interativo de São Paulo, ${dataBR}. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-sp/interativo`, M, ty + 6, WX - 2 * M, 30);
     return c;
   }
