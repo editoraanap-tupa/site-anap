@@ -1,0 +1,393 @@
+{
+ "titulo": "Estação seca – meses com chuva média abaixo de 60 mm (1998–2025)",
+ "fonte": "NOAA. CMORPH CDR v1.0, precipitação diária 0,25°, ajustada a pluviômetros, via AWS Open Data (s3://noaa-cdr-precip-cmorph-pds)",
+ "data": "1998–2025; processamento 2026-12-08",
+ "resolucao": "0,25° (≈ 28 km) interpolado para 1′ (≈ 1,8 km) só para exibição",
+ "nota": "Número de meses cuja chuva média mensal 1998–2025 fica abaixo de 60 mm (critério de mês seco de Köppen para clima tropical).",
+ "pct_area": {
+  "nenhum mês": 4.44,
+  "1 mês": 5.05,
+  "2 meses": 3.8,
+  "3 meses": 22.03,
+  "4 meses": 14.53,
+  "5 meses": 25.37,
+  "6 meses": 24.78,
+  "7 meses": 0.0,
+  "8 meses ou mais": 0.0
+ },
+ "id": "bSec",
+ "tipo": "PNG com paleta; índice 0 transparente",
+ "legenda": [
+  {
+   "valor": 1,
+   "classe": "nenhum mês",
+   "cor": "#f7fcf5"
+  },
+  {
+   "valor": 2,
+   "classe": "1 mês",
+   "cor": "#fff5d6"
+  },
+  {
+   "valor": 3,
+   "classe": "2 meses",
+   "cor": "#fee6a8"
+  },
+  {
+   "valor": 4,
+   "classe": "3 meses",
+   "cor": "#fdc87a"
+  },
+  {
+   "valor": 5,
+   "classe": "4 meses",
+   "cor": "#fca552"
+  },
+  {
+   "valor": 6,
+   "classe": "5 meses",
+   "cor": "#f07c2c"
+  },
+  {
+   "valor": 7,
+   "classe": "6 meses",
+   "cor": "#d4520f"
+  }
+ ],
+ "nota_grade": "Ladrilhos de 1°×1° em grade latitude/longitude (SIRGAS 2000 ≈ WGS84); nome = {lat sul}_{lon oeste}; bounds = [oeste, sul, leste, norte]; pixels fora do Estado de SP transparentes.",
+ "ladrilhos": [
+  {
+   "arquivo": "-26_-49.png",
+   "bounds": [
+    -49,
+    -26,
+    -48,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-26_-48.png",
+   "bounds": [
+    -48,
+    -26,
+    -47,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-25_-50.png",
+   "bounds": [
+    -50,
+    -25,
+    -49,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-49.png",
+   "bounds": [
+    -49,
+    -25,
+    -48,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-48.png",
+   "bounds": [
+    -48,
+    -25,
+    -47,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-47.png",
+   "bounds": [
+    -47,
+    -25,
+    -46,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-24_-50.png",
+   "bounds": [
+    -50,
+    -24,
+    -49,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-49.png",
+   "bounds": [
+    -49,
+    -24,
+    -48,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-48.png",
+   "bounds": [
+    -48,
+    -24,
+    -47,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-47.png",
+   "bounds": [
+    -47,
+    -24,
+    -46,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-46.png",
+   "bounds": [
+    -46,
+    -24,
+    -45,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-45.png",
+   "bounds": [
+    -45,
+    -24,
+    -44,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-23_-54.png",
+   "bounds": [
+    -54,
+    -23,
+    -53,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-53.png",
+   "bounds": [
+    -53,
+    -23,
+    -52,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-52.png",
+   "bounds": [
+    -52,
+    -23,
+    -51,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-51.png",
+   "bounds": [
+    -51,
+    -23,
+    -50,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-50.png",
+   "bounds": [
+    -50,
+    -23,
+    -49,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-49.png",
+   "bounds": [
+    -49,
+    -23,
+    -48,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-48.png",
+   "bounds": [
+    -48,
+    -23,
+    -47,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-47.png",
+   "bounds": [
+    -47,
+    -23,
+    -46,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-46.png",
+   "bounds": [
+    -46,
+    -23,
+    -45,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-45.png",
+   "bounds": [
+    -45,
+    -23,
+    -44,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-22_-53.png",
+   "bounds": [
+    -53,
+    -22,
+    -52,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-52.png",
+   "bounds": [
+    -52,
+    -22,
+    -51,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-51.png",
+   "bounds": [
+    -51,
+    -22,
+    -50,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-50.png",
+   "bounds": [
+    -50,
+    -22,
+    -49,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-49.png",
+   "bounds": [
+    -49,
+    -22,
+    -48,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-48.png",
+   "bounds": [
+    -48,
+    -22,
+    -47,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-47.png",
+   "bounds": [
+    -47,
+    -22,
+    -46,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-21_-52.png",
+   "bounds": [
+    -52,
+    -21,
+    -51,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-51.png",
+   "bounds": [
+    -51,
+    -21,
+    -50,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-50.png",
+   "bounds": [
+    -50,
+    -21,
+    -49,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-49.png",
+   "bounds": [
+    -49,
+    -21,
+    -48,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-48.png",
+   "bounds": [
+    -48,
+    -21,
+    -47,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-20_-51.png",
+   "bounds": [
+    -51,
+    -20,
+    -50,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-50.png",
+   "bounds": [
+    -50,
+    -20,
+    -49,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-48.png",
+   "bounds": [
+    -48,
+    -20,
+    -47,
+    -19
+   ]
+  }
+ ]
+}

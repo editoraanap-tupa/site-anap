@@ -113,12 +113,12 @@
 
 <main class="limite corpo" id="corpo" hidden>
   <aside class="lista" aria-label="Indicadores e camadas">
-    <div class="abas" role="tablist">
+    <input type="search" id="busca" class="lista-busca" placeholder="Buscar indicador ou camada…" aria-label="Buscar indicador ou camada" autocomplete="off">
+    <div class="chips" id="chips" aria-label="No mapa"></div>
+    <div class="abas" role="tablist" aria-label="Dados e camadas">
       <button type="button" role="tab" id="abaInd" aria-selected="true" aria-controls="lista">Dados</button>
       <button type="button" role="tab" id="abaCam" aria-selected="false" aria-controls="camadas">Camadas</button>
     </div>
-    <input type="search" id="busca" class="lista-busca" placeholder="Buscar indicador..." aria-label="Buscar indicador ou camada">
-    <div class="chips" id="chips" aria-label="Itens ativos"></div>
     <div id="lista" role="tabpanel" aria-labelledby="abaInd"></div>
     <div id="camadas" role="tabpanel" aria-labelledby="abaCam" hidden></div>
   </aside>
@@ -144,6 +144,7 @@
       <div class="coord" id="coord" aria-live="off"></div>
       <div class="loc" id="loc"><span>Localização</span><canvas id="cLoc" width="300" height="208" aria-hidden="true"></canvas></div>
       <div class="pop" id="pop" hidden></div>
+      <div class="atrib" id="atrib" hidden></div>
       <div class="carga" id="carga" hidden><div><div id="cargaT">Carregando…</div><progress id="cargaP" max="100" value="0"></progress></div></div>
     </div>
       <div class="mt-bar" id="mtBar" role="toolbar" aria-label="Ferramentas do mapa">
@@ -188,6 +189,9 @@
 
 <!-- ANALISAR -->
 <section class="limite pagina" id="pgAnalisar" hidden aria-live="polite"></section>
+
+<!-- FICHA DO MUNICÍPIO -->
+<section class="limite pagina" id="pgFicha" hidden aria-live="polite"></section>
 
 <!-- FONTES E MÉTODO -->
 <section class="limite pagina fontes" id="pgFontes" hidden>

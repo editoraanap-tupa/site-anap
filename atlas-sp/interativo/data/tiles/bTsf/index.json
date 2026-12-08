@@ -1,0 +1,397 @@
+{
+ "titulo": "Temperatura da superfície – mediana da estiagem 2026 (Landsat 8 e 9)",
+ "fonte": "U.S. GEOLOGICAL SURVEY. Landsat 8 e 9 OLI/TIRS, Coleção 2, Nível 2, temperatura de superfície (ST_B10) e máscara QA_PIXEL, via Microsoft Planetary Computer",
+ "data": "227 cenas de 01/08/2026 a 31/10/2026 (passagem ≈ 10h); processamento 2026-12-08",
+ "resolucao": "visão geral de 240 m de cada cena, reprojetada para 15″ (≈ 450 m); mediana pixel a pixel (mediana de 7 observações sem nuvem)",
+ "nota": "Temperatura da superfície (telhados, asfalto, solo, copas), não do ar. Mediana de datas diferentes conforme a órbita: pode haver leves emendas entre faixas de passagem. Escala de cor fixa para todo o estado (diferente dos PNGs municipais, que usam escala própria).",
+ "pct_area": {
+  "< 22 °C": 1.51,
+  "22 – 25 °C": 8.36,
+  "25 – 28 °C": 15.18,
+  "28 – 31 °C": 21.86,
+  "31 – 34 °C": 26.42,
+  "34 – 37 °C": 17.3,
+  "37 – 40 °C": 7.5,
+  "≥ 40 °C": 1.88
+ },
+ "id": "bTsf",
+ "tipo": "PNG com paleta; índice 0 transparente",
+ "legenda": [
+  {
+   "valor": 1,
+   "classe": "< 22 °C",
+   "cor": "#313695"
+  },
+  {
+   "valor": 2,
+   "classe": "22 – 25 °C",
+   "cor": "#4575b4"
+  },
+  {
+   "valor": 3,
+   "classe": "25 – 28 °C",
+   "cor": "#91bfdb"
+  },
+  {
+   "valor": 4,
+   "classe": "28 – 31 °C",
+   "cor": "#e0f3f8"
+  },
+  {
+   "valor": 5,
+   "classe": "31 – 34 °C",
+   "cor": "#fee090"
+  },
+  {
+   "valor": 6,
+   "classe": "34 – 37 °C",
+   "cor": "#fc8d59"
+  },
+  {
+   "valor": 7,
+   "classe": "37 – 40 °C",
+   "cor": "#d73027"
+  },
+  {
+   "valor": 8,
+   "classe": "≥ 40 °C",
+   "cor": "#7f0000"
+  }
+ ],
+ "nota_grade": "Ladrilhos de 1°×1° em grade latitude/longitude (SIRGAS 2000 ≈ WGS84); nome = {lat sul}_{lon oeste}; bounds = [oeste, sul, leste, norte]; pixels fora do Estado de SP transparentes.",
+ "ladrilhos": [
+  {
+   "arquivo": "-26_-49.png",
+   "bounds": [
+    -49,
+    -26,
+    -48,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-26_-48.png",
+   "bounds": [
+    -48,
+    -26,
+    -47,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-25_-50.png",
+   "bounds": [
+    -50,
+    -25,
+    -49,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-49.png",
+   "bounds": [
+    -49,
+    -25,
+    -48,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-48.png",
+   "bounds": [
+    -48,
+    -25,
+    -47,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-47.png",
+   "bounds": [
+    -47,
+    -25,
+    -46,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-24_-50.png",
+   "bounds": [
+    -50,
+    -24,
+    -49,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-49.png",
+   "bounds": [
+    -49,
+    -24,
+    -48,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-48.png",
+   "bounds": [
+    -48,
+    -24,
+    -47,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-47.png",
+   "bounds": [
+    -47,
+    -24,
+    -46,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-46.png",
+   "bounds": [
+    -46,
+    -24,
+    -45,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-45.png",
+   "bounds": [
+    -45,
+    -24,
+    -44,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-23_-54.png",
+   "bounds": [
+    -54,
+    -23,
+    -53,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-53.png",
+   "bounds": [
+    -53,
+    -23,
+    -52,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-52.png",
+   "bounds": [
+    -52,
+    -23,
+    -51,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-51.png",
+   "bounds": [
+    -51,
+    -23,
+    -50,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-50.png",
+   "bounds": [
+    -50,
+    -23,
+    -49,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-49.png",
+   "bounds": [
+    -49,
+    -23,
+    -48,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-48.png",
+   "bounds": [
+    -48,
+    -23,
+    -47,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-47.png",
+   "bounds": [
+    -47,
+    -23,
+    -46,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-46.png",
+   "bounds": [
+    -46,
+    -23,
+    -45,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-45.png",
+   "bounds": [
+    -45,
+    -23,
+    -44,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-22_-53.png",
+   "bounds": [
+    -53,
+    -22,
+    -52,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-52.png",
+   "bounds": [
+    -52,
+    -22,
+    -51,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-51.png",
+   "bounds": [
+    -51,
+    -22,
+    -50,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-50.png",
+   "bounds": [
+    -50,
+    -22,
+    -49,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-49.png",
+   "bounds": [
+    -49,
+    -22,
+    -48,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-48.png",
+   "bounds": [
+    -48,
+    -22,
+    -47,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-47.png",
+   "bounds": [
+    -47,
+    -22,
+    -46,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-21_-52.png",
+   "bounds": [
+    -52,
+    -21,
+    -51,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-51.png",
+   "bounds": [
+    -51,
+    -21,
+    -50,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-50.png",
+   "bounds": [
+    -50,
+    -21,
+    -49,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-49.png",
+   "bounds": [
+    -49,
+    -21,
+    -48,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-48.png",
+   "bounds": [
+    -48,
+    -21,
+    -47,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-20_-51.png",
+   "bounds": [
+    -51,
+    -20,
+    -50,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-50.png",
+   "bounds": [
+    -50,
+    -20,
+    -49,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-48.png",
+   "bounds": [
+    -48,
+    -20,
+    -47,
+    -19
+   ]
+  }
+ ]
+}

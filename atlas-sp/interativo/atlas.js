@@ -23,7 +23,7 @@
   const st = {
     painel: null, ind: null, mun: null, rec: null, foco: null, urb: false, classe: 'qui', vis: 'estado',
     cb: localStorage.getItem('atlasSP.cb') === '1', view: null, sel: null, cmpModo: 'dist', ord: { col: 'v', dir: -1 },
-    cam: {}, opa: {}, medir: null, loc: true, ferr: null, pins: []
+    cam: {}, opa: {}, medir: null, loc: true, ferr: null, pins: [], fundo: 'neutro'
   };
   const A = (window.ATLAS = { st });
 
@@ -128,11 +128,15 @@
     if (u.startsWith('R$')) return 'R$ ' + s;
     return s + ' ' + u.replace(/\s*\(.*\)$/, '');
   }
+  // nomes curtos (lista lateral e ficha do município); o nome completo fica no título e na legenda
+  const CURTO = { pop: 'População', dens: 'Densidade demográfica', cri: 'Crianças de 0 a 9 anos', ido: 'Pessoas de 60 anos ou mais', mor: 'Moradores por domicílio', purb: 'População em setores urbanos', var: 'Variação da população 2010–2022', ppa: 'População negra (preta + parda)', inc: 'Cor ou raça indígena', ind: 'Pessoas indígenas', qui: 'Pessoas quilombolas', rme: 'Rendimento médio do responsável', rmd: 'Rendimento mediano do responsável', alf: 'Analfabetismo (15 anos ou mais)', agu: 'Água da rede geral', agd: 'Água encanada dentro de casa', esg: 'Esgoto na rede geral ou pluvial', fos: 'Fossa séptica não ligada à rede', ade: 'Esgotamento adequado (Plansab)', pre: 'Esgoto precário', lix: 'Lixo coletado', ban: 'Sem banheiro de uso exclusivo', sies1: 'População com rede de esgoto (SINISA)', sies7: 'Esgoto coletado e tratado (SINISA)', pav: 'Via pavimentada no entorno', cal: 'Calçada no entorno', ram: 'Rampa para cadeirante no entorno', ilu: 'Iluminação pública no entorno', oni: 'Ponto de ônibus no entorno', bue: 'Bueiro ou boca de lobo no entorno', arb: 'Arborização no entorno', arbd: 'Arborização densa no entorno', fav: 'Favelas e comunidades urbanas', regic: 'Hierarquia urbana (REGIC)', dub: 'Distância à UBS', dho: 'Distância ao hospital ou UPA', des: 'Distância à escola', acubs: 'População a até 2 km de UBS', saubs: 'USF/UBS por 10 mil habitantes', saleit: 'Leitos SUS por mil habitantes', sadrsai: 'Internações por DRSAI', saresp: 'Internações respiratórias', sadeng: 'Dengue: casos prováveis', mbtmed: 'Tempo médio até o trabalho', mb1h: 'Mais de 1 hora até o trabalho', mbcol: 'Vão ao trabalho de transporte coletivo', mbati: 'Vão ao trabalho a pé ou de bicicleta', mbind: 'Vão ao trabalho de automóvel ou moto', ecpib: 'PIB municipal', ecpc: 'PIB por habitante', ecagr: 'Agropecuária no valor adicionado', ecind: 'Indústria no valor adicionado', ecser: 'Serviços no valor adicionado', ecadm: 'Administração pública no valor adicionado', uvilha: 'Ilha de calor relativa', tst: 'Temperatura de superfície', cveg: 'Cobertura vegetal', vhab: 'Vegetação por habitante', ndvi: 'NDVI médio', app: 'APP estimada', ina: 'Suscetibilidade alta a inundação', erv: 'Vulnerabilidade à erosão', amveg: 'Vegetação nativa', amvvar: 'Variação da vegetação nativa 1985–2025', amfoc: 'Focos de queimadas', amagr: 'Agricultura', ampas: 'Pastagem', amsil: 'Silvicultura', amurb: 'Área urbanizada', ivsa: 'Índice de vulnerabilidade socioambiental', ivse: 'IVSA do setor (escala estadual)' };
+  const nomeCurto = (i) => (i && (i.nome_curto || CURTO[i.id])) || (i && i.nome) || '';
+  const nomeLista = (i) => (i.nome.length > 44 ? nomeCurto(i) : i.nome);
   const tituloInd = (i) => { const u = String(i.unidade || '').replace(/\s*\((.*)\)/, ', $1'); return u && u !== 'classe' ? `${i.nome} (${u}), ${i.ano}` : `${i.nome}, ${i.ano}`; };
 
   // ---------------------------------------------------------------- Camadas
   const CAMADAS = [
-    { id: 'tema', g: 'Mapa temático', nome: 'Indicador ativo', fonte: 'ver legenda', ano: 'ano do indicador', esc: 'município ou setor censitário', on: true, op: 0.92, fixo: true },
+    { id: 'tema', g: 'Mapa temático', nome: 'Indicador por setor ou município', fonte: 'ver legenda', ano: 'ano do indicador', esc: 'município ou setor censitário', on: true, op: 0.92, fixo: true },
     { id: 'bDiv', g: 'Limites e territórios', nome: 'Divisa municipal', fonte: 'IBGE, malha municipal', ano: '2022', esc: '1:250.000', on: true, op: 1, cor: '#0d2b3e', fixo: true },
     { id: 'bSet', g: 'Limites e territórios', nome: 'Malha de setores censitários (contorno branco)', fonte: 'IBGE, malha de setores', ano: '2022', esc: 'setor, simplificação 4–20 m', on: true, op: 0.75, req: 'mun', cor: '#ffffff', fixo: true },
     { id: 'bDis', g: 'Limites e territórios', nome: 'Distritos', fonte: 'IBGE, malha de setores', ano: '2022', esc: 'setor', on: false, op: 1, req: 'mun', cor: '#6a1b9a', vet: 'distritos' },
@@ -151,7 +155,7 @@
     { id: 'bEro', g: 'Pressão ambiental', nome: 'Vulnerabilidade à erosão (Crepani)', fonte: 'Elaboração própria (IBGE BDiA, GLO-30)', ano: '2026', esc: '30 m (exibição ≈ 60 m)', on: false, op: 0.85, req: 'mun', rk: 'erosao' },
     { id: 'bHand', g: 'Água e meio ambiente', nome: 'Suscetibilidade a inundação (HAND, estimativa)', fonte: 'Elaboração própria (GLO-30, IBGE BC250)', ano: '2026', esc: '30 m (exibição ≈ 60 m)', on: false, op: 0.85, req: 'mun', rk: 'hand_mds' },
     { id: 'cUf', g: 'Referência e entorno', nome: 'Limites e nomes das UFs vizinhas (só contexto)', fonte: 'IBGE', ano: '2022', esc: '1:250.000', on: true, op: 1, cor: '#7d8a84' },
-    { id: 'bNomes', g: 'Referência e entorno', nome: 'Nomes dos municípios', fonte: 'IBGE', ano: '2022', esc: '—', on: true, op: 1 },
+    { id: 'bNomes', g: 'Nomes no mapa', nome: 'Nomes dos municípios', fonte: 'IBGE, malha municipal', ano: '2022', esc: '—', on: true, op: 1 },
     { id: 'bGrade', g: 'Referência e entorno', nome: 'Grade de coordenadas geográficas', fonte: 'calculada, SIRGAS 2000', ano: '—', esc: 'conforme o zoom', on: false, op: 0.8, cor: '#5c6f68' },
     { id: 'bUtm', g: 'Referência e entorno', nome: 'Grade UTM (quilômetros)', fonte: 'calculada, SIRGAS 2000 / UTM 22S e 23S', ano: '—', esc: '1 ou 2 km', on: false, op: 0.8, req: 'mun', cor: '#6d4c41', vet: 'utm' }
   ];
@@ -312,6 +316,8 @@
     if (MANI.camadas) { const ci = await jget(MANI.camadas); if (ci) registraCamadasB(ci); }
     if (MANI.series) jget(MANI.series).then((s) => { SERIES = s; A.SERIES = s; });
     A.MUN = MUN; A.MUNI = MUNI; A.IND = IND; A.CAT = CAT; A.RECORTES = RECORTES; A.NF = NF; A.fmtV = fmtV; A.esc = esc; A.paleta = paleta; A.classes = classes; A.ANALISES = ANALISES; A.wavg = wavgMun; A.UFS = UFS; A.O = O; A.declinacao = declinacao; A.baixaCSV = baixaCSV; A.carregaScript = carregaScript; A.VENDOR = VENDOR; A.REG = REG; A.tituloInd = tituloInd;
+    A.valMun = valMun; A.nomeCurto = nomeCurto; A.pacoteLeve = pacoteLeve; A.BB_SP = BB_SP; A.gms = gms; A.norm = norm; A.dataBR = dataBR; A.aneis = aneis; A.bbPolys = bbPolys; A.dentro = dentro; A.isNum = isNum; A.PAINEIS = PAINEIS;
+    A.EST = (ctx.est.features || []).map((f) => { const pl = aneis(f.geometry); return { s: f.properties.s, n: f.properties.n, pl, bb: bbPolys(pl) }; });
     montaKPIs(); montaPortal(); montaMenuAnalisar(); montaFontes();
     $('#btCb').setAttribute('aria-pressed', st.cb);
     ligaEventos();
@@ -390,7 +396,7 @@
     }).join('');
   }
   function montaMenuAnalisar() {
-    $('#subAnalisar').innerHTML = ANALISES.map((a) => `<button type="button" role="menuitem" data-pg="an-${a.id}">${esc(a.t)}<small>${esc(a.s)}</small></button>`).join('');
+    $('#subAnalisar').innerHTML = `<button type="button" role="menuitem" data-pg="ficha">Ficha do município<small>Uma página com mapas de localização, indicadores e posição no estado</small></button>` + ANALISES.map((a) => `<button type="button" role="menuitem" data-pg="an-${a.id}">${esc(a.t)}<small>${esc(a.s)}</small></button>`).join('');
   }
   function montaFontes() {
     const F = window.FONTES_ATLAS || { bases: [], notas: [] };
@@ -406,13 +412,20 @@
     $('#portal').hidden = pg !== 'inicio';
     const mapa = pg === 'mapa';
     $('#barra').hidden = !mapa; $('#corpo').hidden = !mapa; $('#faixaWrap').hidden = !mapa || !st.painel;
-    $('#pgAnalisar').hidden = !pg.startsWith('an-'); $('#pgFontes').hidden = pg !== 'fontes'; $('#pgCreditos').hidden = pg !== 'creditos';
+    $('#pgAnalisar').hidden = !pg.startsWith('an-'); $('#pgFicha').hidden = !pg.startsWith('ficha'); $('#pgFontes').hidden = pg !== 'fontes'; $('#pgCreditos').hidden = pg !== 'creditos';
     $$('#navPg .nav-t').forEach((b) => b.removeAttribute('aria-current'));
-    const alvo = pg.startsWith('an-') ? $('[data-grupo=analisar]') : (pg === 'fontes' || pg === 'creditos') ? $('[data-grupo=sobre]') : $(`#navPg .nav-t[data-pg="${pg}"]`);
+    const alvo = pg.startsWith('an-') || pg.startsWith('ficha') ? $('[data-grupo=analisar]') : (pg === 'fontes' || pg === 'creditos') ? $('[data-grupo=sobre]') : $(`#navPg .nav-t[data-pg="${pg}"]`);
     if (alvo) alvo.setAttribute('aria-current', 'page');
     fechaMenus();
     if (mapa) { ajusta(); if (!st.view) enquadra(alvoBB()); requestAnimationFrame(() => { ajusta(); agenda(true); }); }
     if (pg.startsWith('an-')) abreAnalise(pg.slice(3));
+    if (pg.startsWith('ficha')) abreFichaMun(pg.slice(6));
+  }
+  async function abreFichaMun(cod) {
+    const box = $('#pgFicha');
+    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
+    const c = MUNI[cod] ? cod : st.mun || (st.sel && st.sel.tipo === 'mun' ? st.sel.f.c : null) || '3555000';
+    window.FICHA_MUN.render(box, A, c);
   }
   async function abreAnalise(id) {
     const box = $('#pgAnalisar');
@@ -423,6 +436,7 @@
 
   function abrePainel(id, semMostrar) {
     const p = PAINEIS.find((x) => x.id === id) || PAINEIS.find((x) => x.id === 'tudo');
+    if (abrePainel.ult !== p.id) { abertosD.clear(); indAberto = null; abrePainel.ult = p.id; }
     st.painel = p.id === 'tudo' ? null : p;
     if (!st.ind || !indsPainel().some((i) => i.id === st.ind)) st.ind = (p.ini && IND[p.ini]) ? p.ini : (indsPainel()[0] || CAT.inds[0]).id;
     // camadas do painel: liga as principais ao entrar
@@ -433,41 +447,149 @@
     if (!semMostrar) mostra('mapa');
   }
 
-  // ---------------------------------------------------------------- Lista de indicadores (aba Dados)
-  function montaLista() {
-    const q = norm($('#busca').value); const grupos = {};
-    const lista = indsPainel().filter((i) => !q || norm(i.nome + ' ' + i.grupo + ' ' + i.fonte).includes(q));
-    lista.forEach((i) => (grupos[i.grupo] ||= []).push(i));
-    const cores = ['#234a9c', '#1f78b4', '#c2410c', '#6a1b9a', '#00838f', '#2e7d32', '#8d6e00', '#c62828', '#37474f', '#5d7f2a'];
-    $('#lista').innerHTML = Object.entries(grupos).map(([g, l], k) => `<details class="eixo" open style="--c:${cores[k % cores.length]}"><summary>${esc(g)} <span class="peq">${l.length}</span></summary>` +
-      l.map((i) => `<button type="button" class="ind" data-id="${i.id}" aria-pressed="${i.id === st.ind}">${esc(i.nome)}<span class="niv${i.nivel === 'setor' ? ' s' : ''}">${i.nivel === 'setor' ? 'setor' : 'município'}</span><small>${esc(i.unidade)} · ${esc(i.fonte)}, ${esc(i.ano)}</small></button>`).join('') + '</details>').join('') || '<p class="peq">Nenhum indicador encontrado.</p>';
-    montaChips();
+  // ---------------------------------------------------------------- Lista de indicadores (aba Dados): acordeão em dois níveis, como no Atlas de MT
+  const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const XIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  // subgrupos do Censo 2022 (indicadores cuja fonte é o Censo) e grupos de primeiro nível das demais fontes
+  const CENSO_SUB = { 'Demografia': ['Demografia', '#5774b4'], 'Cor ou raça e povos': ['Cor ou raça e povos', '#8e6bb8'], 'Renda e educação': ['Renda e alfabetização', '#f08a24'], 'Saneamento': ['Saneamento', '#d93025'], 'Entorno urbano': ['Entorno urbano', '#2e8b57'], 'Território': ['Favelas e comunidades urbanas', '#c2410c'] };
+  const TOPO_G = { 'Saneamento': ['Saneamento por município (SINISA)', '#1f78b4'], 'Acesso a serviços': ['Acesso a serviços', '#6a1b9a'], 'Saúde': ['Saúde', '#c62828'], 'Mobilidade': ['Mobilidade urbana', '#c2410c'], 'Economia': ['Economia', '#8d6e00'], 'Ambiência urbana': ['Calor e vegetação urbana', '#e6550d'], 'Meio ambiente': ['Meio ambiente e riscos', '#5d7f2a'], 'Território': ['Cidades e rede urbana', '#00838f'], 'Síntese': ['Índice composto', '#37474f'] };
+  function grupoDe(i) {
+    if (CENSO_SUB[i.grupo] && /Censo( Demogr[aá]fico)? 2022/i.test(i.fonte || '')) return { top: ['censo', 'Censo 2022', '#0d2b3e'], sub: ['censo/' + i.grupo, ...CENSO_SUB[i.grupo]] };
+    if (i.grupo === 'Meio ambiente' && /MapBiomas/i.test(i.fonte || '')) return { top: ['g/cob', 'Cobertura e uso da terra', '#2e7d32'] };
+    const t = TOPO_G[i.grupo]; if (t) return { top: ['g/' + i.grupo, ...t] };
+    const p = PAINEIS && Array.isArray(i.painel) && PAINEIS.find((x) => x.id === i.painel[0]);
+    return { top: ['g/' + i.grupo, i.grupo, (p && p.cor) || '#546e7a'] };
   }
+  function arvoreDados(lista) {
+    const tops = new Map();
+    for (const i of lista) {
+      const g = grupoDe(i); let t = tops.get(g.top[0]); if (!t) tops.set(g.top[0], (t = { k: g.top[0], t: g.top[1], cor: g.top[2], subs: new Map(), inds: [] }));
+      if (g.sub) { let s2 = t.subs.get(g.sub[0]); if (!s2) t.subs.set(g.sub[0], (s2 = { k: g.sub[0], t: g.sub[1], cor: g.sub[2], inds: [] })); s2.inds.push(i); } else t.inds.push(i);
+    }
+    return [...tops.values()].sort((a, b) => (b.k === 'censo') - (a.k === 'censo'));
+  }
+  const abertosD = new Set(); let indAberto = null;
+  const idsGrupo = (g) => g.inds.map((i) => i.id).concat(g.subs ? [...g.subs.values()].flatMap((s2) => s2.inds.map((i) => i.id)) : []);
+  function itemInd(i) {
+    const tit = `${i.nome} (${i.unidade}). Fonte: ${i.fonte}, ${i.ano}. ${i.nivel === 'setor' ? 'Disponível por setor censitário e por município.' : 'Disponível só por município.'}`;
+    return `<button type="button" class="ind" data-id="${i.id}" aria-pressed="${i.id === st.ind}" title="${esc(tit)}"><span>${esc(nomeLista(i))}</span><em class="niv${i.nivel === 'setor' ? ' s' : ''}" aria-label="${i.nivel === 'setor' ? 'por setor censitário' : 'só por município'}">${i.nivel === 'setor' ? 'setor' : 'município'}</em></button>`;
+  }
+  function htmlGrupo(g, nivel, q, ativoNome, cont) {
+    const ids = idsGrupo(g); const ativo = ids.includes(st.ind); const aberto = q ? true : abertosD.has(g.k);
+    let corpo = g.subs ? [...g.subs.values()].map((s2) => htmlGrupo(s2, 2, q, ativoNome)).join('') : '';
+    corpo += g.inds.map(itemInd).join('');
+    const sub = ativo ? `<small>${esc(ativoNome)}</small>` : cont ? `<small>${cont}</small>` : '';
+    return `<div class="gr n${nivel}${ativo ? ' ativo' : ''}" style="--c:${g.cor}"><button type="button" class="gr-cab" data-gr="${esc(g.k)}" aria-expanded="${aberto}"><i class="q" aria-hidden="true"></i><span class="gr-t"><b>${esc(g.t)}</b>${sub}</span>${CHEV}</button><div class="gr-corpo"${aberto ? '' : ' hidden'}>${corpo}</div></div>`;
+  }
+  function montaLista() {
+    const q = norm($('#busca').value);
+    const lista = indsPainel().filter((i) => !q || norm(i.nome + ' ' + nomeCurto(i) + ' ' + i.grupo + ' ' + i.fonte).includes(q));
+    const arv = arvoreDados(lista);
+    // ao trocar de indicador, abre o grupo (e o subgrupo) que o contém
+    if (st.ind !== indAberto) { indAberto = st.ind; for (const g of arvoreDados(indsPainel())) { if (!idsGrupo(g).includes(st.ind)) continue; abertosD.add(g.k); for (const s2 of g.subs.values()) if (s2.inds.some((i) => i.id === st.ind)) abertosD.add(s2.k); } }
+    const ai = IND[st.ind]; const an = ai ? nomeLista(ai) : '';
+    $('#lista').innerHTML = arv.map((g) => htmlGrupo(g, 1, q, an)).join('') || `<p class="peq vazio">Nenhum indicador encontrado.${q && contaCamadas(q) ? ` <button type="button" class="lnk" data-aba="cam">Ver ${contaCamadas(q)} camada(s) →</button>` : ''}</p>`;
+    $('#lista').dataset.n = lista.length;
+    montaChips(); contagemAbas();
+  }
+  function contagemAbas() {
+    const q = norm($('#busca').value);
+    const nD = q ? +($('#lista').dataset.n || 0) : null, nC = q ? contaCamadas(q) : null;
+    $('#abaInd').innerHTML = 'Dados' + (q ? ` <span class="n">${nD}</span>` : ''); $('#abaCam').innerHTML = 'Camadas' + (q ? ` <span class="n">${nC}</span>` : '');
+  }
+  const FUNDO_IDS = ['neutro', 'osm', 'carto'];
+  function rotTema() { const i = IND[st.ind]; return st.mun && PK && PK.cod === st.mun && i && i.nivel === 'setor' ? 'Indicador por setor' : 'Indicador por município'; }
   function montaChips() {
     const ch = [];
-    const i = IND[st.ind]; if (i) ch.push(['ind', i.nome]);
+    const i = IND[st.ind]; if (i) ch.push(['ind', nomeLista(i)]);
+    if (st.cam.tema) ch.push(['cam:tema', rotTema()]);
     if (st.mun) ch.push(['mun', MUNI[st.mun].n]); else if (st.rec) ch.push(['rec', st.rec.nome]);
     if (st.foco) ch.push(['foco', st.foco.nome]);
     if (st.urb) ch.push(['urb', 'Só área urbana']);
     if (st.classe === 'igu') ch.push(['classe', 'Intervalos iguais']);
-    CAMADAS.filter((c) => st.cam[c.id] && !c.fixo && !['cUf', 'bNomes'].includes(c.id)).forEach((c) => ch.push(['cam:' + c.id, c.nome]));
-    $('#chips').innerHTML = ch.map(([k, t]) => `<span class="chip">${esc(t)}${k === 'ind' ? '' : `<button type="button" data-chip="${k}" aria-label="Remover ${esc(t)}">×</button>`}</span>`).join('');
+    CAMADAS.filter((c) => c.id !== 'tema' && st.cam[c.id] && camDisponivel(c) && !['cUf', 'bNomes', 'bSet'].includes(c.id)).forEach((c) => ch.push(['cam:' + c.id, nomeCam(c)]));
+    if (st.fundo !== 'neutro' && FUNDOS[st.fundo]) ch.push(['fundo', FUNDOS[st.fundo].curto]);
+    $('#chips').innerHTML = '<span class="chips-t">No mapa</span>' + ch.map(([k, t]) => `<span class="chip${k === 'ind' ? ' ind-c' : ''}">${esc(t)}${k === 'ind' ? '' : `<button type="button" data-chip="${k}" aria-label="Remover ${esc(t)}" title="Remover do mapa">${XIS}</button>`}</span>`).join('');
   }
 
-  // ---------------------------------------------------------------- Camadas (aba Camadas)
   function camDisponivel(c) { if (c.req === 'mun') return !!st.mun; if (c.req === 'recortes') return RECORTES.length > 0; return true; }
+  // ---------------------------------------------------------------- Camadas (aba Camadas): grupos recolhíveis, mapa temático por rádio, fundo
+  const ORDEM_G = ['Mapa temático', 'Limites e territórios', 'Água e meio ambiente', 'Vegetação e uso', 'Biodiversidade', 'Meio físico', 'Clima', 'Pressão ambiental', 'Ruas e transporte', 'Infraestrutura e produção', 'Patrimônio', 'Relevo', 'Nomes no mapa', 'Referência e entorno', 'Fundo e imagem'];
+  const ordG = (g) => { const k = ORDEM_G.indexOf(g); return k < 0 ? ORDEM_G.length - 1.5 : k; };
+  const TEMATICOS = new Set(['bNdvi', 'bVeg', 'bEro', 'bDec', 'bHand', 'bTst', 'bSolm', 'bSol', 'bGeo', 'bGeom', 'bBio', 'bIbg', 'bFoc']);
+  // mapa temático = imagem ou polígonos que cobrem o território com classes de cor (um por vez, no lugar do indicador)
+  function ehTematico(c) {
+    if (c.id === 'tema' || TEMATICOS.has(c.id)) return true; if (c.id === 'bCur' || c.id === 'bRel') return false;
+    const e = (c.b && c.b.estilo) || {}; const tp = String(c.tipo || '');
+    if (/raster|ladrilho/.test(tp) && e.mistura !== 'multiply' && !/terrarium|altitude/i.test(tp)) return true;
+    if (c.b && /propriedade cor/.test(String(e.preenchimento || '')) && (c.legenda || []).length > 2) return true;
+    return false;
+  }
+  const RAMPA = { tema: null, bTst: ['#313695', '#74add1', '#ffffbf', '#f46d43', '#a50026'], bSolm: ['#b5651d', '#e0b36b', '#c8a2c8', '#8c6d31'], bFoc: ['#fee5d9', '#fcae91', '#fb6a4a', '#cb181d'] };
+  function rampa(c) {
+    let cores = c.id === 'tema' ? paleta(IND[st.ind]) : RAMPA[c.id] || (Array.isArray(c.legenda) ? c.legenda.map((l) => l.cor || l.color).filter(Boolean) : []);
+    if (!cores || cores.length < 2) return '';
+    if (cores.length > 7) { const n = cores.length; cores = [0, 1, 2, 3, 4, 5].map((k) => cores[Math.round(k * (n - 1) / 5)]); }
+    return `<span class="ramp" aria-hidden="true" style="background:linear-gradient(90deg,${cores.join(',')})"></span>`;
+  }
+  const nomeCam = (c) => c.id === 'tema' ? rotTema() : String(c.nome || c.id).replace(/\s*\((contorno branco|só contexto)\)/, '');
+  // linha curta de fonte (a referência completa fica no título, na legenda e em Fontes e método)
+  function fonteCam(c) {
+    if (c.id === 'tema') return 'cores do indicador escolhido na aba Dados';
+    let f = String(c.fonte || '').replace(/\s*\([^)]*\)/g, '').replace(/^EUROPEAN SPACE AGENCY\.?/i, 'ESA,').replace(/^INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA/i, 'IBGE').split(/\s+[–—]\s+|;\s*|:\s+/)[0].replace(/[,.\s]+$/, '');
+    if (f.length > 46) { const k = f.lastIndexOf(' ', 44); f = f.slice(0, k > 20 ? k : 44).replace(/[,.\s]+$/, '') + '…'; }
+    let a = c.ano && c.ano !== '—' ? String(c.ano) : ''; a = a.replace(/^(\d{4})-\d{2}-\d{2}$/, '$1').replace(/\d{2}\/\d{2}\/(\d{4})/g, '$1').replace(/\s*\(.*\)$/, '');
+    if (a.length > 24) a = '';
+    return f + (a && !f.includes(a) ? ', ' + a : '');
+  }
+  const abertosC = new Set(['Mapa temático', 'Limites e territórios', 'Fundo e imagem']);
+  function camsFiltradas(q) { return camsPainel().filter((c) => !q || norm(c.nome + ' ' + c.g + ' ' + c.fonte).includes(q)); }
+  function contaCamadas(q) { return camsFiltradas(q).length + FUNDO_IDS.filter((k) => k !== 'neutro' && norm(FUNDOS[k].nome + ' fundo imagem mapa base ruas').includes(q)).length; }
+  function tematicoAtivo() { const c = CAMADAS.find((x) => x.id !== 'tema' && ehTematico(x) && st.cam[x.id] && camDisponivel(x)); return c ? c.id : st.cam.tema ? 'tema' : null; }
+  function escolheTematico(id) { CAMADAS.forEach((c) => { if (ehTematico(c) && c.id !== 'tema') st.cam[c.id] = c.id === id; }); st.cam.tema = id === 'tema'; }
+  function opacHtml(c) { return `<div class="opac"><span>Intensidade</span><input type="range" min="10" max="100" value="${Math.round(st.opa[c.id] * 100)}" data-opa="${c.id}" aria-label="Intensidade de ${esc(nomeCam(c))}"><span>${Math.round(st.opa[c.id] * 100)}%</span></div>`; }
+  function grupoCam(g, corpo, nAtivas) {
+    const aberto = norm($('#busca').value) ? true : abertosC.has(g);
+    return `<div class="gr n1" style="--c:${GRUPO_COR[g] || '#546e7a'}"><button type="button" class="gr-cab" data-grc="${esc(g)}" aria-expanded="${aberto}"><i class="q" aria-hidden="true"></i><span class="gr-t"><b>${esc(g)}</b>${nAtivas ? `<small>${nAtivas} ativa${nAtivas > 1 ? 's' : ''}</small>` : ''}</span>${CHEV}</button><div class="gr-corpo"${aberto ? '' : ' hidden'}>${corpo}</div></div>`;
+  }
   function montaCamadas() {
-    const q = norm($('#busca').value); const porG = {};
-    camsPainel().filter((c) => !q || norm(c.nome + ' ' + c.g + ' ' + c.fonte).includes(q)).forEach((c) => (porG[c.g] ||= []).push(c));
-    let h = Object.entries(porG).map(([g, l]) => `<details class="eixo" open style="--c:${GRUPO_COR[g] || '#546e7a'}"><summary>${esc(g)}</summary>` + l.map((c) => {
-      const ok = camDisponivel(c), on = !!st.cam[c.id];
-      const sw = c.cor ? `<span class="sw" style="background:${c.cor}"></span>` : '';
-      const aviso = ok ? '' : c.req === 'mun' ? ' · disponível ao escolher um município' : ' · recortes legais em preparação';
-      return `<div class="cam${ok ? '' : ' inativa'}"><input type="checkbox" id="cam_${c.id}" data-cam="${c.id}" ${on ? 'checked' : ''} ${ok ? '' : 'disabled'} ${c.id === 'tema' ? '' : ''}><label for="cam_${c.id}">${sw}${esc(c.nome)}<small>${esc(c.fonte)} · ${esc(c.ano)} · ${esc(c.esc)}${aviso}</small></label>` +
-        (on && ok ? `<div class="opac"><span>Intensidade</span><input type="range" min="10" max="100" value="${Math.round(st.opa[c.id] * 100)}" data-opa="${c.id}" aria-label="Intensidade de ${esc(c.nome)}"><span>${Math.round(st.opa[c.id] * 100)}%</span></div>` : '') + '</div>';
-    }).join('') + '</details>').join('');
-    h += `<button type="button" class="btn restaura" id="btRestaura">Restaurar intensidades</button><p class="peq">Imagem de satélite CBERS-4A não incluída nesta edição. Camadas marcadas como estimativa não substituem levantamento oficial ou de campo.</p>`;
-    $('#camadas').innerHTML = h;
+    const q = norm($('#busca').value); const lista = camsFiltradas(q);
+    const tem = lista.filter(ehTematico).sort((a, b) => (a.id === 'tema' ? -1 : b.id === 'tema' ? 1 : ordG(a.g) - ordG(b.g)));
+    const porG = {}; lista.filter((c) => !ehTematico(c)).forEach((c) => (porG[c.g] ||= []).push(c));
+    const atv = tematicoAtivo(); let h = '';
+    // mapa temático (rádio)
+    if (tem.length) {
+      let corpo = '', gAnt = null;
+      for (const c of tem) {
+        if (c.id !== 'tema' && c.g !== gAnt) { gAnt = c.g; corpo += `<div class="tm-g">${esc(c.g)}</div>`; }
+        const ok = camDisponivel(c), on = atv === c.id;
+        const aviso = ok ? '' : c.req === 'mun' ? ' · escolha um município' : '';
+        corpo += `<label class="tm${on ? ' on' : ''}${ok ? '' : ' inativa'}" title="${esc(`${c.nome}. Fonte: ${c.fonte}${c.ano && c.ano !== '—' ? ', ' + c.ano : ''}${c.esc && c.esc !== '—' ? '. Escala: ' + c.esc : ''}`)}"><input type="radio" name="tematico" value="${c.id}"${on ? ' checked' : ''}${ok ? '' : ' disabled'}><span class="tm-t"><b>${esc(nomeCam(c))}</b><small>${esc(fonteCam(c))}${aviso}</small></span>${rampa(c)}</label>` + (on && ok ? opacHtml(c) : '');
+      }
+      h += grupoCam('Mapa temático', corpo, atv ? 1 : 0);
+    }
+    // grupos com caixas de seleção
+    for (const g of Object.keys(porG).sort((a, b) => ordG(a) - ordG(b))) {
+      const l = porG[g]; let n = 0;
+      const corpo = l.map((c) => {
+        const ok = camDisponivel(c), on = !!st.cam[c.id] && ok; if (on) n++;
+        const aviso = ok ? '' : c.req === 'mun' ? ' · escolha um município' : ' · em preparação';
+        return `<div class="cam${ok ? '' : ' inativa'}" title="${esc(`${c.nome}. Fonte: ${c.fonte}${c.ano && c.ano !== '—' ? ', ' + c.ano : ''}${c.esc && c.esc !== '—' ? '. Escala: ' + c.esc : ''}`)}"><input type="checkbox" id="cam_${c.id}" data-cam="${c.id}"${on ? ' checked' : ''}${ok ? '' : ' disabled'}><label for="cam_${c.id}">${esc(nomeCam(c))}<small>${esc(fonteCam(c))}${aviso}</small></label>${on && c.id !== 'bNomes' ? opacHtml(c) : ''}</div>`;
+      }).join('');
+      if (g === 'Fundo e imagem') continue; // vai junto com os fundos, abaixo
+      h += grupoCam(g, corpo, n);
+    }
+    // fundo e imagem: fundo neutro ou mapa de ruas em ladrilhos (Web Mercator reprojetado)
+    const fundos = FUNDO_IDS.filter((k) => !q || k === st.fundo || norm(FUNDOS[k].nome + ' fundo imagem mapa base ruas').includes(q));
+    if (fundos.length || porG['Fundo e imagem']) {
+      let corpo = fundos.map((k) => { const F = FUNDOS[k]; return `<label class="rad"><input type="radio" name="fundo" value="${k}"${st.fundo === k ? ' checked' : ''}><span>${esc(F.nome)}<small>${esc(F.desc)}</small></span></label>`; }).join('');
+      if (st.fundo !== 'neutro') corpo += `<p class="peq nota-f">O indicador fica mais transparente para as ruas aparecerem; ajuste a intensidade em <b>Mapa temático</b>. Sem imagens de satélite.</p>`;
+      (porG['Fundo e imagem'] || []).forEach((c) => { const on = !!st.cam[c.id]; corpo += `<div class="cam"><input type="checkbox" id="cam_${c.id}" data-cam="${c.id}"${on ? ' checked' : ''}><label for="cam_${c.id}">${esc(nomeCam(c))}<small>${esc(fonteCam(c))}</small></label>${on ? opacHtml(c) : ''}</div>`; });
+      h += grupoCam('Fundo e imagem', corpo, 1 + (porG['Fundo e imagem'] || []).filter((c) => st.cam[c.id]).length);
+    }
+    if (!h) h = `<p class="peq vazio">Nenhuma camada encontrada.${q && +($('#lista').dataset.n || 0) ? ` <button type="button" class="lnk" data-aba="ind">Ver ${$('#lista').dataset.n} indicador(es) →</button>` : ''}</p>`;
+    h += `<div class="cam-pe"><button type="button" class="btn restaura" id="btRestaura">Restaurar intensidades</button><p class="peq">Passe o mouse sobre uma camada para ver fonte, ano e escala. Camadas marcadas como estimativa não substituem levantamento oficial ou de campo.</p></div>`;
+    $('#camadas').innerHTML = h; contagemAbas();
   }
 
   // ---------------------------------------------------------------- Pacote do município (setores e camadas)
@@ -517,6 +639,15 @@
     // mantém em memória só os pacotes pequenos e o atual
     PKC.set(cod, pk); for (const [c, p] of PKC) if (c !== cod && (p.feats.length > 4000 || PKC.size > 6)) PKC.delete(c);
     return pk;
+  }
+  // pacote só com a geometria e as propriedades dos setores (ficha do município); reaproveita o pacote já aberto no mapa
+  const PKL = new Map();
+  function pacoteLeve(cod) {
+    if (PKC.has(cod)) { const p = PKC.get(cod); return Promise.resolve({ meta: p.meta, feats: p.feats }); }
+    if (PKL.has(cod)) return PKL.get(cod);
+    const pr = baixaPacote(cod).then((P) => ({ meta: P.meta || {}, feats: P.v.setores.features.map((f) => { const pl = aneis(f.geometry); return pl.length ? { p: f.properties || {}, pl, bb: bbPolys(pl) } : null; }).filter(Boolean) }));
+    PKL.set(cod, pr); pr.catch(() => PKL.delete(cod)); if (PKL.size > 4) PKL.delete(PKL.keys().next().value);
+    return pr;
   }
   function criaGrade(feats, bb) {
     const n = Math.max(8, Math.min(120, Math.round(Math.sqrt(feats.length) * 1.2))); const dx = (bb[2] - bb[0]) / n || 1, dy = (bb[3] - bb[1]) / n || 1; const cel = new Map();
@@ -586,6 +717,88 @@
   // ---------------------------------------------------------------- Padrão hachurado (oculto pelo IBGE)
   function hachura(c, u) { const t = document.createElement('canvas'); const n = Math.max(4, Math.round(6 * u)); t.width = t.height = n; const g = t.getContext('2d'); g.fillStyle = '#efe6cf'; g.fillRect(0, 0, n, n); g.strokeStyle = '#a89462'; g.lineWidth = Math.max(1, u); g.beginPath(); g.moveTo(-1, n + 1); g.lineTo(n + 1, -1); g.stroke(); return c.createPattern(t, 'repeat'); }
 
+  // ---------------------------------------------------------------- Mapa de fundo em ladrilhos (OpenStreetMap, CARTO)
+  // Os ladrilhos vêm em Web Mercator (EPSG:3857); o motor desenha em coordenadas geográficas com correção de aspecto
+  // (x linear na longitude, y linear na latitude). A longitude é linear nos dois sistemas; a latitude não. Por isso o
+  // mosaico de ladrilhos é redesenhado em faixas horizontais finas, cada uma posicionada pela latitude exata das suas bordas.
+  const FUNDOS = {
+    neutro: { nome: 'Fundo neutro', curto: 'Fundo neutro', desc: 'cor única, sem imagem' },
+    osm: { nome: 'Mapa de ruas (OpenStreetMap)', curto: 'Mapa de ruas (OSM)', desc: '© colaboradores do OpenStreetMap · ODbL', max: 19, ret: false,
+      url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+      atrib: '© colaboradores do OpenStreetMap', atribHtml: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>',
+      fonte: 'OpenStreetMap, ladrilhos padrão (dados © colaboradores do OpenStreetMap, licença ODbL)' },
+    carto: { nome: 'Mapa de ruas claro (CARTO)', curto: 'Mapa de ruas claro (CARTO)', desc: '© CARTO · dados © colaboradores do OpenStreetMap', max: 20, ret: true,
+      url: (z, x, y, r2) => `https://${'abcd'[(x + y) % 4]}.basemaps.cartocdn.com/light_all/${z}/${x}/${y}${r2 ? '@2x' : ''}.png`,
+      atrib: '© colaboradores do OpenStreetMap · © CARTO', atribHtml: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
+      fonte: 'CARTO, estilo Positron (light_all; © CARTO, dados © colaboradores do OpenStreetMap, ODbL)' }
+  };
+  const fundoAtivo = () => (st.fundo !== 'neutro' && FUNDOS[st.fundo]) || null;
+  const TILES = new Map(); // url -> {img, ok, erro}
+  function ladrilho(url) {
+    let t = TILES.get(url); if (t) return t;
+    const img = new Image(); img.crossOrigin = 'anonymous'; img.decoding = 'async';
+    t = { img, ok: false, erro: false }; TILES.set(url, t);
+    img.onload = () => { t.ok = true; agenda(true); }; img.onerror = () => { t.erro = true; };
+    img.src = url;
+    if (TILES.size > 900) for (const [k, x] of TILES) { if (TILES.size <= 700) break; if (x !== t) TILES.delete(k); }
+    return t;
+  }
+  const LATMAX = 85.0511;
+  const mercY = (lat) => { const s = Math.sin(Math.max(-LATMAX, Math.min(LATMAX, lat)) * Math.PI / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); }; // 0 (norte) a 1 (sul)
+  const mercLat = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180 / Math.PI;
+  // plano: nível de zoom e ladrilhos que cobrem a vista r (exportação usa um nível a mais, para nitidez na impressão)
+  function planoFundo(r, F) {
+    const v = r.v; const vb = viewBB(v, r.W, r.H); const r2 = !!(F.ret && r.u >= 1.5);
+    let z = Math.round(Math.log2(v.k * v.s * 360 / 256)) + (r.exp && !r2 ? 1 : 0); z = Math.max(1, Math.min(F.max, z));
+    for (;;) {
+      const n = 2 ** z; const cl = (a) => Math.max(0, Math.min(n - 1, a));
+      const x0 = cl(Math.floor((vb[0] + 180) / 360 * n)), x1 = cl(Math.floor((vb[2] + 180) / 360 * n)), y0 = cl(Math.floor(mercY(vb[3]) * n)), y1 = cl(Math.floor(mercY(vb[1]) * n));
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) > 160 && z > 1) { z--; continue; }
+      const lista = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) lista.push({ x, y, url: F.url(z, x, y, r2) });
+      return { z, n, x0, x1, y0, y1, r2, ts: r2 ? 512 : 256, lista };
+    }
+  }
+  let mosaico = null;
+  function desenhaFundo(r, F) {
+    const pl = planoFundo(r, F); const { z, n, x0, x1, y0, y1, ts } = pl; const c = r.ctx, v = r.v;
+    const Wm = (x1 - x0 + 1) * ts, Hm = (y1 - y0 + 1) * ts;
+    if (!mosaico) mosaico = document.createElement('canvas');
+    const mc = r.exp ? document.createElement('canvas') : mosaico; mc.width = Wm; mc.height = Hm; const m = mc.getContext('2d'); m.clearRect(0, 0, Wm, Hm);
+    let ok = 0, falta = 0, erro = 0;
+    for (const t0 of pl.lista) {
+      const t = ladrilho(t0.url); const dx = (t0.x - x0) * ts, dy = (t0.y - y0) * ts;
+      if (t.ok) { m.drawImage(t.img, dx, dy, ts, ts); ok++; continue; }
+      if (t.erro) erro++; else falta++;
+      // enquanto carrega: usa um ladrilho de nível anterior já disponível, ampliado
+      for (let d = 1; d <= 5 && z - d >= 0; d++) { const f = 2 ** d, ax = Math.floor(t0.x / f), ay = Math.floor(t0.y / f); const ta = TILES.get(F.url(z - d, ax, ay, pl.r2)); if (ta && ta.ok) { const sub = ta.img.naturalWidth / f; m.drawImage(ta.img, (t0.x - ax * f) * sub, (t0.y - ay * f) * sub, sub, sub, dx, dy, ts, ts); break; } }
+    }
+    // reprojeção: faixas de ~5 px na tela, posicionadas pela latitude exata
+    const X = (lon) => r.W / 2 + (lon - v.cx) * v.k * v.s, Y = (lat) => r.H / 2 - (lat - v.cy) * v.s;
+    const lonA = x0 / n * 360 - 180, lonB = (x1 + 1) / n * 360 - 180; const sx0 = X(lonA), sx1 = X(lonB);
+    const latTop = mercLat(y0 / n), latBot = mercLat((y1 + 1) / n); const hTela = Y(latBot) - Y(latTop);
+    const nf = Math.max(4, Math.min(600, Math.ceil(hTela / 5))); const sob = 0.75 / r.u; // sobreposição de ~1 px do dispositivo entre faixas
+    I(r); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    for (let j = 0; j < nf; j++) {
+      const my0 = j * Hm / nf, my1 = (j + 1) * Hm / nf;
+      const sy0 = Y(mercLat((y0 + my0 / ts) / n)), sy1 = Y(mercLat((y0 + my1 / ts) / n));
+      if (sy1 < -2 || sy0 > r.H + 2) continue;
+      c.drawImage(mc, 0, my0, Wm, my1 - my0, sx0, sy0, sx1 - sx0, sy1 - sy0 + sob);
+    }
+    return { z, ok, falta, erro, total: pl.lista.length };
+  }
+  function esperaLadrilhos(urls, ms) {
+    const um = (u) => { const t = ladrilho(u); if (t.ok || t.erro) return Promise.resolve(); return new Promise((res) => { t.img.addEventListener('load', res, { once: true }); t.img.addEventListener('error', res, { once: true }); }); };
+    return Promise.race([Promise.all(urls.map(um)), new Promise((res) => setTimeout(res, ms))]);
+  }
+  function mudaFundo(k) {
+    const antes = st.fundo; st.fundo = FUNDOS[k] ? k : 'neutro';
+    // com mapa de ruas, o indicador fica translúcido para as ruas aparecerem; ao voltar ao fundo neutro, restaura
+    if (antes === 'neutro' && st.fundo !== 'neutro' && st.opa.tema > 0.62) { st.opaTemaAntes = st.opa.tema; st.opa.tema = 0.6; }
+    if (st.fundo === 'neutro' && antes !== 'neutro' && st.opaTemaAntes != null) { st.opa.tema = st.opaTemaAntes; st.opaTemaAntes = null; }
+    atribuicao();
+  }
+  function atribuicao() { const F = fundoAtivo(); const a = $('#atrib'); a.hidden = !F; a.innerHTML = F ? F.atribHtml : ''; $('#mapa').classList.toggle('com-fundo', !!F); }
+
   // ---------------------------------------------------------------- Desenho
   // r: {ctx, W, H, v, u} — W/H em px CSS, u = px do dispositivo por px CSS. Exportação usa u maior.
   function T(r, ox, oy) { const v = r.v; r.ctx.setTransform(r.u * v.k * v.s, 0, 0, -r.u * v.s, r.u * (r.W / 2 + (ox - v.cx) * v.k * v.s), r.u * (r.H / 2 + (v.cy - oy) * v.s)); }
@@ -594,11 +807,13 @@
 
   function render(r) {
     const c = r.ctx, v = r.v, ind = IND[st.ind]; const vb = viewBB(v, r.W, r.H);
-    I(r); c.clearRect(0, 0, r.W, r.H); c.fillStyle = '#dfe8ec'; c.fillRect(0, 0, r.W, r.H); // oceano/fundo
-    // UFs vizinhas (só limite e nome)
+    const F = r.semFundo ? null : fundoAtivo();
+    I(r); c.clearRect(0, 0, r.W, r.H); c.fillStyle = F ? '#f2efe9' : '#dfe8ec'; c.fillRect(0, 0, r.W, r.H); // oceano/fundo
+    r.fundo = F ? desenhaFundo(r, F) : null; r.F = F;
+    // UFs vizinhas (só limite e nome); com mapa de ruas, sem preenchimento
     T(r, O[0], O[1]);
-    for (const u of UFS) { if (!cruza(u.bb, vb)) continue; c.fillStyle = '#f4f3ef'; c.fill(u.path, 'evenodd'); }
-    if (UFS.sp) { c.fillStyle = '#ffffff'; c.fill(UFS.sp.path, 'evenodd'); }
+    if (!F) { for (const u of UFS) { if (!cruza(u.bb, vb)) continue; c.fillStyle = '#f4f3ef'; c.fill(u.path, 'evenodd'); }
+      if (UFS.sp) { c.fillStyle = '#ffffff'; c.fill(UFS.sp.path, 'evenodd'); } }
     if (st.cam.cUf) { c.strokeStyle = 'rgba(90,104,98,.75)'; c.lineWidth = lw(r, 0.9); c.setLineDash([lw(r, 5), lw(r, 3)]); for (const u of UFS) if (cruza(u.bb, vb)) c.stroke(u.path); c.setLineDash([]); }
     // tema
     const tema = featsTema(); r.tema = tema;
@@ -609,7 +824,7 @@
     // contexto em cinza quando há município aberto com setores
     if (setorial || (st.mun && st.vis === 'estado')) {
       T(r, O[0], O[1]);
-      for (const m of MUN) { if (m.c === st.mun && setorial) continue; if (!cruza(m.bb, vb)) continue; if (st.vis !== 'estado' && m.c !== st.mun) continue; c.fillStyle = COR_CTX; c.fill(m.path); }
+      for (const m of MUN) { if (m.c === st.mun && setorial) continue; if (!cruza(m.bb, vb)) continue; if (st.vis !== 'estado' && m.c !== st.mun) continue; c.fillStyle = F ? 'rgba(255,255,255,.42)' : COR_CTX; c.fill(m.path); }
     }
     if (st.cam.tema) {
       c.globalAlpha = st.opa.tema;
@@ -745,7 +960,7 @@
     desenhaTopo(); legenda(r); norte(); escala(); localizador(); descricao(r); cabecalho(r); syncBarra();
   }
   function desenhaRapido() {
-    const a = snap.v, b = st.view; const f = b.s / a.s; I({ ctx: cx, u: DPR }); cx.fillStyle = '#dfe8ec'; cx.fillRect(0, 0, W, H);
+    const a = snap.v, b = st.view; const f = b.s / a.s; I({ ctx: cx, u: DPR }); cx.fillStyle = fundoAtivo() ? '#f2efe9' : '#dfe8ec'; cx.fillRect(0, 0, W, H);
     const dx = W / 2 + (a.cx - b.cx) * b.k * b.s - W / 2 * f, dy = H / 2 - (a.cy - b.cy) * b.s - H / 2 * f;
     cx.drawImage(snap.c, dx, dy, W * f, H * f); desenhaTopo(); norte(); escala(); localizador();
     clearTimeout(idle); idle = setTimeout(() => agenda(true), 160);
@@ -807,7 +1022,8 @@
     }
     h += `<span class="sd" title="${NF(r.sd, 0)}"><i style="background:${COR_SEMDADO}"></i>sem dado</span>`;
     if (setorial || r.oc) h += `<span class="sd" title="${NF(r.oc, 0)}"><i class="hach"></i>oculto pelo IBGE</span>`;
-    $('#leg').className = 'lp-cl' + (r.cat ? ' cat' : ''); $('#leg').innerHTML = h;
+    if (!st.cam.tema) { const ta = CAM[tematicoAtivo()]; h = `<span class="sd">Indicador oculto no mapa${ta ? ` (mapa temático: ${esc(nomeCam(ta))}; classes abaixo, em Camadas sobrepostas)` : ''}. Ligue “${esc(rotTema())}” na aba Camadas para vê-lo.</span>`; }
+    $('#leg').className = 'lp-cl' + (r.cat || !st.cam.tema ? ' cat' : ''); $('#leg').innerHTML = h;
     // nota de leitura das cores
     const ivs = i.id === 'ivse' || i.id === 'ivsa';
     let nota = '';
@@ -968,7 +1184,8 @@
   }
   function abreFicha(f, tipo) {
     st.sel = { f, tipo }; $('#ficha').innerHTML = tipo === 'setor' ? fichaSetor(f) : fichaMun(f);
-    $('#fichaBt').innerHTML = `<button type="button" class="btn" id="btRel" style="padding:3px 8px;font-size:11.5px">Relatório PDF</button>${tipo === 'mun' && st.mun !== f.c ? ` <button type="button" class="btn pri" id="btVerSet" style="padding:3px 8px;font-size:11.5px" data-c="${f.c}">Ver setores</button>` : ''}`;
+    const codF = tipo === 'setor' ? st.mun : f.c;
+    $('#fichaBt').innerHTML = `<button type="button" class="btn" data-pg="ficha-${codF}" style="padding:3px 8px;font-size:11.5px" title="Ficha de uma página com mapas de localização, indicadores e posição entre os 645 municípios (PNG e PDF)">Ficha do município</button> <button type="button" class="btn" id="btRel" style="padding:3px 8px;font-size:11.5px">Relatório PDF</button>${tipo === 'mun' && st.mun !== f.c ? ` <button type="button" class="btn pri" id="btVerSet" style="padding:3px 8px;font-size:11.5px" data-c="${f.c}">Ver setores</button>` : ''}`;
     desenhaTopo(); if (ultimo) legenda(ultimo); comparativo();
   }
 
@@ -1013,7 +1230,8 @@
     if (lendoHash || pagina !== 'mapa' || !st.ind) return; const p = st.painel ? st.painel.id : 'tudo'; const v = st.view;
     let h = `#painel-${p}&i=${st.ind}`; if (st.mun) h += '&m=' + st.mun; else if (st.rec) h += '&r=' + encodeURIComponent(st.rec.id);
     if (st.urb) h += '&u=1'; if (st.classe === 'igu') h += '&q=i'; if (st.vis !== 'estado') h += '&vz=' + st.vis;
-    const ativ = CAMADAS.filter((c) => !c.fixo && st.cam[c.id] !== !!c.on).map((c) => (st.cam[c.id] ? '' : '-') + c.id); if (ativ.length) h += '&c=' + ativ.join(',');
+    const ativ = CAMADAS.filter((c) => st.cam[c.id] !== !!c.on).map((c) => (st.cam[c.id] ? '' : '-') + c.id); if (ativ.length) h += '&c=' + ativ.join(',');
+    if (st.fundo !== 'neutro') h += '&f=' + st.fundo;
     if (v) h += `&v=${v.cx.toFixed(4)},${v.cy.toFixed(4)},${Math.round(v.s)}`;
     if (location.hash !== h) history.replaceState(null, '', h);
   }
@@ -1021,6 +1239,7 @@
     const h = decodeURIComponent(location.hash.slice(1));
     if (!h) { st.painel = null; return mostra('inicio'); }
     if (h === 'fontes' || h === 'creditos') return mostra(h);
+    if (h === 'ficha' || h.startsWith('ficha-')) return mostra(h);
     if (h.startsWith('an-')) return mostra(h);
     if (h === 'mapa') { if (!st.ind) abrePainel('tudo', true); return mostra('mapa'); }
     if (!h.startsWith('painel-')) return mostra('inicio');
@@ -1029,7 +1248,8 @@
     if (o.i && IND[o.i]) st.ind = o.i; else st.ind = null;
     abrePainel(p, true); if (o.i && IND[o.i]) st.ind = o.i;
     st.urb = o.u === '1'; st.classe = o.q === 'i' ? 'igu' : 'qui'; st.vis = ['mun', 'urb'].includes(o.vz) ? o.vz : 'estado';
-    CAMADAS.forEach((c) => { if (!c.fixo) st.cam[c.id] = !!c.on; });
+    CAMADAS.forEach((c) => { st.cam[c.id] = !!c.on; });
+    if ((o.f || 'neutro') !== st.fundo) mudaFundo(o.f || 'neutro');
     if (o.c) o.c.split(/[,+ ]/).filter(Boolean).forEach((x) => { const off = x.startsWith('-'); const id = off ? x.slice(1) : x; if (CAM[id]) st.cam[id] = !off; });
     syncControles(); mostra('mapa');
     if (!o.r) st.rec = null;
@@ -1060,8 +1280,16 @@
     // mapa
     const mx = M, my = 290, mw = 2400, mh = 1830; const u = 2.6; const Wc = mw / u, Hc = mh / u;
     const v = { ...st.view }; const f = Math.min(Wc / W, Hc / H); v.s = st.view.s * f; // mesma extensão da tela
-    const off = document.createElement('canvas'); off.width = mw; off.height = mh; const r = { ctx: off.getContext('2d'), W: Wc, H: Hc, v, u }; render(r); desenhaPinos(r);
+    let off = document.createElement('canvas'); off.width = mw; off.height = mh; const r = { ctx: off.getContext('2d'), W: Wc, H: Hc, v, u, exp: true };
+    // mapa de fundo: espera os ladrilhos do nível de impressão; se o navegador bloquear a imagem (CORS), exporta sem o fundo
+    const FF = fundoAtivo(); let notaFundo = '';
+    if (FF) { const pl = planoFundo(r, FF); const cg = $('#carga'); cg.hidden = false; $('#cargaT').textContent = 'Carregando o mapa de fundo para a exportação…'; $('#cargaP').value = 50; await esperaLadrilhos(pl.lista.map((t) => t.url), 15000); cg.hidden = true; }
+    render(r); desenhaPinos(r);
+    if (FF) { let sujo = false; try { r.ctx.getImageData(0, 0, 1, 1); } catch (e) { sujo = true; }
+      if (sujo) { off = document.createElement('canvas'); off.width = mw; off.height = mh; r.ctx = off.getContext('2d'); r.semFundo = true; render(r); desenhaPinos(r); notaFundo = ' O mapa de fundo não pôde ser incluído nesta exportação (o servidor de ladrilhos não autorizou o uso da imagem).'; }
+      else if (r.fundo && r.fundo.ok < r.fundo.total) notaFundo = r.fundo.ok ? ' Parte dos ladrilhos do mapa de fundo não carregou a tempo da exportação.' : ' Mapa de fundo indisponível no momento da exportação (sem conexão com o servidor de ladrilhos).'; }
     g.drawImage(off, mx, my); g.strokeStyle = '#0d2b3e'; g.lineWidth = 3; g.strokeRect(mx, my, mw, mh);
+    if (FF && !r.semFundo && r.fundo && r.fundo.ok) { g.font = `500 22px ${fam}`; const at = FF.atrib; const tw = g.measureText(at).width; g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(mx + mw - tw - 30, my + mh - 40, tw + 28, 38); g.fillStyle = '#33413a'; g.textAlign = 'right'; g.fillText(at, mx + mw - 16, my + mh - 13); g.textAlign = 'left'; }
     // coordenadas nas bordas (cantos)
     const vb = viewBB(v, Wc, Hc); g.font = `500 22px "IBM Plex Mono",monospace`; g.fillStyle = '#3e4f48'; g.textAlign = 'left'; g.fillText(`${gms(vb[3], 'N', 'S')} · ${gms(vb[0], 'L', 'O')}`, mx, my - 10); g.textAlign = 'right'; g.fillText(`${gms(vb[1], 'N', 'S')} · ${gms(vb[2], 'L', 'O')}`, mx + mw, my + mh + 30); g.textAlign = 'left';
     // coluna direita
@@ -1092,7 +1320,7 @@
     g.font = `500 23px ${fam}`; g.fillStyle = '#33413a';
     const camF = ativas.filter((cm) => !['bDiv', 'bGrade', 'bUtm'].includes(cm.id)).map((cm) => `${cm.nome}: ${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''}`).join('; ');
     let ty = quebra(g, `Fonte: ${i.fonte}, ${i.ano}.${i.nota ? ' ' + i.nota : ''}${camF ? ' Camadas: ' + camF + '.' : ''}`, M, fy + 30, WX - 2 * M, 30);
-    ty = quebra(g, `Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022 (simplificação topológica de 4 a 20 m). Coordenadas geográficas, SIRGAS 2000, com correção de aspecto pela latitude central. Média municipal ponderada ${({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: '(soma)' })[i.pond] || 'pela população'}. "Sem dado" inclui setores sem moradores; "oculto" é o sigilo do IBGE.`, M, ty + 2, WX - 2 * M, 30);
+    ty = quebra(g, `Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022 (simplificação topológica de 4 a 20 m). Coordenadas geográficas, SIRGAS 2000, com correção de aspecto pela latitude central.${FF && !r.semFundo ? ` Mapa de fundo: ${FF.fonte}; ladrilhos Web Mercator reprojetados para as coordenadas do mapa.` : ''}${notaFundo} Média municipal ponderada ${({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: '(soma)' })[i.pond] || 'pela população'}. "Sem dado" inclui setores sem moradores; "oculto" é o sigilo do IBGE.`, M, ty + 2, WX - 2 * M, 30);
     g.fillStyle = '#0d2b3e'; g.font = `600 23px ${fam}`; quebra(g, `Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Interativo de São Paulo, ${dataBR}. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-sp/interativo`, M, ty + 6, WX - 2 * M, 30);
     return c;
   }
@@ -1150,6 +1378,7 @@
 
   // ---------------------------------------------------------------- Eventos
   let hover = null, popT = null;
+  function aba(ind) { $('#lista').hidden = !ind; $('#camadas').hidden = ind; $('#abaInd').setAttribute('aria-selected', ind); $('#abaCam').setAttribute('aria-selected', !ind); $('#abaInd').tabIndex = ind ? 0 : -1; $('#abaCam').tabIndex = ind ? -1 : 0; }
   function ligaEventos() {
     $('#portalGrade').addEventListener('click', (e) => { const b = e.target.closest('.p-card'); if (b) { st.mun = null; PK = null; st.rec = null; st.ind = null; st.view = null; location.hash = 'painel-' + b.dataset.p; } });
     $('[data-abre=tudo]').onclick = () => { location.hash = 'painel-tudo'; };
@@ -1162,14 +1391,20 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fechaMenus(); $('#acLista').hidden = true; if (st.medir) paraMedir(); if (st.ferr) modoFerr(null); } });
     $('#btCb').onclick = () => { st.cb = !st.cb; localStorage.setItem('atlasSP.cb', st.cb ? '1' : '0'); $('#btCb').setAttribute('aria-pressed', st.cb); agenda(true); };
     // lista e camadas
-    $('#lista').addEventListener('click', (e) => { const b = e.target.closest('.ind'); if (!b) return; st.ind = b.dataset.id; st.ord = { col: 'v', dir: -1 }; atualizaTudo(); if (st.sel) abreFicha(st.sel.f, st.sel.tipo); });
-    $('#camadas').addEventListener('change', (e) => { const id = e.target.dataset.cam; if (!id) return; st.cam[id] = e.target.checked; if (id === 'bHidro' && e.target.checked) garanteHidro(); montaCamadas(); montaChips(); gravaHash(); agenda(true); });
+    const alterna = (bt, set, k) => { const ab = bt.getAttribute('aria-expanded') !== 'true'; bt.setAttribute('aria-expanded', ab); bt.nextElementSibling.hidden = !ab; if (ab) set.add(k); else set.delete(k); };
+    const vaiAba = (e) => { const b = e.target.closest('[data-aba]'); if (!b) return false; aba(b.dataset.aba === 'ind'); return true; };
+    $('#lista').addEventListener('click', (e) => { if (vaiAba(e)) return; const g = e.target.closest('.gr-cab'); if (g) { alterna(g, abertosD, g.dataset.gr); return; } const b = e.target.closest('.ind'); if (!b) return; st.ind = b.dataset.id; st.ord = { col: 'v', dir: -1 }; if (!st.cam.tema && !tematicoAtivo()) st.cam.tema = true; atualizaTudo(); if (st.sel) abreFicha(st.sel.f, st.sel.tipo); });
+    $('#camadas').addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.name === 'tematico') { escolheTematico(t.value); camadaMuda(); return; }
+      if (t.name === 'fundo') { mudaFundo(t.value); camadaMuda(); return; }
+      const id = t.dataset.cam; if (!id) return; st.cam[id] = t.checked; if (id === 'bHidro' && t.checked) garanteHidro(); camadaMuda(); });
     $('#camadas').addEventListener('input', (e) => { const id = e.target.dataset.opa; if (!id) return; st.opa[id] = e.target.value / 100; e.target.nextElementSibling.textContent = e.target.value + '%'; agenda(true); });
-    $('#camadas').addEventListener('click', (e) => { if (e.target.id === 'btRestaura') { CAMADAS.forEach((c) => { st.opa[c.id] = c.op; }); montaCamadas(); agenda(true); } });
-    $('#chips').addEventListener('click', (e) => { const k = e.target.dataset.chip; if (!k) return; if (k === 'mun' || k === 'rec') { st.rec = null; $('#fBusca').value = ''; abreMun(null); return; } if (k === 'foco') { st.foco = null; enquadra(alvoBB()); } if (k === 'urb') { st.urb = false; syncControles(); } if (k === 'classe') { st.classe = 'qui'; syncControles(); } if (k.startsWith('cam:')) st.cam[k.slice(4)] = false; atualizaTudo(); });
-    $('#busca').oninput = () => { montaLista(); montaCamadas(); };
-    const aba = (ind) => { $('#lista').hidden = !ind; $('#camadas').hidden = ind; $('#abaInd').setAttribute('aria-selected', ind); $('#abaCam').setAttribute('aria-selected', !ind); $('#busca').placeholder = ind ? 'Buscar indicador...' : 'Buscar camada...'; };
+    $('#camadas').addEventListener('click', (e) => { if (vaiAba(e)) return; const g = e.target.closest('.gr-cab'); if (g) { alterna(g, abertosC, g.dataset.grc); return; } if (e.target.id === 'btRestaura') { CAMADAS.forEach((c) => { st.opa[c.id] = c.op; }); if (fundoAtivo()) st.opa.tema = 0.6; montaCamadas(); agenda(true); } });
+    $('#chips').addEventListener('click', (e) => { const bt = e.target.closest('[data-chip]'); const k = bt && bt.dataset.chip; if (!k) return; if (k === 'fundo') { mudaFundo('neutro'); camadaMuda(); return; } if (k === 'mun' || k === 'rec') { st.rec = null; $('#fBusca').value = ''; abreMun(null); return; } if (k === 'foco') { st.foco = null; enquadra(alvoBB()); } if (k === 'urb') { st.urb = false; syncControles(); } if (k === 'classe') { st.classe = 'qui'; syncControles(); } if (k.startsWith('cam:')) st.cam[k.slice(4)] = false; atualizaTudo(); syncBarra(); });
+    $('#busca').oninput = () => { montaLista(); montaCamadas(); const q = norm($('#busca').value); if (q) { const nD = +($('#lista').dataset.n || 0), nC = contaCamadas(q); if (!$('#lista').hidden && !nD && nC) aba(false); else if ($('#lista').hidden && !nC && nD) aba(true); } };
     $('#abaInd').onclick = () => aba(true); $('#abaCam').onclick = () => aba(false);
+    $('.abas').addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const ind = $('#lista').hidden; aba(ind); (ind ? $('#abaInd') : $('#abaCam')).focus(); } });
     // filtros
     const seg = (a, b, f) => { $(a).onclick = () => { f(); syncControles(); atualizaTudo(); }; };
     seg('#aTudo', '#aUrb', () => { st.urb = false; }); seg('#aUrb', '#aTudo', () => { st.urb = true; });

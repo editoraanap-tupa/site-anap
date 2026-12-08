@@ -1,0 +1,403 @@
+{
+ "titulo": "Cobertura e uso da terra (ESA WorldCover 2021)",
+ "fonte": "EUROPEAN SPACE AGENCY. ESA WorldCover 10 m 2021 v200, via AWS Open Data (s3://esa-worldcover)",
+ "data": "imagens de 2021 (Sentinel-1 e Sentinel-2); processamento 2026-12-08",
+ "resolucao": "5″ (≈ 150 m); original 10 m reamostrado pela classe predominante (moda)",
+ "nota": "Classificação global automática (exatidão global ≈ 77 %); \"cobertura arbórea\" inclui eucalipto e pínus; pastagem e campo nativo ficam na mesma classe; a cana-de-açúcar pode aparecer como campestre ou agricultura conforme a fase. Para a série oficial brasileira, ver IBGE (bCobIbge).",
+ "pct_area": {
+  "Cobertura arbórea (florestas e silvicultura)": 34.69,
+  "Vegetação arbustiva": 0.06,
+  "Vegetação campestre e pastagens": 21.6,
+  "Agricultura (lavouras temporárias)": 38.44,
+  "Área construída": 2.69,
+  "Solo exposto ou vegetação esparsa": 0.07,
+  "Água": 2.3,
+  "Área úmida herbácea (várzea, brejo)": 0.04,
+  "Manguezal": 0.1
+ },
+ "id": "bCob",
+ "tipo": "PNG com paleta; índice 0 transparente",
+ "legenda": [
+  {
+   "valor": 1,
+   "classe": "Cobertura arbórea (florestas e silvicultura)",
+   "cor": "#1a7a32"
+  },
+  {
+   "valor": 2,
+   "classe": "Vegetação arbustiva",
+   "cor": "#c9a227"
+  },
+  {
+   "valor": 3,
+   "classe": "Vegetação campestre e pastagens",
+   "cor": "#e8e07a"
+  },
+  {
+   "valor": 4,
+   "classe": "Agricultura (lavouras temporárias)",
+   "cor": "#e78ac3"
+  },
+  {
+   "valor": 5,
+   "classe": "Área construída",
+   "cor": "#d7191c"
+  },
+  {
+   "valor": 6,
+   "classe": "Solo exposto ou vegetação esparsa",
+   "cor": "#bdbdbd"
+  },
+  {
+   "valor": 7,
+   "classe": "Água",
+   "cor": "#2b83ba"
+  },
+  {
+   "valor": 8,
+   "classe": "Área úmida herbácea (várzea, brejo)",
+   "cor": "#5ab4ac"
+  },
+  {
+   "valor": 9,
+   "classe": "Manguezal",
+   "cor": "#00a884"
+  }
+ ],
+ "nota_grade": "Ladrilhos de 1°×1° em grade latitude/longitude (SIRGAS 2000 ≈ WGS84); nome = {lat sul}_{lon oeste}; bounds = [oeste, sul, leste, norte]; pixels fora do Estado de SP transparentes.",
+ "ladrilhos": [
+  {
+   "arquivo": "-26_-49.png",
+   "bounds": [
+    -49,
+    -26,
+    -48,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-26_-48.png",
+   "bounds": [
+    -48,
+    -26,
+    -47,
+    -25
+   ]
+  },
+  {
+   "arquivo": "-25_-50.png",
+   "bounds": [
+    -50,
+    -25,
+    -49,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-49.png",
+   "bounds": [
+    -49,
+    -25,
+    -48,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-48.png",
+   "bounds": [
+    -48,
+    -25,
+    -47,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-25_-47.png",
+   "bounds": [
+    -47,
+    -25,
+    -46,
+    -24
+   ]
+  },
+  {
+   "arquivo": "-24_-50.png",
+   "bounds": [
+    -50,
+    -24,
+    -49,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-49.png",
+   "bounds": [
+    -49,
+    -24,
+    -48,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-48.png",
+   "bounds": [
+    -48,
+    -24,
+    -47,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-47.png",
+   "bounds": [
+    -47,
+    -24,
+    -46,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-46.png",
+   "bounds": [
+    -46,
+    -24,
+    -45,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-24_-45.png",
+   "bounds": [
+    -45,
+    -24,
+    -44,
+    -23
+   ]
+  },
+  {
+   "arquivo": "-23_-54.png",
+   "bounds": [
+    -54,
+    -23,
+    -53,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-53.png",
+   "bounds": [
+    -53,
+    -23,
+    -52,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-52.png",
+   "bounds": [
+    -52,
+    -23,
+    -51,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-51.png",
+   "bounds": [
+    -51,
+    -23,
+    -50,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-50.png",
+   "bounds": [
+    -50,
+    -23,
+    -49,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-49.png",
+   "bounds": [
+    -49,
+    -23,
+    -48,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-48.png",
+   "bounds": [
+    -48,
+    -23,
+    -47,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-47.png",
+   "bounds": [
+    -47,
+    -23,
+    -46,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-46.png",
+   "bounds": [
+    -46,
+    -23,
+    -45,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-23_-45.png",
+   "bounds": [
+    -45,
+    -23,
+    -44,
+    -22
+   ]
+  },
+  {
+   "arquivo": "-22_-53.png",
+   "bounds": [
+    -53,
+    -22,
+    -52,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-52.png",
+   "bounds": [
+    -52,
+    -22,
+    -51,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-51.png",
+   "bounds": [
+    -51,
+    -22,
+    -50,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-50.png",
+   "bounds": [
+    -50,
+    -22,
+    -49,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-49.png",
+   "bounds": [
+    -49,
+    -22,
+    -48,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-48.png",
+   "bounds": [
+    -48,
+    -22,
+    -47,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-22_-47.png",
+   "bounds": [
+    -47,
+    -22,
+    -46,
+    -21
+   ]
+  },
+  {
+   "arquivo": "-21_-52.png",
+   "bounds": [
+    -52,
+    -21,
+    -51,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-51.png",
+   "bounds": [
+    -51,
+    -21,
+    -50,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-50.png",
+   "bounds": [
+    -50,
+    -21,
+    -49,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-49.png",
+   "bounds": [
+    -49,
+    -21,
+    -48,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-21_-48.png",
+   "bounds": [
+    -48,
+    -21,
+    -47,
+    -20
+   ]
+  },
+  {
+   "arquivo": "-20_-51.png",
+   "bounds": [
+    -51,
+    -20,
+    -50,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-50.png",
+   "bounds": [
+    -50,
+    -20,
+    -49,
+    -19
+   ]
+  },
+  {
+   "arquivo": "-20_-48.png",
+   "bounds": [
+    -48,
+    -20,
+    -47,
+    -19
+   ]
+  }
+ ]
+}

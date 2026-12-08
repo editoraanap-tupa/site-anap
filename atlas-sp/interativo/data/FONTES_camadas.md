@@ -83,3 +83,47 @@ Camadas que só existem na vista municipal (pacotes `atlas-sp/mun/`): malha de s
 - Não construídas por isso: cobertura e uso (MapBiomas), espécies ameaçadas, temperatura do ar/chuva/estação seca/chuva recente/MODIS, ilha de calor estadual, mapa-base e ruas OSM, rede hídrica detalhada, aterros, faces de logradouros (estadual), microbacias urbanas ANA, nascentes, sítios arqueológicos, cavernas, outorgas, assentamentos. Lista com motivos em `index.json → nao_construidas`.
 - Escalas 1:250.000 (BC250, BHB250, BDiA): limites aproximados (dezenas a centenas de metros); não usar para decisão em lote.
 - A vegetação do BDiA reflete as imagens de cada folha de mapeamento (datas variadas) e não o uso atual.
+
+---
+
+# Camadas de meio ambiente adicionadas (Agente G, 08/12/2026)
+
+Objetivo: reproduzir para o Estado de São Paulo o painel de meio ambiente do atlas de Mato Grosso. Definições prontas para a interface em `data/camadas/ambiente.json` (uma entrada por camada nova, com grupo "Mapa temático – …", legenda/rampa, opacidade e `exclusivo`); as mesmas camadas foram acrescentadas a `data/camadas/index.json`. Camadas do modelo de MT que **já existiam** e não foram refeitas: NDVI (bNdvi), vegetação mapeada (bVeg), biomas (bBio), solos (bSol), geologia (bGeo), geomorfologia (bGeom), zonas climáticas (bIbg), focos de calor (bFoc, inclui 2025), erosão (bEro), declividade (bDec), relevo sombreado (bRel), curvas de nível (bCur), UCs (bUc), TIs (bTi), rede hídrica BC250 (bHidro), bacias/sub-bacias/microbacias (bBac/bSub/bMic), cemitérios (bCem), perímetro urbano (bPer), bairros (bBai).
+
+## Referências (ABNT)
+
+- IBGE – INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA. **Monitoramento da Cobertura e Uso da Terra do Brasil**: série revisada 2000–2020 – São Paulo, 2020 (grade estatística de 1 km²). Serviço WFS CREN:Cobertura_uso_terra_2020_SP_serie_revisada. Rio de Janeiro: IBGE. Disponível em: https://geoservicos.ibge.gov.br/geoserver/ows. Acesso em: 08/12/2026.
+- ZANAGA, D. et al. **ESA WorldCover 10 m 2021 v200**. [S. l.]: European Space Agency, 2022. DOI: 10.5281/zenodo.7254221. Distribuição: AWS Open Data, s3://esa-worldcover (https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/). Acesso em: 08/12/2026.
+- IBGE. **Contas de Ecossistemas: Espécies Ameaçadas de Extinção no Brasil** – grades de fauna e flora ameaçadas, referência 2014 (Portarias MMA n.º 443, 444 e 445/2014). Rio de Janeiro: IBGE, 2020. Serviço WFS CREN:CEA_CE_especies_ameacadas_fauna_2014 e CREN:CEA_CE_especies_ameacadas_flora_2014. Disponível em: https://geoservicos.ibge.gov.br/geoserver/ows. Acesso em: 08/12/2026.
+- HERSBACH, H. et al. The ERA5 global reanalysis. **Quarterly Journal of the Royal Meteorological Society**, v. 146, n. 730, p. 1999–2049, 2020. Dados: COPERNICUS CLIMATE CHANGE SERVICE (C3S). ERA5, temperatura do ar a 2 m, 6-horária, 0,25°, via **ARCO-ERA5** (Google Cloud Public Datasets, gs://gcp-public-data-arco-era5/ar/1959-2022-6h-1440x721.zarr). Disponível em: https://storage.googleapis.com/gcp-public-data-arco-era5/. Acesso em: 08/12/2026.
+- XIE, P. et al. **NOAA Climate Data Record (CDR) of CPC Morphing Technique (CMORPH) High Resolution Global Precipitation Estimates**, versão 1.0 (diária, 0,25°, ajustada a pluviômetros). NOAA National Centers for Environmental Information, 2019. DOI: 10.25921/w9va-q159. Distribuição: AWS Open Data, s3://noaa-cdr-precip-cmorph-pds. Acesso em: 08/12/2026.
+- U.S. GEOLOGICAL SURVEY. **Landsat 8–9 OLI/TIRS Collection 2 Level-2 Science Products** (temperatura de superfície ST_B10 e QA_PIXEL), cenas de 01/08/2026 a 31/10/2026. Distribuição: Microsoft Planetary Computer (coleção landsat-c2-l2), https://planetarycomputer.microsoft.com. Acesso em: 08/12/2026.
+- EUROPEAN SPACE AGENCY. **Copernicus DEM GLO-30** (já citado acima), usado aqui para o ajuste da temperatura do ar pela altitude (ladrilhos de altitude bCur, 15″).
+
+## Camadas produzidas
+
+| id | Camada | Fonte | Tratamento | Arquivo (tamanho) |
+|---|---|---|---|---|
+| bCobIbge | Cobertura e uso da terra – IBGE (2020) | IBGE, Monitoramento da Cobertura e Uso da Terra, SP 2020 | 248.211 células de 1 km² rasterizadas a 15″ (≈ 450 m), 11 classes oficiais | tiles/bCobIbge (37, 0,14 MB) |
+| bCob | Cobertura e uso da terra – ESA WorldCover (2021) | ESA WorldCover 10 m v200 | COGs lidos pelas visões reduzidas e reamostrados pela moda a 5″ (≈ 150 m), 9 classes | tiles/bCob (37, 1,6 MB) |
+| bAme | Espécies ameaçadas (fauna + flora) | IBGE, Contas de Ecossistemas, lista MMA 2014 | 136 células de ≈ 0,5° recortadas por SP; soma fauna + flora, com VU/EN/CR | camadas/bAme.json (0,08 MB) |
+| bTar | Temperatura média anual do ar, normal 1991–2020 | ERA5 (ARCO-ERA5) + Copernicus DEM | média de 5.760 campos (00/06/12/18 UTC, dias 4/11/18/25 de cada mês, 1991–2020); interpolação bilinear e correção pela altitude (6,0 °C/1.000 m) a 15″; classes de 1 °C | tiles/bTar (37, 0,15 MB) |
+| bTarIso | Isotermas (1 °C) | idem | campo de bTar suavizado (gaussiano, ≈ 3 km), curvas de 1 °C, simplificação ≈ 200 m | camadas/bTarIso.json (0,12 MB) |
+| bTsf | Temperatura da superfície – mediana da estiagem 2026 | Landsat 8/9 C2 L2 | 227 cenas (ago.–out./2026), máscara de nuvem/sombra (QA_PIXEL), visão de 240 m, reprojeção a 15″ e mediana por pixel (mediana de 7 observações); classes fixas de 3 °C | tiles/bTsf (37, 0,32 MB) |
+| bChu | Chuva média anual 1998–2025 | NOAA CMORPH CDR | 10.408 arquivos diários; média mensal por ano e climatologia 1998–2025; interpolação cúbica de 0,25° para 1′ só para exibição | tiles/bChu (37, 0,04 MB) |
+| bSec | Estação seca (meses < 60 mm) | NOAA CMORPH CDR | número de meses da climatologia 1998–2025 abaixo de 60 mm | tiles/bSec (37, 0,04 MB) |
+| bChr | Chuva recente (jul./2025–jun./2026) | NOAA CMORPH CDR | total dos 12 meses mais recentes publicados | tiles/bChr (37, 0,04 MB) |
+
+Total novo: ≈ 2,5 MB. Scripts: `atlas-sp/interativo_scripts/ambiente/` (projeto).
+
+## Observações e conferências
+
+1. **Temperatura do ar**: valores conferidos com normais climatológicas do INMET 1991–2020 (São Paulo-Mirante 20,0 °C estimado; Campinas 21,6 °C; Presidente Prudente 23,4 °C; Franca 20,8 °C). No litoral pode ficar ≈ 1 °C acima (Santos 23,3 °C). É estimativa por reanálise, não interpolação de estações como o WorldClim (inacessível).
+2. **Chuva (CMORPH, 0,25°)**: suaviza a chuva orográfica (Serra do Mar e Mantiqueira, que passam de 3.000 mm/ano em postos) e fica ≈ 10–15 % abaixo dos postos no interior (ex.: Campinas ≈ 1.200 mm contra ≈ 1.400 mm). Os padrões regionais (litoral sul mais chuvoso, interior com 4–6 meses secos) são coerentes. A chuva recente mostra o período jul./2025–jun./2026 em média ≈ 25 % abaixo de 1998–2025.
+3. **Temperatura de superfície**: mediana de datas diferentes conforme a faixa de órbita; pode haver leves emendas. Diferente dos PNGs municipais (escala de cor por município), aqui a escala é única para o estado.
+4. **Espécies ameaçadas**: contagem de espécies cuja área de distribuição cobre a célula (não são registros de ocorrência). Lista oficial de 2014; a lista de 2022 (Portaria MMA 148/2022) ainda não tem grade do IBGE.
+5. **Cobertura e uso**: o IBGE (oficial, 1 km², 2020) e o WorldCover (global, 10 m, 2021) usam legendas diferentes e não devem ser comparados classe a classe. MapBiomas, preferível, nega acesso anônimo.
+
+## Ainda não construídas (testado em 08/12/2026)
+
+MapBiomas (403), MODIS LST "variação no ano" (NASA e armazenamento MODIS do Planetary Computer inacessíveis), WorldClim/CHIRPS originais (servidores inacessíveis; substituídos), registros GBIF (api.gbif.org inacessível; substituído pela grade do IBGE), geologia por tipo de rocha (campos de litologia vazios no BDiA), aterros e lixões (OSM/CETESB inacessíveis; BC250 sem depósitos em SP), sítios arqueológicos (IPHAN inacessível), cavernas (ICMBio/CECAV sem arquivo acessível), nascentes e APP em versão estadual (só pacotes municipais). Detalhes em `index.json → nao_construidas`.
