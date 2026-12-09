@@ -712,6 +712,70 @@
    "nota": "7.374 áreas cadastradas em 435 municípios (4.692 são postos de combustíveis). Classificação conforme a Decisão de Diretoria CETESB 038/2017/C: ACI sob investigação, ACRi com risco confirmado, ACRe em remediação, ACRu em reutilização, AME em monitoramento para encerramento, AR reabilitada para o uso declarado. Clique no ponto para ver a ficha da área."
   },
   {
+   "id": "bAr",
+   "grupo": "Pressão ambiental",
+   "nome": "Qualidade do ar: estações da CETESB",
+   "fonte": "CETESB, Qualidade do Ar no Estado de São Paulo 2025 (Série Relatórios, 2026): Apêndice 4 (médias anuais e ultrapassagens por estação, 2024 e 2025) e Apêndice 1 (endereços); coordenadas: CETESB, planilha e camada das estações de qualidade do ar (2023)",
+   "ano": "2025 (e 2024)",
+   "escala": "estações de monitoramento (redes automática e manual)",
+   "tipo": "ponto",
+   "arquivo": "camadas/bAr.json",
+   "ficha": "ar",
+   "estilo": {
+    "por": "t",
+    "classes": {
+     "Atende ao padrão final (PF)": {
+      "cor": "#1a9850",
+      "raio": 8
+     },
+     "Atende à meta intermediária MI3": {
+      "cor": "#a6d96a",
+      "raio": 8
+     },
+     "Atende ao padrão vigente (MI2)": {
+      "cor": "#fdae61",
+      "raio": 8
+     },
+     "Acima do padrão vigente (MI2)": {
+      "cor": "#d73027",
+      "raio": 8
+     },
+     "Sem média anual representativa em 2025": {
+      "cor": "#9e9e9e",
+      "raio": 8
+     }
+    }
+   },
+   "legenda": [
+    {
+     "classe": "Atende ao padrão final (PF)",
+     "cor": "#1a9850",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Atende à meta intermediária MI3",
+     "cor": "#a6d96a",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Atende ao padrão vigente (MI2)",
+     "cor": "#fdae61",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Acima do padrão vigente (MI2)",
+     "cor": "#d73027",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Sem média anual representativa em 2025",
+     "cor": "#9e9e9e",
+     "forma": "ponto"
+    }
+   ],
+   "nota": "66 estações com dados em 2024 ou 2025. A cor resume as médias anuais de 2025 de MP10, MP2,5 e NO₂ (o pior dos três) frente ao Decreto Estadual nº 59.113/2013, como no relatório da CETESB: MI2 = padrão vigente desde 2022; MI3 = meta intermediária seguinte; PF = padrão final. Só contam médias com representatividade anual. O ozônio, que tem só padrão de curto prazo, aparece na ficha como dias acima do padrão de 8 horas (130 µg/m³). O índice diário (IQAr) em tempo real fica no site da CETESB."
+  },
+  {
    "id": "bAme",
    "grupo": "Biodiversidade",
    "nome": "Espécies ameaçadas (fauna e flora, IBGE)",
