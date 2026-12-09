@@ -21,6 +21,7 @@
     { t: 'Ambiente e clima', ids: ['amveg', 'amvvar', 'amfoc', 'cveg', 'tst', 'uvilha', 'ina', 'erv', 'app'] },
     { t: 'Economia e mobilidade', ids: ['ecpib', 'ecpc', 'ecagr', 'ecind', 'ecser', 'mbtmed', 'mbcol', 'mbind'] },
     { t: 'Entorno urbano', ids: ['pav', 'cal', 'ilu', 'arb', 'bue', 'ram'] },
+    { t: 'Gestão ambiental municipal', ids: ['igam', 'mg_cma', 'mg_fma', 'mg_pmsb', 'mg_pgirs', 'mg_csel', 'mg_clima'] },
     { t: 'Síntese', ids: ['ivsa'] }
   ];
   const UF_ROT = { RN: [-34.6, -5.0], PB: [-34.2, -7.0], PE: [-34.3, -8.7], AL: [-34.9, -10.0], SE: [-36.2, -11.5], ES: [-39.2, -20.3], RJ: [-42.0, -23.6], DF: null, SC: [-48.5, -27.5] };
@@ -31,7 +32,7 @@
   const num = (v) => typeof v === 'number' && isFinite(v);
   function valor(m, id) { if (id === 'area') return m.d.a; const v = A.valMun(m, id); return v === 'X' ? null : v; }
   function posicao(id, v) {
-    if (!num(v)) return null;
+    if (!num(v) || (IND[id] && IND[id].vrot)) return null;
     let vals = RK[id]; if (!vals) { vals = MUN.map((m) => valor(m, id)).filter(num); RK[id] = vals; }
     const i = IND[id]; const sent = i ? i.sentido : 'neutro'; const menor = sent === 'pior_maior';
     let melhores = 0; for (const x of vals) if (menor ? x < v : x > v) melhores++;
@@ -41,6 +42,7 @@
   function nomeF(i) { if (i.id === 'area') return 'Área territorial'; let n = A.nomeCurto(i); if (i.ano && !/2022/.test(i.ano) && !/\d{4}/.test(n)) n = /\)$/.test(n) ? n.replace(/\)$/, `, ${i.ano})`) : n + ` (${i.ano})`; return n; }
   function valorTxt(i, v) {
     if (v == null || v === '') return '—';
+    if (i.vrot && num(v) && i.vrot[String(v)] != null) return i.vrot[String(v)];
     if (!num(v)) { if (i.id === 'regic') { const c = (i.classes || []).find((x) => x[0] === v); return c ? (c[1].charAt(0) + c[1].slice(1).toLowerCase()).replace(/ ([abc])$/, (x, l) => ' ' + l.toUpperCase()) : String(v); } return String(v); }
     const u = String(i.unidade || ''); const c = i.casas != null ? i.casas : 1;
     if (i.id === 'ecpib') return v >= 1e6 ? 'R$ ' + NF(v / 1e6, 2) + ' bi' : 'R$ ' + NF(v / 1e3, 1) + ' mi';
