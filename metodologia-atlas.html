@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="img/anap/logo-anap.jpg">
+<title>Metodologia, fontes e auditoria dos Atlas · Instituto ANAP</title>
+<meta name="description" content="Como os Atlas do Instituto ANAP foram feitos: fontes oficiais com tabela, ano e endereço, fórmulas de cada indicador, IVSA, camadas de satélite e a auditoria de dezembro de 2026.">
+<link rel="canonical" href="https://amigosdanatureza.org/metodologia-atlas.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amigos da Natureza – ANAP">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Metodologia, fontes e auditoria dos Atlas · Instituto ANAP">
+<meta property="og:description" content="Como os Atlas do Instituto ANAP foram feitos: fontes oficiais com tabela, ano e endereço, fórmulas de cada indicador, IVSA, camadas de satélite e a auditoria de dezembro de 2026.">
+<meta property="og:url" content="https://amigosdanatureza.org/metodologia-atlas.html">
+<meta property="og:image" content="https://amigosdanatureza.org/img/atlas/atlas-sp-mapa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#17603f">
+<link rel="apple-touch-icon" href="img/anap/logo-anap.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Public+Sans:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/extra.css"><style>
+.met{padding:2.5rem 0 3.5rem}.met-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:2.4rem;align-items:start}
+.met-toc{position:sticky;top:5.5rem;display:flex;flex-direction:column;gap:.35rem;font-size:.9rem;border-left:3px solid #17603f;padding-left:.9rem}
+.met-toc b{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#17603f;margin-bottom:.3rem}.met-toc a{color:inherit;text-decoration:none}.met-toc a:hover{text-decoration:underline}
+.met-body.prose{max-width:none}.met-body h2{margin-top:2.4rem;scroll-margin-top:6rem}.met-lead{font-size:1.12rem;background:#eef6f0;border-left:4px solid #17603f;padding:1rem 1.2rem;border-radius:6px}
+.met-scroll{overflow-x:auto;margin:1rem 0}.met-t{width:100%;border-collapse:collapse;font-size:.88rem;line-height:1.4}
+.met-t th{background:#0d2b3e;color:#fff;text-align:left;padding:.55rem .6rem;font-weight:600}.met-t td{border-bottom:1px solid #dfe5e1;padding:.5rem .6rem;vertical-align:top}
+.met-t tr.met-g td{background:#f2f5f3;font-weight:700;color:#17603f}.met-src td:first-child{font-weight:600;white-space:nowrap}
+.met-t td.ok{color:#14532d}.met-t td.ok::before{content:"✓ ";font-weight:700}.met-t td.fix{background:#fff6e0}
+.met-body details{border:1px solid #dfe5e1;border-radius:8px;padding:.7rem 1rem;margin:.8rem 0}.met-body summary{cursor:pointer;font-weight:700;color:#0d2b3e}
+.met-note{font-size:.88rem;color:#56645d}.met-cite{font-family:"IBM Plex Mono",monospace;font-size:.85rem;background:#f4f4f2;padding:.8rem 1rem;border-radius:6px}
+@media (max-width:860px){.met-grid{grid-template-columns:1fr}.met-toc{position:static}}
+</style></head>
+<body>
+<script src="js/nav.js"></script>
+<script src="js/imgs.js"></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+    <symbol id="i-journal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-shelf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6 2-10 8-13-1 7-3.5 11-8 13Z"/><path d="M12 21c0-5-1.5-8.5-7-10.5.5 5.5 2.5 9 7 10.5Z"/></symbol>
+    <symbol id="i-event" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9.5 5 2.5-5 2.5z" fill="currentColor"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M15 11.5c3.3 0 6 1.3 6 3v4c0 1.7-2.7 3-6 3-2 0-3.8-.5-4.9-1.3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 3h4a2 2 0 0 0 0-4h-3"/><path d="M7 19h9l5-5"/><path d="M3 19h2"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-play2" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+  </defs>
+</svg>
+
+<script src="js/site-01.js"></script>
+<script src="js/site-02.js"></script>
+<div class="topbar">
+  <div class="wrap">
+    <div class="tb-l"><a href="mailto:editoraanap@gmail.com"><svg aria-hidden="true"><use href="#i-mail"/></svg>editoraanap@gmail.com</a><a class="tb-hide" href="tel:+5514998085947"><svg aria-hidden="true"><use href="#i-phone"/></svg>(14) 99808-5947</a><span class="tb-hide"><svg aria-hidden="true"><use href="#i-pin"/></svg>Tupã-SP</span></div>
+    <div class="tb-r"><a href="https://www.youtube.com/@anaptupa" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg>YouTube</a></div>
+  </div>
+</div>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="ANAP, início">
+      <img class="logo logo-full" src="img/anap/logo-anap-full.jpg" alt="ANAP">
+      <span class="bn"><small class="bn-k">Associação</small><b>Amigos da Natureza</b><em>da Alta Paulista</em><small class="bn-s">Tupã-SP · desde 2003</small></span>
+    </a>
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-main">Menu</button>
+    <nav class="main" id="nav-main" aria-label="Principal">
+      <a href="index.html" data-pg="home">Início</a>
+      <a href="sobre.html" data-pg="sobre">Quem somos</a>
+      <a href="#/noticias">Notícias</a>
+      <a href="eventos.html" data-pg="eventos">Eventos</a>
+      <a href="publicacoes.html" data-pg="publicacoes">Publicações</a>
+      <a href="educacao.html" data-pg="educacao">Educação</a>
+      <a href="instituto.html" data-pg="instituto">Instituto</a>
+      <a href="contato.html" data-pg="contato">Contato</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</header>
+
+<main id="inicio">
+<div class="page" data-page="instituto" id="p-metodologia">
+  <header class="page-hero"><img class="ph-bg" src="img/atlas/atlas-sp-mapa.jpg" srcset="img/atlas/atlas-sp-mapa.w800.webp 800w, img/atlas/atlas-sp-mapa.webp 1600w" sizes="100vw" alt="">
+    <div class="wrap"><nav class="crumbs" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">/</span><a href="instituto.html">Instituto ANAP</a><span aria-hidden="true">/</span>Metodologia dos Atlas</nav><h1>Metodologia, fontes e auditoria dos Atlas</h1><p>Como cada número e cada mapa dos Atlas do Instituto ANAP foi produzido, de onde vêm os dados e como eles foram conferidos.</p></div>
+  </header>
+  <section class="met" aria-labelledby="met-h">
+    <div class="wrap met-grid">
+      <nav class="met-toc" aria-label="Nesta página"><b>Nesta página</b>
+        <a href="#m-atlas">1. Os Atlas</a><a href="#m-principios">2. Princípios</a><a href="#m-fontes">3. Fontes</a><a href="#m-ind">4. Indicadores e fórmulas</a><a href="#m-ivsa">5. IVSA</a><a href="#m-setor">6. Camadas por setor e satélite</a><a href="#m-mapas">7. Como os mapas são feitos</a><a href="#m-aud">8. Auditoria de 9/12/2026</a><a href="#m-lim">9. Limitações</a><a href="#m-cred">10. Créditos e citação</a>
+      </nav>
+      <div class="met-body prose">
+        <p class="met-lead" id="met-h">Os Atlas do Instituto ANAP usam <b>somente dados oficiais e públicos</b>. Nada é estimado sem que o método esteja descrito aqui. Em 9 de dezembro de 2026 todos os dados publicados foram <b>conferidos de novo contra as fontes primárias</b>, baixadas outra vez naquele dia. O resultado está na seção 8.</p>
+
+        <h2 id="m-atlas">1. Os Atlas</h2>
+        <table class="met-t"><thead><tr><th>Atlas</th><th>Unidade do mapa</th><th>Abrangência</th><th>Indicadores</th></tr></thead><tbody>
+          <tr><td><a href="atlas/index.html">Atlas Socioambiental de Tupã</a></td><td>setor censitário (161 setores), distritos</td><td>Município de Tupã-SP</td><td>Censo 2022, saneamento, entorno, satélite, APP, inundação, erosão, saúde, acesso a serviços, índices de prioridade</td></tr>
+          <tr><td><a href="atlas-sp/index.html">Atlas do Estado de São Paulo</a></td><td>município (645)</td><td>Estado de SP</td><td>18 indicadores sociais, de saneamento, cidade, ambiente e saúde</td></tr>
+          <tr><td><a href="atlas-sp/municipio.html">Atlas por setor censitário de SP</a></td><td>setor censitário (103.319)</td><td>cada um dos 645 municípios</td><td>o mesmo conjunto do Atlas de Tupã, para todo o estado</td></tr>
+          <tr><td><a href="atlas-sp/interativo/index.html">Atlas Interativo de São Paulo</a></td><td>município e setor</td><td>Estado de SP, regiões metropolitanas e regiões do IBGE</td><td>71 indicadores em 11 painéis, além de camadas estaduais (clima, relevo, áreas protegidas e outras)</td></tr>
+          <tr><td><a href="atlas-brasil/index.html">Atlas do Brasil</a></td><td>município (5.570)</td><td>Brasil, com recorte por estado</td><td>20 indicadores municipais</td></tr>
+        </tbody></table>
+        <p>Todos os Atlas partem da mesma base de dados municipal. Um mesmo município tem o mesmo valor em qualquer Atlas. Isso foi conferido para os 645 municípios paulistas (seção 8).</p>
+
+        <h2 id="m-principios">2. Princípios do método</h2>
+        <ul>
+          <li><b>Fonte oficial e primária.</b> IBGE, Ministério da Saúde (DATASUS), Ministério das Cidades (SINISA), INPE, MapBiomas, ESA/Copernicus e USGS/NASA. Cada base tem órgão, tabela, variáveis, ano de referência, endereço e data de acesso (seção 3).</li>
+          <li><b>Contagens, não percentuais.</b> Todo indicador é calculado a partir das contagens publicadas (pessoas, domicílios, internações, hectares). Percentuais nunca são somados nem tirados de médias simples.</li>
+          <li><b>Denominador certo.</b> Domicílios para saneamento, moradores pesquisados para o entorno, pessoas de 15 anos ou mais para analfabetismo, área para vegetação e focos de queimada, população para as taxas de saúde.</li>
+          <li><b>Para somar municípios, somam-se numerador e denominador</b> (razão das somas). Isso vale para estado, região imediata ou região metropolitana. Não se faz média de taxas.</li>
+          <li><b>Sigilo do IBGE.</b> Quando o IBGE oculta um valor ("X") para proteger a identidade dos moradores, ele conta como zero dentro de uma soma de categorias. Quando é o único termo, o setor fica "sem dado" e aparece hachurado no mapa. Nenhum valor oculto é estimado.</li>
+          <li><b>Médias de vários anos na saúde</b> (2023–2025). Isso reduz o efeito de um ano atípico. Mesmo assim, em municípios pequenos poucas internações mudam muito a taxa.</li>
+          <li><b>Reprodutibilidade.</b> Os dados brutos, os scripts e os dicionários de cada coluna ficam guardados pelo Instituto e podem ser fornecidos a pesquisadores.</li>
+        </ul>
+
+        <h2 id="m-fontes">3. Fontes de dados</h2>
+        <p>Data de acesso: 6 dez. 2026 (bases principais), 8 dez. 2026 (bases acrescentadas ao Atlas Interativo) e 9 dez. 2026 (nova conferência, seção 8).</p>
+        <div class="met-scroll"><table class="met-t met-src"><thead><tr><th>Fonte (órgão)</th><th>Produto, tabela e variáveis</th><th>Referência</th><th>Endereço</th><th>Usado em</th></tr></thead><tbody>
+          <tr><td>IBGE</td><td>Censo Demográfico 2022, Agregados por Setores Censitários e por Municípios: Básico (versão 20/05/2026), Demografia, Cor ou raça, Alfabetização, Características do domicílio 2 (17/04/2025), Entorno dos domicílios – moradores, Rendimento do responsável (08/05/2026), Pessoas indígenas e quilombolas. Variáveis V0001, V0005, V0007, V01031–V01041, V01318–V01321, V00900–V00901, V00111, V00199, V00309–V00316, V00397–V00398, V00495, V05200–V05233, V06001–V06006, V01690, V03196</td><td>2022</td><td><a href="https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/" rel="noopener">ftp.ibge.gov.br/…/Agregados_por_Setores_Censitarios</a></td><td>todos</td></tr>
+          <tr><td>IBGE</td><td>SIDRA: tabela 4714 (população, área, densidade), 202 (população 1991–2010), 6579 (estimativas 2024–2025), 9514, 9605, 9718, 10089, 10331 e 10332 (deslocamento ao trabalho, amostra), 6803, 6805 e 6892 (conferência do saneamento), 5938 (PIB dos Municípios)</td><td>1991–2023</td><td><a href="https://sidra.ibge.gov.br" rel="noopener">sidra.ibge.gov.br</a> (API apisidra.ibge.gov.br)</td><td>todos</td></tr>
+          <tr><td>IBGE</td><td>Malha de setores censitários 2022 (SP_setores_CD2022); API de Malhas Geográficas v3 (municípios e estados); API de Localidades (regiões imediatas e intermediárias, 2017); CNEFE 2022 (endereços, bairros, escolas e estabelecimentos de saúde); Favelas e Comunidades Urbanas 2022; REGIC 2018; Composição das Regiões Metropolitanas 2025</td><td>2017–2026</td><td><a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3" rel="noopener">servicodados.ibge.gov.br</a>, <a href="https://ftp.ibge.gov.br" rel="noopener">ftp.ibge.gov.br</a>, <a href="https://geoftp.ibge.gov.br" rel="noopener">geoftp.ibge.gov.br</a></td><td>todos</td></tr>
+          <tr><td>IBGE</td><td>Bacias Hidrográficas BHB250 (níveis 3 a 6); BC250 versão 2025 (hidrografia); BDiA 1:250.000 (solos, geologia, geomorfologia); Cobertura e Uso da Terra, grade de 1 km, 2018</td><td>2018–2025</td><td><a href="https://geoservicos.ibge.gov.br/geoserver/wfs" rel="noopener">geoservicos.ibge.gov.br</a></td><td>setores de SP, Tupã</td></tr>
+          <tr><td>Ministério da Saúde – DATASUS</td><td>SIH/SUS, morbidade hospitalar por local de residência e ano de atendimento (arquivos de processamento jan/2022–set/2026); SINAN, dengue, casos prováveis por município de residência e ano do 1º sintoma; CNES, estabelecimentos por tipo e leitos de internação SUS, competência out/2026</td><td>2023–2026</td><td><a href="http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sih/cnv/nrbr.def" rel="noopener">TabNet SIH</a>, <a href="http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sinannet/cnv/denguebbr.def" rel="noopener">TabNet SINAN</a>, <a href="http://tabnet.datasus.gov.br/cgi/deftohtm.exe?cnes/cnv/leiintbr.def" rel="noopener">TabNet CNES</a></td><td>todos</td></tr>
+          <tr><td>FUNASA</td><td>Classificação das doenças relacionadas ao saneamento ambiental inadequado (DRSAI)</td><td>2010</td><td>Brasil. Funasa. <i>Impactos na saúde e no SUS decorrentes de agravos relacionados a um saneamento ambiental inadequado</i>. Brasília, 2010</td><td>todos</td></tr>
+          <tr><td>Ministério das Cidades</td><td>SINISA, Módulo Esgotamento Sanitário, Indicadores – Base Municipal e Consolidado UF (IES0001, IES0007, IES2004)</td><td>ref. 2024, publ. 18/12/2025</td><td><a href="https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa/resultados-sinisa" rel="noopener">gov.br/cidades – SINISA</a></td><td>todos</td></tr>
+          <tr><td>Projeto MapBiomas</td><td>Coleção 11 (30 m): vegetação secundária por município (aba ANNUAL_SECONDARY_VEGETATION) e desmatamento anual por município (ANNUAL_DEFORESTATION); Coleção 2 beta de 10 m (uso da terra 2023)</td><td>1985–2025</td><td><a href="https://brasil.mapbiomas.org/estatisticas/" rel="noopener">brasil.mapbiomas.org/estatisticas</a></td><td>todos</td></tr>
+          <tr><td>INPE</td><td>Programa Queimadas: focos de calor do satélite de referência (AQUA_M-T), arquivos anuais 2020–2025 e mensais 2026; PRODES (TerraBrasilis), incremento anual de desmatamento dos seis biomas, 2016–2025</td><td>2016–2026</td><td><a href="https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/" rel="noopener">dataserver-coids.inpe.br</a>, <a href="https://terrabrasilis.dpi.inpe.br" rel="noopener">terrabrasilis.dpi.inpe.br</a></td><td>todos</td></tr>
+          <tr><td>ESA – Copernicus</td><td>Sentinel-2 L2A, bandas B04, B08 e SCL, estiagem de 2026 (NDVI, 10 m); Copernicus DEM GLO-30 (relevo, 30 m)</td><td>2021–2026</td><td><a href="https://earth-search.aws.element84.com/v1" rel="noopener">Earth Search (Element 84/AWS)</a></td><td>setores de SP, Tupã</td></tr>
+          <tr><td>USGS / NASA</td><td>Landsat 8/9 Collection 2 Level-2, temperatura de superfície (ST_B10), ago.–set./2026</td><td>2026</td><td><a href="https://planetarycomputer.microsoft.com" rel="noopener">Microsoft Planetary Computer</a></td><td>setores de SP, Tupã</td></tr>
+          <tr><td>NOAA / BGS</td><td>World Magnetic Model WMM-2025 (declinação magnética)</td><td>2025–2030</td><td><a href="https://www.ncei.noaa.gov/products/world-magnetic-model" rel="noopener">ncei.noaa.gov</a></td><td>mapas</td></tr>
+          <tr><td>Legislação</td><td>Lei 12.651/2012 (Código Florestal), art. 4º, e Lei 14.285/2021 (faixas de APP)</td><td>2012, 2021</td><td><a href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12651.htm" rel="noopener">planalto.gov.br</a></td><td>setores de SP, Tupã</td></tr>
+        </tbody></table></div>
+        <p class="met-note">As camadas estaduais do Atlas Interativo (clima, chuva, espécies ameaçadas, sítios arqueológicos em células de 10 km e outras) têm a fonte de cada uma no próprio Atlas, no botão de fontes e na descrição da camada.</p>
+
+        <h2 id="m-ind">4. Indicadores e fórmulas</h2>
+        <p>"V…" são os códigos das variáveis do IBGE no Censo 2022. O <b>sentido</b> diz como ler a cor: ↑ quanto maior, melhor; ↓ quanto maior, pior; ○ descritivo.</p>
+        <div class="met-scroll"><table class="met-t"><thead><tr><th>Indicador</th><th>Fórmula</th><th>Unidade</th><th>Sentido</th></tr></thead><tbody>
+          <tr class="met-g"><td colspan="4">População e território (IBGE, Censo 2022)</td></tr>
+          <tr><td>População</td><td>V0001; município: SIDRA 4714</td><td>habitantes</td><td>○</td></tr>
+          <tr><td>Densidade demográfica</td><td>população ÷ área (AREA_KM2 do IBGE)</td><td>hab./km²</td><td>○</td></tr>
+          <tr><td>População urbana</td><td>população dos setores urbanos ÷ população</td><td>%</td><td>○</td></tr>
+          <tr><td>Crianças (0–9) / idosos (60+)</td><td>(V01031+V01032) ÷ V0001; (V01040+V01041) ÷ V0001</td><td>%</td><td>○</td></tr>
+          <tr><td>Pretos e pardos / indígenas (cor ou raça)</td><td>(V01318+V01320) ÷ V0001; V01321 ÷ V0001</td><td>%</td><td>○</td></tr>
+          <tr class="met-g"><td colspan="4">Saneamento (denominador: domicílios particulares ocupados, V0007)</td></tr>
+          <tr><td>Água da rede geral</td><td>V00111 ÷ V0007</td><td>% dos domicílios</td><td>↑</td></tr>
+          <tr><td>Esgoto ligado à rede</td><td>(V00309 rede geral ou pluvial + V00310 fossa séptica ligada à rede) ÷ V0007</td><td>% dos domicílios</td><td>↑</td></tr>
+          <tr><td>Esgoto precário</td><td>(V00312 a V00316: fossa rudimentar, vala, rio, outra forma, sem banheiro) ÷ V0007</td><td>% dos domicílios</td><td>↓</td></tr>
+          <tr><td>Lixo coletado</td><td>(V00397 coletado no domicílio + V00398 caçamba) ÷ V0007</td><td>% dos domicílios</td><td>↑</td></tr>
+          <tr><td>Esgoto coletado e tratado (SINISA)</td><td>IES0007 (domicílios com coleta e tratamento) e IES2004 (esgoto tratado ÷ esgoto coletado), como publicados</td><td>%</td><td>↑</td></tr>
+          <tr class="met-g"><td colspan="4">Renda e educação</td></tr>
+          <tr><td>Renda média / mediana do responsável</td><td>V06004 / V06006 (rendimento nominal de julho de 2022)</td><td>R$</td><td>↑</td></tr>
+          <tr><td>Analfabetismo (15 anos ou mais)</td><td>V00901 ÷ (V00900 + V00901)</td><td>%</td><td>↓</td></tr>
+          <tr class="met-g"><td colspan="4">Entorno dos domicílios (denominador: moradores pesquisados, V05200)</td></tr>
+          <tr><td>Arborização</td><td>(V05231+V05232+V05233) ÷ V05200</td><td>% dos moradores</td><td>↑</td></tr>
+          <tr><td>Via pavimentada, calçada, bueiro, iluminação, ponto de ônibus</td><td>V05206, V05221, V05209, V05212, V05215 ÷ V05200</td><td>% dos moradores</td><td>↑</td></tr>
+          <tr class="met-g"><td colspan="4">Saúde (DATASUS; população do Censo 2022 como denominador de todos os anos)</td></tr>
+          <tr><td>Internações por DRSAI</td><td>internações SUS por residência, média anual 2023–2025 ÷ população × 10.000. Grupos FUNASA na Lista de Morbidade CID-10: feco-oral (cólera, febres tifoide e paratifoide, shiguelose, amebíase, diarreia e gastroenterite infecciosa, outras infecções intestinais); inseto vetor (febre amarela, dengue, malária, leishmanioses, doença de Chagas, filariose); contato com a água (leptospirose, esquistossomose); higiene (tracoma, micoses, conjuntivite); geo-helmintos (ancilostomíase, outras helmintíases)</td><td>por 10 mil hab./ano</td><td>↓</td></tr>
+          <tr><td>Internações por doenças respiratórias</td><td>capítulo X da CID-10, média 2023–2025 ÷ população × 10.000</td><td>por 10 mil hab./ano</td><td>↓</td></tr>
+          <tr><td>Dengue</td><td>casos prováveis (SINAN) por residência e ano do 1º sintoma, média 2023–2025 ÷ população × 100.000</td><td>por 100 mil hab./ano</td><td>↓</td></tr>
+          <tr><td>Unidades básicas de saúde</td><td>postos de saúde + centros de saúde/UBS + unidades de saúde da família (CNES, out./2026) ÷ população × 10.000</td><td>por 10 mil hab.</td><td>↑</td></tr>
+          <tr><td>Leitos SUS</td><td>leitos de internação SUS (CNES, out./2026) ÷ população × 1.000</td><td>por mil hab.</td><td>↑</td></tr>
+          <tr class="met-g"><td colspan="4">Ambiente</td></tr>
+          <tr><td>Vegetação nativa</td><td>MapBiomas Col. 11: área das classes naturais 3, 4, 5, 6, 11, 12, 49 e 50 nas condições primária, secundária e em recuperação, em 2025 ÷ área territorial oficial do IBGE</td><td>% do território</td><td>↑</td></tr>
+          <tr><td>Variação da vegetação nativa</td><td>(área 2025 − área 1985) ÷ área 1985</td><td>%</td><td>↑</td></tr>
+          <tr><td>Desmatamento (SP)</td><td>MapBiomas Col. 11: perda de vegetação primária + secundária nas mesmas classes, soma 2016–2025</td><td>ha</td><td>↓</td></tr>
+          <tr><td>Desmatamento PRODES (Brasil)</td><td>INPE PRODES, classe "desmatamento", soma 2016–2025 dos seis biomas (ano PRODES = agosto a julho)</td><td>ha</td><td>↓</td></tr>
+          <tr><td>Focos de queimada</td><td>focos do satélite de referência AQUA_M-T, média anual 2020–2025 ÷ área × 100</td><td>por 100 km²/ano</td><td>↓</td></tr>
+        </tbody></table></div>
+        <p>A lista completa dos 71 indicadores do Atlas Interativo, com fórmula, fonte, ano e regra de agregação de cada um, aparece na ficha de cada indicador dentro do próprio Atlas.</p>
+
+        <h2 id="m-ivsa">5. Índice de Vulnerabilidade Socioambiental (IVSA)</h2>
+        <p>O IVSA resume sete componentes do Censo 2022, com o mesmo peso: <b>analfabetismo</b>, falta de <b>esgoto</b>, de <b>coleta de lixo</b>, de <b>água da rede</b>, <b>renda</b> (em logaritmo), falta de <b>arborização</b> e de <b>pavimentação</b>. Cada componente é normalizado entre o percentil 2 (P2) e o percentil 98 (P98) do grupo de comparação: z = (x − P2) ÷ (P98 − P2), limitado entre 0 e 1. Nos componentes em que "mais é melhor", usa-se 1 − z. IVSA = 100 × média dos componentes. Só recebe índice a unidade com pelo menos 5 dos 7 componentes.</p>
+        <ul>
+          <li><b>0 = menor e 100 = maior vulnerabilidade relativa</b> dentro do grupo de comparação. O índice não é uma medida absoluta.</li>
+          <li>Grupos de comparação: os 5.570 municípios do Brasil (mapa do Brasil), os municípios do estado (recorte por estado e Atlas de SP), todos os setores de SP ou os setores do próprio município (mapas por setor).</li>
+          <li>Classes: quintis (cinco grupos com o mesmo número de unidades). No Brasil são 1.114 municípios por classe. Em SP são 129.</li>
+          <li>Os índices de prioridade do Atlas de Tupã seguem a mesma normalização, com os componentes descritos na página Metodologia daquele Atlas.</li>
+        </ul>
+
+        <h2 id="m-setor">6. Camadas por setor censitário e de satélite</h2>
+        <details open><summary>Vegetação (NDVI) e temperatura de superfície</summary>
+          <p><b>NDVI</b> = (B08 − B04) ÷ (B08 + B04) em imagens Sentinel-2 L2A de 10 m da estiagem de 2026 (julho a setembro). Nuvens, sombras e defeitos são retirados pela classificação de cena (SCL). Em cada área usa-se a cena mais limpa mais próxima de 15/08/2026, e outras cenas só preenchem as falhas. Em Tupã a cena é a de 19/08/2026. <b>Cobertura vegetal</b> = % dos pixels do setor com NDVI ≥ 0,45. <b>Vegetação por habitante</b> = cobertura × área terrestre ÷ moradores.</p>
+          <p><b>Temperatura de superfície</b> (Landsat 8/9, banda ST_B10): LST (°C) = ST_B10 × 0,00341802 + 149,0 − 273,15, só com pixels de céu claro, passagens de agosto e setembro de 2026, por volta das 10h. A <b>ilha de calor relativa</b> é a diferença entre o setor e a média dos setores urbanos do mesmo município. Temperaturas absolutas de municípios com datas diferentes não devem ser comparadas entre si.</p>
+        </details>
+        <details><summary>APP, inundação, erosão, bacias e microbacias</summary>
+          <p><b>APP hídrica (estimativa)</b>, pela Lei 12.651/2012, art. 4º: 30 m de cada lado dos cursos d'água, 50 m nos rios principais, 30 m em volta de lagos e represas de 1 ha ou mais e 50 m de raio nas nascentes. Rede hídrica do IBGE BC250 (1:250.000). Leis municipais podem fixar outras faixas em área urbana consolidada (Lei 14.285/2021).</p>
+          <p><b>Suscetibilidade a inundação</b>: modelo HAND (altura acima da drenagem mais próxima; Rennó et al., 2008; Nobre et al., 2011) calculado sobre o Copernicus DEM de 30 m, com a rede BC250 e preenchimento de depressões (Barnes et al., 2014). É um indicador de suscetibilidade do relevo, não uma mancha de inundação observada.</p>
+          <p><b>Vulnerabilidade natural à erosão</b> (Crepani et al., 2001): média dos temas geologia, relevo, solos, vegetação/uso e clima, com notas de 1 (estável) a 3 (vulnerável). Bases IBGE BDiA 1:250.000 e cobertura IBGE 2018. Clima constante (2,0), como no Atlas de Tupã.</p>
+          <p><b>Bacias</b>: ottobacias IBGE BHB250 (nível 5, ou o nível disponível). <b>Microbacias</b>: delimitadas no modelo de relevo a partir dos córregos com nome.</p>
+        </details>
+        <details><summary>Bairros e distância a serviços</summary>
+          <p>O <b>bairro</b> do setor é o nome de localidade mais frequente entre os endereços residenciais do CNEFE 2022 localizados dentro do setor. As <b>distâncias</b> à UBS, ao hospital/UPA e à escola são em linha reta, do centro do setor ao estabelecimento mais próximo, buscado no estado inteiro (inclui municípios vizinhos). Os estabelecimentos vêm do CNES (Tupã) ou do CNEFE classificado pelo nome (demais municípios).</p>
+        </details>
+
+        <h2 id="m-mapas">7. Como os mapas são feitos</h2>
+        <ul>
+          <li><b>Classes da legenda</b>: quintis do recorte que está na tela (Brasil, estado ou município). Cada cor tem cerca de 20% das unidades com dado. O IVSA usa as classes do próprio índice.</li>
+          <li><b>Cores</b>: escala de amarelo a vermelho-escuro quando "mais é pior", de verde-claro a verde-escuro quando "mais é melhor" e azul nos indicadores descritivos. Unidade sem dado aparece em cinza ou hachurada.</li>
+          <li><b>Posição (ranking)</b>: no Atlas do Brasil e no Atlas de SP, 1º = maior valor. Na ficha do Atlas Interativo, 1º = melhor situação. Cada ficha diz qual regra usa.</li>
+          <li><b>Comparativos</b> (tabela ao lado da legenda): estados e Brasil usam o valor oficial (razão das somas; SINISA consolidado por estado). Regiões somam os municípios ponderando cada indicador pelo seu denominador (área, domicílios, moradores ou população). A renda mediana não se agrega.</li>
+          <li><b>Malhas</b>: IBGE, SIRGAS 2000. Para a tela, as divisas são simplificadas sem abrir buracos entre vizinhos (4 a 20 m nos setores). O mapa baixado em PNG ou PDF (A4, 300 dpi) usa a mesma base.</li>
+          <li><b>Norte, escala e declinação magnética</b> (WMM-2025) em cada mapa municipal; grade UTM no fuso do município.</li>
+        </ul>
+
+        <h2 id="m-aud">8. Auditoria de 9 de dezembro de 2026</h2>
+        <p>Todas as fontes abaixo foram <b>baixadas de novo</b> no dia 9/12/2026, direto do órgão de origem. Os valores publicados no site foram recalculados com elas.</p>
+        <div class="met-scroll"><table class="met-t met-aud"><thead><tr><th>O que foi conferido</th><th>Como</th><th>Resultado</th></tr></thead><tbody>
+          <tr><td>População 2022 dos 5.570 municípios</td><td>SIDRA 4714</td><td class="ok">5.570 de 5.570 idênticos</td></tr>
+          <tr><td>Dados por setor censitário (população, domicílios, água, esgoto, lixo, densidade)</td><td>arquivos originais do IBGE (Básico 20/05/2026 e Domicílio 2), 35.347 setores de 62 municípios sorteados, mais Tupã e a capital</td><td class="ok">todos idênticos (diferença máxima de 0,05 ponto, que é o arredondamento a uma casa decimal)</td></tr>
+          <tr><td>Água, esgoto e lixo municipais</td><td>SIDRA 6803, 6805 e 6892 (tabelas independentes do IBGE)</td><td class="ok">diferença mediana de 0,1 a 0,3 ponto. O Atlas usa como denominador todos os domicílios ocupados, inclusive os improvisados; o SIDRA usa só os permanentes. Maior diferença: 6,4 pontos (lixo, Espírito Santo do Dourado-MG)</td></tr>
+          <tr><td>Internações SIH/SUS 2023–2025</td><td>nova consulta ao TabNet (base estadual de SP, 645 municípios) e recálculo das taxas dos 5.570 municípios</td><td class="ok">idênticas. Os códigos dos grupos DRSAI foram conferidos um a um na lista do TabNet</td></tr>
+          <tr><td>Dengue (SINAN) 2023–2026</td><td>nova consulta ao TabNet, Brasil</td><td class="ok">idêntica nos 5.570 municípios</td></tr>
+          <tr><td>Leitos SUS e unidades de saúde (CNES out/2026)</td><td>nova consulta ao TabNet e recálculo</td><td class="ok">idênticos</td></tr>
+          <tr><td>Focos de queimada</td><td>novo download do arquivo anual 2023 do INPE (189.901 focos)</td><td class="ok">mesmo total e mesma contagem nos 4.123 municípios com foco</td></tr>
+          <tr><td>Vegetação nativa 2025 e variação 1985–2025</td><td>novo download da planilha do MapBiomas Col. 11 e recálculo</td><td class="ok">5.568 municípios conferidos, diferença máxima de 0,005 ponto</td></tr>
+          <tr><td>Desmatamento MapBiomas (SP)</td><td>novo download e recálculo</td><td class="ok">645 idênticos (239.500 ha no estado)</td></tr>
+          <tr><td>Saneamento SINISA</td><td>novo download da planilha oficial</td><td class="ok">IES0007 (1.584 municípios) e IES2004 (SP) idênticos</td></tr>
+          <tr><td>PIB 2023, valor adicionado 2021 e população 2010</td><td>SIDRA 5938 e 202</td><td class="ok">645 idênticos</td></tr>
+          <tr><td>Mesmo município, mesmo valor em todos os Atlas</td><td>35 indicadores dos 645 municípios de SP comparados entre o Atlas do Brasil, o Atlas de SP e o Atlas Interativo</td><td class="ok">idênticos</td></tr>
+          <tr><td>Classes e posições do IVSA</td><td>recontagem dos quintis e da ordem</td><td class="ok">corretas</td></tr>
+          <tr><td>Totais de estados e regiões nas tabelas comparativas</td><td>comparação com a razão das somas oficial</td><td class="fix"><b>Erro encontrado e corrigido.</b> As tabelas comparativas do Atlas do Brasil e do Atlas de SP faziam média dos municípios ponderada pela população em todos os indicadores. Nos indicadores de território isso errava muito: vegetação nativa do Brasil saía 35,5% (correto: 64,2%) e a variação da vegetação do Paraná saía +17,3% (correto: −5,5%). Agora estados e Brasil mostram o valor oficial, e as regiões usam o denominador certo de cada indicador. Os valores dos municípios e as cores dos mapas não foram afetados.</td></tr>
+          <tr><td>Textos das fichas</td><td>leitura de todas as descrições</td><td class="fix"><b>Corrigido:</b> "esgoto na rede" inclui a fossa séptica ligada à rede; dengue são "casos prováveis" (não "notificados"); "unidades básicas" inclui os postos de saúde; a renda mediana das regiões deixou de ser calculada como média.</td></tr>
+        </tbody></table></div>
+        <p><b>Valores extremos conferidos.</b> Alguns municípios têm números muito acima dos demais. Todos foram conferidos na fonte e são o que o registro oficial informa: Treze de Maio-SC (3.336 internações por 10 mil hab./ano), Passagem Franca-MA (877 internações por DRSAI por 10 mil), Jaguapitã-PR (18.265 casos de dengue por 100 mil/ano), Jaci-SP (22,7 leitos SUS por mil hab.) e Vinhedo-SP (esgoto tratado = 129% do coletado, valor declarado pelo prestador ao SINISA). Em municípios pequenos, poucos casos mudam muito a taxa.</p>
+
+        <h2 id="m-lim">9. Limitações conhecidas</h2>
+        <ul>
+          <li><b>Vegetação nativa (MapBiomas)</b>: o produto municipal de vegetação secundária aplica filtros próprios. Em SP ele fica cerca de 3% abaixo da estatística estadual de cobertura. No Brasil a diferença é de 0,7%.</li>
+          <li><b>Uso da terra 10 m (beta)</b>: tem outra legenda e outra resolução e classifica muita área como "mosaico de usos". Não deve ser comparado com a Coleção 11.</li>
+          <li><b>Rede hídrica 1:250.000</b> (IBGE BC250): omite córregos de cabeceira, por isso a APP fica subestimada fora de Tupã.</li>
+          <li><b>Inundação</b>: o modelo de relevo de superfície (DSM) inclui copas e prédios. Em áreas urbanas densas e matas ciliares a mancha pode ficar menor ou fragmentada.</li>
+          <li><b>Hospital/UPA mais próximo</b> (fora de Tupã): identificado pelo nome no CNEFE, inclui serviços privados e pode repetir o mesmo hospital.</li>
+          <li><b>Entorno dos domicílios</b>: só existe nos setores pesquisados pelo IBGE, em geral urbanos.</li>
+          <li><b>SINISA</b>: só os municípios com prestador informado têm dado (2.749 no Brasil). Os indicadores não equivalem ao ICTEM da CETESB, que não pôde ser obtido.</li>
+          <li><b>Dados sem acesso automático</b>, ainda não incorporados: UGRHI, IQA e ICTEM (CETESB), cobertura completa por município da Coleção 11 do MapBiomas (cana, soja, pastagem) e cavernas (CECAV).</li>
+          <li><b>2026</b>: dados de saúde e focos de 2026 são parciais e não entram nas médias.</li>
+        </ul>
+
+        <h2 id="m-cred">10. Créditos e como citar</h2>
+        <p><b>Elaboração:</b> Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Instituto ANAP – Associação Amigos da Natureza da Alta Paulista, Tupã-SP, 2026.</p>
+        <p class="met-cite"><b>Citação sugerida (ABNT):</b> BENINI, Sandra Medina; SANTOS, Ricardo Miranda dos. <i>Atlas Socioambiental</i> [nome do Atlas]. Tupã: Instituto ANAP, 2026. Disponível em: https://amigosdanatureza.org/[endereço do Atlas]. Acesso em: [data].</p>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<div class="portal" id="portal" hidden>
+  <div class="pn-mast">
+    <div class="wrap pn-mast-in">
+      <a class="pn-back" href="index.html">← Site da ANAP</a>
+      <a class="pn-brand" href="#/noticias"><b>ANAP <i>Notícias</i></b><span>Informação ambiental com fonte</span></a>
+      <form class="pn-search" id="pn-search" role="search"><label class="sr-only" for="pn-q">Buscar notícias</label><input id="pn-q" type="search" placeholder="Buscar no portal" autocomplete="off"><button type="submit" aria-label="Buscar">⌕</button></form>
+    </div>
+    <nav class="pn-nav" id="pn-nav" aria-label="Editorias do portal"><div class="wrap pn-nav-in"></div></nav>
+  </div>
+  <div class="wrap pn-view" id="pn-view" tabindex="-1"></div>
+  <div class="pn-tip" id="pn-tip" role="tooltip" hidden></div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="index.html">
+          <img class="logo" src="img/anap/logo-anap-hd.jpg" onerror="this.onerror=null;this.src=window.ANAP_LOGO" alt="">
+          <span><b>ANAP</b><small>Associação Amigos da Natureza da Alta Paulista</small></span>
+        </a>
+        <p>Pessoa jurídica de direito privado, sem fins lucrativos, fundada em 14/09/2003 em Tupã-SP.</p>
+        <p>CNPJ 05.877.406/0001-70</p>
+        <div class="social"><a href="https://www.youtube.com/@anaptupa" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-play"/></svg> YouTube @anaptupa</a></div>
+      </div>
+      <div>
+        <h4>Eventos</h4>
+        <ul>
+          <li><a href="eventos.html#eventos">Próximos eventos</a></li>
+          <li><a href="eventos.html#agenda">Calendário</a></li>
+          <li><a href="eventos.html#historico">Histórico</a></li>
+          <li><a href="https://www.eventoanap.org.br/" target="_blank" rel="noopener">eventoanap.org.br</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Projetos</h4>
+        <ul>
+          <li><a href="https://www.editoraanap.org/" target="_blank" rel="noopener">Editora ANAP</a></li>
+          <li><a href="publicacoes.html#livros">Livros publicados</a></li>
+          <li><a href="https://www.estantedaanap.org/" target="_blank" rel="noopener">Estante da ANAP</a></li>
+          <li><a href="https://publicacoes.amigosdanatureza.org.br/index.php/index/pt_BR" target="_blank" rel="noopener">Periódicos</a></li>
+          <li><a href="https://educaanap.org.br/" target="_blank" rel="noopener">EducaANAP</a></li>
+          <li><a href="https://www.edan.org.br" target="_blank" rel="noopener">EDAN, cursos a distância</a></li>
+          <li><a href="instituto.html#instituto">Instituto ANAP</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="sobre.html#associacao">Quem somos</a></li>
+          <li><a href="#diretoria">Diretoria</a></li>
+          <li><a href="sobre.html#departamentos">Departamentos</a></li>
+          <li><a href="contato.html">Fale conosco</a></li>
+          <li><a href="#contato">Contato</a></li>
+          <li><a href="https://www.youtube.com/@anaptupa" target="_blank" rel="noopener">Palestras</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2003–2026 Associação Amigos da Natureza da Alta Paulista. Todos os direitos reservados.</span>
+      <span>Rua Bolívia, 88 · Tupã · SP · Brasil</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Voltar ao topo"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+
+<script src="js/site-03.js"></script>
+<script src="js/site-04.js"></script>
+<script src="js/site-05.js"></script>
+<dialog class="ph-zoom" id="ph-zoom" aria-label="Foto ampliada"><img id="phz-img" src="" alt=""><div class="fz-bar"><span id="phz-cap"></span><span class="fz-act"><a id="phz-dl" href="" download>Baixar foto</a><button type="button" id="phz-close">Fechar</button></span></div></dialog>
+<script src="js/site-06.js"></script>
+
+<script src="js/site-07.js"></script>
+
+<script src="js/site-08.js"></script>
+<script src="js/site-09.js"></script><script src="js/extra.js" defer></script>
+</body>
+</html>
