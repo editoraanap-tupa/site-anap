@@ -1506,8 +1506,35 @@
   }
   function zoom(f, px, py) { const v = st.view; if (px == null) { px = W / 2; py = H / 2; } const [lon, lat] = inv(px, py); const ns = Math.max(200, Math.min(4e5, v.s * f)); v.s = ns; v.cx = lon - (px - W / 2) / (v.k * v.s); v.cy = lat + (py - H / 2) / v.s; agenda(false); clearTimeout(zoom.t); zoom.t = setTimeout(gravaHash, 300); }
   function coordTxt(lon, lat) { const u = utm(lon, lat); $('#coord').textContent = `${gms(lat, 'N', 'S')} · ${gms(lon, 'L', 'O')} · UTM ${u.zona} ${NF(u.E, 0)} mE ${NF(u.N, 0)} mN`; }
+  // pontos de camadas estaduais com ficha (ex.: qualidade da água, CETESB)
+  function achaPontoB(lon, lat) {
+    const pj = P2(st.view, W, H); const [px, py] = pj(lon, lat); let best = null, bd = 64;
+    for (const cm of CAMADAS) { if (!st.cam[cm.id] || !cm.b || !cm.b.ficha) continue; const o = CB[cm.id]; if (!o || !o.feats) continue;
+      for (const f of o.feats) { if (!f.pt) continue; const [x, y] = pj(f.pt[0], f.pt[1]); const d = (x - px) ** 2 + (y - py) ** 2; if (d < bd) { bd = d; best = { cm, f }; } } }
+    return best;
+  }
+  const COR_IQA = (v) => v == null ? '#9e9e9e' : v > 79 ? '#2166ac' : v > 51 ? '#1a9641' : v > 36 ? '#f4c20d' : v > 19 ? '#d7301f' : '#4a1486';
+  function popPontoB(pb) { const pr = pb.f.pr; return `<b>${esc(pr.r)}</b><br><span class="peq">Ponto ${esc(pr.c)} · ${esc(pr.m)}</span><br>IQA 2024: <b>${pr.q != null ? pr.q + ' (' + esc(pr.t) + ')' : 'sem média anual'}</b><br><span class="peq">Clique para ver a ficha do ponto</span>`; }
+  function fichaPontoB(pb) {
+    const pr = pb.f.pr; const s = pr.s || []; const Wd = 300, Hd = 120, x0 = 26, y0 = 8, y1 = 96;
+    const xs = (a) => x0 + (a - 2018) * (Wd - x0 - 10) / 6, ys = (v) => y1 - v * (y1 - y0) / 100;
+    let g = '';
+    [[79, 100], [51, 79], [36, 51], [19, 36], [0, 19]].forEach(([a, b]) => { g += `<rect x="${x0}" y="${ys(b)}" width="${Wd - x0 - 10}" height="${ys(a) - ys(b)}" fill="${COR_IQA((a + b) / 2)}" opacity=".35"/>`; });
+    [0, 19, 36, 51, 79, 100].forEach((v) => { g += `<text x="${x0 - 4}" y="${ys(v) + 3}" font-size="8" text-anchor="end" fill="#cfd8dc">${v}</text>`; });
+    for (let a = 2018; a <= 2024; a++) g += `<text x="${xs(a)}" y="${y1 + 12}" font-size="8" text-anchor="middle" fill="#cfd8dc">${a}</text>`;
+    if (s.length > 1) g += `<polyline fill="none" stroke="#eceff1" stroke-width="1.4" points="${s.map(([a, v]) => xs(a) + ',' + ys(v)).join(' ')}"/>`;
+    s.forEach(([a, v]) => { g += `<circle cx="${xs(a)}" cy="${ys(v)}" r="3.6" fill="${COR_IQA(v)}" stroke="#fff"/><text x="${xs(a)}" y="${ys(v) - 6}" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">${v}</text>`; });
+    const dif = pr.q != null && pr.m5 != null ? pr.q - pr.m5 : null;
+    const tend = dif == null ? '' : `<br>Média 2019–2023: <b>${pr.m5}</b> (${dif > 2 ? 'melhorou' : dif < -2 ? 'piorou' : 'estável'} em 2024, ${dif > 0 ? '+' : ''}${dif})`;
+    $('#pop').hidden = true; info(`<div class="fpb" style="max-width:560px"><b style="font-size:14px">${esc(pr.r)}</b><br><span class="peq">Ponto CETESB ${esc(pr.c)} · ${esc(pr.m)} · UGRHI ${esc(pr.u)}<br>${esc(pr.tp)} · ${esc(pr.ce)} · ${esc(pr.l)}</span>
+      <div style="margin:6px 0 2px">IQA 2024: <b style="background:${COR_IQA(pr.q)};color:#fff;padding:1px 6px;border-radius:3px">${pr.q != null ? pr.q + ' · ' + esc(pr.t) : 'sem média anual (menos de 3 campanhas completas)'}</b>${pr.n ? ` <span class="peq">(${pr.n} campanhas)</span>` : ''}${tend}</div>
+      <svg viewBox="0 0 ${Wd} ${Hd}" width="100%" style="max-width:${Wd}px" role="img" aria-label="Evolução do IQA de 2018 a 2024">${g}</svg>
+      <div class="peq">Fonte: CETESB, Rede Básica de Monitoramento das Águas Interiores. 2018–2023: médias anuais oficiais (Relatório 2023, Apêndice M); 2024: calculado pelo Instituto ANAP a partir dos resultados analíticos da CETESB, com o método do IQA-CETESB.</div>
+      ${pr.cm ? `<button type="button" data-x="mun" data-c="${pr.cm}">Abrir ${esc(pr.m)}</button> ` : ''}<button type="button" data-x="fecha">Fechar</button></div>`);
+  }
   function passaMouse(lon, lat, px, py) {
     const i = IND[st.ind]; let f = null, t = '';
+    { const pb = achaPontoB(lon, lat); if (pb) { hover = null; const pop = $('#pop'); pop.innerHTML = popPontoB(pb); pop.hidden = false; const pw = pop.offsetWidth, ph = pop.offsetHeight; pop.style.left = Math.min(W - pw - 6, px + 14) + 'px'; pop.style.top = Math.max(4, py - ph - 10) + 'px'; desenhaTopo(); return; } }
     if (nivelSetor()) { f = achaSetor(lon, lat); if (f) { const v = valSetor(f, i); t = `<b>${esc(f.p.b || 'Setor ' + f.p.id)}</b><br><span class="peq">Setor ${esc(f.p.id)} · ${f.p.s === 'U' ? 'urbano' : 'rural'}</span><br>${esc(i.nome)}: <b>${fmtV(i, v)}</b>`; } }
     if (!f) { const m = achaMun(lon, lat); if (m && (!st.mun || st.vis === 'estado' || m.c === st.mun)) { f = m; t = `<b>${esc(m.n)}</b>${i.nivel === 'setor' && st.mun === m.c && nivelSetor() ? '' : `<br>${esc(i.nome)}: <b>${fmtV(i, valMun(m, i.id))}</b>`}`; } }
     hover = f; const pop = $('#pop');
@@ -1515,6 +1542,7 @@
     desenhaTopo();
   }
   function clicaEm(lon, lat) {
+    { const pb = achaPontoB(lon, lat); if (pb) { fichaPontoB(pb); return; } }
     if (nivelSetor() || (st.mun && PK)) { const f = achaSetor(lon, lat); if (f) { abreFicha(f, 'setor'); return; } }
     const m = achaMun(lon, lat); if (!m) return;
     if (st.mun && m.c !== st.mun && st.vis !== 'estado') return;
@@ -1587,7 +1615,7 @@
       else if (t === 'home') { enquadra(alvoBB()); agenda(true); gravaHash(); }
       else if (t === 'fs') telaCheia();
     });
-    $('#medida').addEventListener('click', (e) => { if (e.target.dataset.x === 'p') { st.pins = []; desenhaTopo(); info(st.ferr === 'pin' ? 'Marcadores apagados. Clique no mapa para marcar outro ponto.' : 'Marcadores apagados.'); } });
+    $('#medida').addEventListener('click', (e) => { const dx = e.target.dataset.x; if (dx === 'fecha') { info(''); return; } if (dx === 'mun') { info(''); abreMun(e.target.dataset.c); return; } if (dx === 'p') { st.pins = []; desenhaTopo(); info(st.ferr === 'pin' ? 'Marcadores apagados. Clique no mapa para marcar outro ponto.' : 'Marcadores apagados.'); } });
     document.addEventListener('fullscreenchange', () => { syncBarra(); setTimeout(() => { ajusta(); agenda(true); }, 60); });
   }
   // rede hídrica estadual (carga sob demanda)

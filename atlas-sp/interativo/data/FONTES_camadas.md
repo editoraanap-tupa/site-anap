@@ -191,3 +191,9 @@ Total novo no site: ≈ 5,8 MB (bChu/bSec/bChr apenas trocaram de conteúdo, ≈
 ## Ainda não construídas (08/12/2026)
 
 MapBiomas (bucket público nega acesso anônimo; exige conta GEE ou a Plataforma, com login), cavernas CANIE/CECAV (acesso com login ou pedido por e-mail), WorldClim precipitação e versão de 30″ (servidor fora do ar), localização exata dos sítios arqueológicos (decisão pendente) e todos os córregos do OSM (falta suporte a ladrilhos vetoriais). Detalhes em `index.json → nao_construidas`.
+
+## Qualidade da água dos rios (09/12/2026)
+
+| id | Camada | Fonte | Processamento | Arquivo |
+|---|---|---|---|---|
+| bIqa | Qualidade da água dos rios (IQA, CETESB) – **nova** | CETESB, Rede Básica de Monitoramento das Águas Interiores: PONTOS_REDE_BASICA_QASUPER.xlsx (dado de 2023) e BASE_DADOS_REDE_BASICA_QASUPER (resultados analíticos 1978–2024, aba 2017_2024); Relatório de Qualidade das Águas Interiores 2023, Apêndice M (médias anuais oficiais do IQA 2018–2023); Relatório 2024 (distribuição oficial das classes, usada na conferência). Baixados no computador da pessoa em 09/12/2026 (o site da CETESB bloqueia o servidor). | 554 pontos com IQA. IQA 2024 = média das campanhas com as 9 variáveis completas (mín. 3 campanhas), pesos e curvas do IQA-CETESB; OD em % de saturação com altitude do Copernicus DEM GLO-90; temperatura com ΔT = 0; N total = Kjeldahl + nitrato + nitrito; DBO estimada pelo COT (medido no lugar da DBO desde 2020) com ln(DBO) = −0,1568 + 0,9086 ln(COT), ajustada em 10.940 amostras com as duas medidas (r = 0,74). Conferência: em 2023, 98 % dos pontos ficam a ≤ 3 da média oficial e 97 % na mesma classe; em 2024 a distribuição (Ótima 8 %, Ótima+Boa+Regular 75 %, Ruim+Péssima 25 %, Péssima 7 %) coincide com a do Relatório 2024 (7 %, 74 %, 26 %, 8 %). 37 pontos sem média de 2024 (menos de 3 campanhas completas) aparecem em cinza. Clique no ponto abre a ficha com a série 2018–2024. | camadas/bIqa.json (0,23 MB) |

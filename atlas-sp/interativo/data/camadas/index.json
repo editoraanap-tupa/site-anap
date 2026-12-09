@@ -2509,6 +2509,90 @@
    "agente": "H (dados originais CHIRPS/WorldClim/GBIF/IPHAN/OSM, 08/12/2026)"
   },
   {
+   "id": "bIqa",
+   "grupo": "Água e meio ambiente",
+   "nome": "Qualidade da água dos rios (IQA, CETESB)",
+   "fonte": "CETESB, Rede Básica de Monitoramento da Qualidade das Águas Interiores do Estado de São Paulo: pontos (PONTOS_REDE_BASICA_QASUPER, 2023) e resultados analíticos 2017–2024 (BASE_DADOS_REDE_BASICA_QASUPER); médias anuais oficiais do IQA 2018–2023 (Relatório de Qualidade das Águas Interiores 2023, Apêndice M). IQA de 2024 calculado pelo Instituto ANAP com o método da CETESB",
+   "ano": "2024 (série 2018–2024)",
+   "escala": "pontos de amostragem (coordenadas da CETESB); IQA = média anual das campanhas bimestrais",
+   "tipo": "ponto",
+   "arquivo": "camadas/bIqa.json",
+   "ficha": "iqa",
+   "estilo": {
+    "por": "t",
+    "classes": {
+     "Ótima": {
+      "cor": "#2166ac",
+      "raio": 5
+     },
+     "Boa": {
+      "cor": "#1a9641",
+      "raio": 5
+     },
+     "Regular": {
+      "cor": "#f4c20d",
+      "raio": 5
+     },
+     "Ruim": {
+      "cor": "#d7301f",
+      "raio": 5
+     },
+     "Péssima": {
+      "cor": "#4a1486",
+      "raio": 5
+     },
+     "Sem IQA anual de 2024": {
+      "cor": "#9e9e9e",
+      "raio": 3.5
+     }
+    }
+   },
+   "legenda": [
+    {
+     "classe": "Ótima (79 < IQA ≤ 100)",
+     "cor": "#2166ac",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Boa (51 < IQA ≤ 79)",
+     "cor": "#1a9641",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Regular (36 < IQA ≤ 51)",
+     "cor": "#f4c20d",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Ruim (19 < IQA ≤ 36)",
+     "cor": "#d7301f",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Péssima (IQA ≤ 19)",
+     "cor": "#4a1486",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Sem IQA anual de 2024 (menos de 3 campanhas completas em 2024)",
+     "cor": "#9e9e9e",
+     "forma": "ponto"
+    }
+   ],
+   "propriedades": {
+    "c": "código do ponto CETESB",
+    "r": "corpo hídrico",
+    "m": "município",
+    "u": "UGRHI",
+    "ce": "classe de enquadramento",
+    "q": "IQA 2024",
+    "n": "campanhas completas em 2024",
+    "s": "série [ano, IQA] (2018–2023 oficial; 2024 calculado)",
+    "m5": "média 2019–2023"
+   },
+   "nota": "O IQA de 2024 foi calculado a partir dos resultados analíticos publicados pela CETESB, com os pesos e as curvas de qualidade do IQA-CETESB (OD, E. coli, pH, DBO, temperatura, nitrogênio total, fósforo total, turbidez e sólidos totais). Desde 2020 a CETESB mede COT no lugar da DBO; a DBO foi estimada pela relação ln(DBO) = −0,1568 + 0,9086 ln(COT), ajustada em 10.940 amostras com as duas medidas. Altitude do ponto (saturação de OD): Copernicus DEM GLO-90. Validação: no ano de 2023 o cálculo coincide com a média oficial da CETESB em 98% dos pontos (diferença ≤ 3) e dá a mesma classe em 97%. Em 2024 a distribuição das classes (Ótima 8%, Boa/Ótima/Regular 75%, Ruim/Péssima 25%) coincide com a do Relatório CETESB 2024 (7%, 74%, 26%). Classes do IQA conforme CETESB."
+  },
+  {
    "id": "bSub",
    "grupo": "Água e meio ambiente",
    "nome": "Sub-bacias (nível 5)",
