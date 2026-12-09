@@ -122,7 +122,7 @@ details.outros{margin-top:1rem;border-top:1px solid var(--line);padding-top:.6re
 <section class="card met"><h2>Método e fontes</h2>
 <p>No mapa do Brasil, o IVSA usado é o nacional (normalizado entre os 5.570 municípios). No recorte de um estado, o IVSA é o estadual (normalizado entre os municípios do próprio estado). Cores em quintis do recorte mostrado. Projeção cônica equivalente de Albers, datum SIRGAS 2000; a escala gráfica vale para o centro do mapa.</p>
 <ol id="fontes"></ol></section></main>
-<footer>Atlas Socioambiental do Brasil · Instituto ANAP · Associação Amigos da Natureza da Alta Paulista, Tupã-SP</footer>
+<footer>Atlas Socioambiental do Brasil · Instituto ANAP · Associação Amigos da Natureza da Alta Paulista, Tupã-SP · <a href="../metodologia-atlas.html" style="color:inherit;font-weight:700">Metodologia, fontes e auditoria dos dados</a></footer>
 <div class="tip" id="tip"></div><div id="printimg"></div><div class="load" id="load">Carregando o mapa do Brasil…</div>
 <script>function MT(o){/* barra de ferramentas do mapa */
  const svg=o.svg,node=svg.node(),R=6371.0088;
@@ -213,7 +213,7 @@ const IND=[
  ['dens','Densidade demográfica','hab/km²','Social',0,1,'IBGE, Censo 2022.'],
  ['pct_urbana','População urbana','%','Social',0,1,'IBGE, Censo 2022.'],
  ['agua','Água da rede geral','%','Saneamento',1,1,'Domicílios abastecidos pela rede geral (IBGE, Censo 2022).'],
- ['esgoto','Esgoto ligado à rede','%','Saneamento',1,1,'Domicílios com esgoto na rede geral ou pluvial (IBGE, Censo 2022).'],
+ ['esgoto','Esgoto ligado à rede','%','Saneamento',1,1,'Domicílios com esgoto na rede geral ou pluvial, ou em fossa séptica ligada à rede (IBGE, Censo 2022).'],
  ['lixo','Lixo coletado','%','Saneamento',1,1,'IBGE, Censo 2022.'],
  ['sinisa_ies0007_dom_totais_coleta_tratamento_pct','Domicílios com coleta e tratamento de esgoto','%','Saneamento',1,1,'SINISA 2025, ano de referência 2024 (Ministério das Cidades).'],
  ['arvore','Arborização no entorno','%','Cidade',1,1,'IBGE, Censo 2022, entorno dos domicílios.'],
@@ -225,7 +225,7 @@ const IND=[
  ['dengue_incid_media_2023_2025','Dengue','casos por 100 mil hab./ano','Saúde',-1,0,'Casos prováveis, média 2023–2025 (SINAN/DATASUS).'],
  ['tx_drsai_media_2023_2025','Internações por doenças do saneamento inadequado','por 10 mil hab./ano','Saúde',-1,1,'SIH/SUS, média 2023–2025.'],
  ['tx_resp_media_2023_2025','Internações por doenças respiratórias','por 10 mil hab./ano','Saúde',-1,1,'SIH/SUS, média 2023–2025.'],
- ['usf_ubs_por_10mil_hab','Unidades básicas de saúde','por 10 mil hab.','Saúde',1,2,'CNES, out./2026.'],
+ ['usf_ubs_por_10mil_hab','Unidades básicas de saúde','por 10 mil hab.','Saúde',1,2,'Postos de saúde, centros de saúde/UBS e unidades de saúde da família cadastrados no CNES, out./2026.'],
  ['leitos_sus_por_mil_hab','Leitos SUS','por mil hab.','Saúde',1,2,'CNES, out./2026.']].map(a=>({k:a[0],l:a[1],u:a[2],g:a[3],d:a[4],dec:a[5],ds:a[6]}));
 const M=Object.fromEntries(IND.map(m=>[m.k,m]));
 const BAD=['#f9d77e','#f6a75a','#e9713f','#c8402f','#8c1d24'],GOOD=['#d2ebc6','#9fd18f','#5fb06a','#2b8a4f','#0f5a33'],NEU=['#d3e4f3','#9cc2e3','#5b98cc','#2b6aa8','#123f73'],IVCL=['muito baixa','baixa','média','alta','muito alta'];
@@ -289,26 +289,40 @@ function mkScale(){const m=M[cur],vals=feats.map(f=>val(f.properties,cur)).filte
  if(cur==='ivsa'){col=p=>{const i=IVCL.indexOf(cls(p));return i<0?null:BAD[i]};LEG=IVCL.map((c,i)=>[BAD[i],c]);return}
  const qs=[...new Set([.2,.4,.6,.8].map(p=>d3.quantile(vals,p)))],ed=[vals[0],...qs,vals[vals.length-1]],ix=i=>r[Math.round(i*(4/Math.max(1,qs.length)))];
  col=p=>{const v=val(p,cur);return v==null?null:ix(d3.bisectRight(qs,v))};LEG=[];for(let i=0;i<ed.length-1;i++)LEG.push([ix(i),fmt(m,ed[i])+' a '+fmt(m,ed[i+1])])}
-function aggB(P,k){const SUMK=/^prodes|^focos_media/;if(SUMK.test(k))return d3.sum(P,p=>p[k]||0);if(k==='dens'){const a=d3.sum(P,p=>p.dens>0?p.pop/p.dens:0);return a?d3.sum(P,p=>p.pop)/a:null}
- const W=P.filter(p=>val(p,k)!=null),t=d3.sum(W,p=>p.pop);return t?d3.sum(W,p=>val(p,k)*p.pop)/t:null}
+// Agregação de um conjunto de municípios (auditoria 09/12/2026): cada indicador é ponderado pelo seu próprio denominador
+// (área para vegetação e focos; domicílios para água, esgoto, lixo e SINISA; moradores pesquisados no entorno para
+// arborização e pavimentação; responsáveis para a renda; população para taxas por habitante). Variação da vegetação =
+// razão das somas de área de vegetação 2025 e 1985. Antes, tudo era ponderado pela população, o que distorcia os
+// percentuais de território (ex.: vegetação nativa do Brasil saía 35,5% em vez de 64,2%).
+const WK={pct_veg_nativa_2025:'aw',focos_por_100km2_media_2020_2025:'aw',agua:'dw',esgoto:'dw',lixo:'dw',sinisa_ies0007_dom_totais_coleta_tratamento_pct:'dw',arvore:'ew',pav:'ew',renda:'rw'};
+const AW=p=>p.aw!=null?p.aw:(p.dens>0?p.pop/p.dens:0);
+function aggB(P,k){const SUMK=/^prodes|^focos_media/;if(SUMK.test(k))return d3.sum(P,p=>p[k]||0);if(k==='dens'){const a=d3.sum(P,AW);return a?d3.sum(P,p=>p.pop)/a:null}
+ if(k==='var_veg_nativa_pct_1985_2025'){let a=0,b=0;P.forEach(p=>{const pc=p.pct_veg_nativa_2025,v=p[k];if(pc==null||v==null||v<=-100)return;const h=pc*AW(p)/100;a+=h;b+=h/(1+v/100)});return b?(a/b-1)*100:null}
+ const wf=WK[k]==='aw'?AW:WK[k]?(p=>p[WK[k]]!=null?p[WK[k]]:p.pop):(p=>p.pop);
+ const W=P.filter(p=>val(p,k)!=null),t=d3.sum(W,wf);return t?d3.sum(W,p=>val(p,k)*wf(p))/t:null}
+// Valor oficial do estado ou do Brasil (razão das somas e SINISA consolidado por UF), quando existe.
+const OFK={renda:'renda_media_pond_resp'};
+function ofic(cod,k,P){const kk=cur==='ivsa'?null:(OFK[k]||k);if(!kk||!META)return aggB(P,k);
+ const o=cod==='BR'?META.brasil_oficial:Object.assign({},(EST.features.find(f=>f.properties.cod_uf===cod)||{}).properties,(META.estados_extra||{})[cod]);
+ const v=o?o[kk]:null;return v!=null?v:aggB(P,k)}
 function legpB(){const m=M[cur],k2=cur==='ivsa'?null:'ivsa',c2=k2?'IVSA':'População',P=feats.map(f=>f.properties);
  const sh=t=>{if(/IVSA/.test(t))return 'IVSA';t=t.replace(/\s*\(.*?\)\s*/g,' ').trim();return t.length>22?t.slice(0,21)+'…':t};
  const r2=A=>k2?nf(aggB(A,'ivsa'),1):nf(d3.sum(A,p=>p.pop),0),d2=p=>k2?nf(val(p,'ivsa'),1):nf(p.pop,0);
  const grp=(A,key)=>{const G=d3.group(A,p=>p[key]);return [...G].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'pt'))};
  let rows,title,c0='Município';
  if(!uf){title='Comparativo por estado';c0='Unidade';const nm=Object.fromEntries(EST.features.map(f=>[f.properties.cod_uf,f.properties.nm_uf]));
-  rows=[{n:'Brasil',v:[fmt(m,aggB(P,cur)),r2(P)],rg:1}].concat(grp(P,'cod_uf').map(([c,A])=>({n:nm[c]||c,v:[fmt(m,aggB(A,cur)),r2(A)]})).sort((a,b)=>a.n.localeCompare(b.n,'pt')))}
+  rows=[{n:'Brasil',v:[fmt(m,ofic('BR',cur,P)),r2(P)],rg:1}].concat(grp(P,'cod_uf').map(([c,A])=>({n:nm[c]||c,v:[fmt(m,ofic(c,cur,A)),r2(A)]})).sort((a,b)=>a.n.localeCompare(b.n,'pt')))}
  else if(sel&&sel.properties.nm_rgi){const p0=sel.properties,A=P.filter(p=>p.nm_rgi===p0.nm_rgi);title='Comparativo municipal';
   rows=[{n:'Região Imediata '+p0.nm_rgi,v:[fmt(m,aggB(A,cur)),r2(A)],rg:1},{n:p0.municipio,v:[fmt(m,val(p0,cur)),d2(p0)],me:1}].concat(A.filter(p=>p!==p0).sort((a,b)=>b.pop-a.pop).map(p=>({n:p.municipio,v:[fmt(m,val(p,cur)),d2(p)]})))}
  else{const st=EST.features.find(f=>f.properties.cod_uf===uf).properties;title='Comparativo regional';c0='Região intermediária';
-  rows=[{n:st.nm_uf,v:[fmt(m,aggB(P,cur)),r2(P)],rg:1}].concat(grp(P,'nm_rgint').filter(g=>g[0]).map(([r,A])=>({n:r,v:[fmt(m,aggB(A,cur)),r2(A)],me:sel&&sel.properties.nm_rgint===r})))}
+  rows=[{n:st.nm_uf,v:[fmt(m,ofic(uf,cur,P)),r2(P)],rg:1}].concat(grp(P,'nm_rgint').filter(g=>g[0]).map(([r,A])=>({n:r,v:[fmt(m,aggB(A,cur)),r2(A)],me:sel&&sel.properties.nm_rgint===r})))}
  const vals=P.map(p=>val(p,cur));let colorOf;
  if(cur==='ivsa'){const cut=IVCL.map(c=>d3.max(P.filter(p=>cls(p)===c),p=>val(p,'ivsa')));colorOf=v=>{const i=cut.findIndex(x=>x!=null&&v<=x);return BAD[i<0?4:i]}}else colorOf=v=>col(Object.assign({},{[cur]:v}));
  LEGP($('legp'),{classes:LEG.map(l=>[l[0],String(l[1]).replace(' a ',' – ')]).concat(P.some(p=>val(p,cur)==null)?[['#d0d5d9','sem dado']]:[]),
   note:m.d<0?'Vermelho = pior condição; amarelo = melhor.':m.d>0?'Verde-escuro = melhor condição; verde-claro = pior.':'Azul mais escuro = valores maiores.',
   values:vals,colorOf,fmt:v=>fmt(m,v),unit:'municípios',
   overlays:[['thin','#8a958f','Limite municipal'],['thick','#1d2b24','Divisa estadual']].concat(uf?[['fill','#e7eae6','Estados vizinhos']]:[]).concat(sel?[['line','#000000','Município selecionado']]:[]),
-  comp:{title,cols:[c0,sh(m.l),c2],rows,foot:(uf?'':'IVSA nacional. ')+'Agregados: média dos municípios ponderada pela população (focos e desmatamento: soma; densidade: população ÷ área).'+(uf&&!sel?' Clique num município para compará-lo com a sua região imediata.':'')}})}
+  comp:{title,cols:[c0,sh(m.l),c2],rows,foot:(uf?'':'IVSA nacional. ')+'Estados e Brasil: valor oficial (razão das somas; SINISA consolidado por UF). Regiões: média dos municípios ponderada pelo denominador de cada indicador (área, domicílios, moradores ou população); focos e desmatamento: soma.'+(uf&&!sel?' Clique num município para compará-lo com a sua região imediata.':'')}})}
 function paint(){mkScale();const m=M[cur];document.querySelectorAll('.ind').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));
  gM.selectAll('path.m').attr('fill',f=>col(f.properties)||'url(#hatch)');
  gS.selectAll('*').remove();if(sel)gS.append('path').datum(sel).attr('d',path).attr('fill','none').attr('stroke','#000').attr('stroke-width',2.2/ZT.k);
