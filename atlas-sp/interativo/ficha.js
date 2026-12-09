@@ -21,7 +21,7 @@
     { t: 'Ambiente e clima', ids: ['amveg', 'amvvar', 'amfoc', 'cveg', 'tst', 'uvilha', 'ina', 'erv', 'app'] },
     { t: 'Economia e mobilidade', ids: ['ecpib', 'ecpc', 'ecagr', 'ecind', 'ecser', 'mbtmed', 'mbcol', 'mbind'] },
     { t: 'Entorno urbano', ids: ['pav', 'cal', 'ilu', 'arb', 'bue', 'ram'] },
-    { t: 'Gestão ambiental municipal', ids: ['igam', 'mg_cma', 'mg_fma', 'mg_pmsb', 'mg_pgirs', 'mg_csel', 'mg_clima'] },
+    { t: 'Gestão ambiental municipal', ids: ['va', 'igam', 'mg_cma', 'mg_fma', 'mg_pmsb', 'mg_pgirs', 'mg_csel', 'mg_clima'] },
     { t: 'Síntese', ids: ['ivsa'] }
   ];
   const UF_ROT = { RN: [-34.6, -5.0], PB: [-34.2, -7.0], PE: [-34.3, -8.7], AL: [-34.9, -10.0], SE: [-36.2, -11.5], ES: [-39.2, -20.3], RJ: [-42.0, -23.6], DF: null, SC: [-48.5, -27.5] };
