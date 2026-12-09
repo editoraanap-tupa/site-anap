@@ -1421,7 +1421,8 @@ body.pdfmode .hlp{display:none!important}
       <p><span class="pbadge">Instituto ANAP</span></p>
       <p>Projeto do Instituto ANAP · Tupã, São Paulo.</p>
       <h3 style="margin-top:16px">Como citar</h3>
-      <div class="cite">BENINI, Sandra Medina; SANTOS, Ricardo Miranda dos. <b>Atlas Socioambiental de Tupã</b>. Tupã: Instituto ANAP, 2026. Atlas digital interativo.</div>
+      <div class="cite" id="citeAtlas">BENINI, Sandra Medina; SANTOS, Ricardo Miranda dos. <b>Atlas Socioambiental de Tupã</b>. Tupã: Instituto ANAP, 2026. Disponível em: https://amigosdanatureza.org/atlas/. Acesso em: <span class="cite-dt"></span>.</div>
+      <p class="msg" style="margin-top:6px">Mapas, relatórios e tabelas baixados trazem, no rodapé, a referência do próprio item (ABNT NBR 6023:2018).</p>
     </div>
   </div>
 </section>
@@ -2539,7 +2540,11 @@ document.querySelectorAll('[data-tb]').forEach(b=>b.addEventListener('click',()=
 // ------- exportação -------
 const dlMsg=document.getElementById('dl-msg');
 const csvNum = v => v==null||v==='' ? '' : (typeof v==='number' ? String(Math.round(v*1000)/1000).replace('.',',') : '"'+String(v).replace(/"/g,'""')+'"');
-function toCSV(cols, rows){ return '﻿'+cols.map(c=>'"'+c[1]+'"').join(';')+'\n'+rows.map(r=>cols.map(c=>csvNum(r[c[0]])).join(';')).join('\n'); }
+// referência ABNT do item baixado (Atlas Socioambiental de Tupã)
+const lugarTupa=()=>'Tupã (SP)'+(st.mun!=='all'?', distrito de '+st.mun+(st.mun==='Tupã'?' (sede)':''):'')+(st.area==='all'?'':', área urbana');
+const citaTupa=(titulo,hash,lugar)=>window.ABNT.item({titulo,lugar:lugar||'Tupã (SP)',atlas:'Atlas Socioambiental de Tupã',url:window.ABNT.url('atlas/',hash||'')});
+// a referência fica no fim, depois de uma linha vazia, numa única célula: cabeçalho e dados seguem legíveis por máquina
+function toCSV(cols, rows, cit){ return '﻿'+cols.map(c=>'"'+c[1]+'"').join(';')+'\n'+rows.map(r=>cols.map(c=>csvNum(r[c[0]])).join(';')).join('\n')+(cit?'\n\n'+csvNum(window.ABNT.texto(cit)):''); }
 const ALLCOLS = [['id','Setor'],['mun','Distrito'],['sit','Situação'],['bairro','Bairro (CNEFE)'],['bac','Bacia'],['subbac','Sub-bacia'],['micro','Microbacia'],['solo','Solo predominante'],['area','Área (km²)'],...IND.map(i=>[i.k, i.n+(i.u&&i.u!=='hab.'?' ('+i.u+')':'')])];
 let dlNs; useCap('downloads').then(d=>{ dlNs=d; });
 async function save(filename, data){
@@ -2551,9 +2556,9 @@ async function save(filename, data){
   catch(e){ dlMsg.textContent = e.code==='declined' ? 'Download cancelado.' : e.code==='rate_limited' ? 'Já existe um download aguardando confirmação.' : 'Não foi possível baixar agora.'; }
 }
 const tag = () => (st.mun==='all'?'tupa':'tupa_'+st.mun.normalize('NFD').replace(/[^A-Za-z0-9]+/g,'_').toLowerCase())+(st.area==='all'?'_total':'_urbana');
-document.getElementById('dl-tab').addEventListener('click',()=>save(`${st.tb==='fcu'?'fcu':st.tb==='rank'?'ranking_'+st.ind:'equipamentos'}_${tag()}.csv`, toCSV(tableCols.map(c=>[c[0],c[1]]), tableRows)));
-document.getElementById('dl-set').addEventListener('click',()=>save(`setores_indicadores_${tag()}.csv`, toCSV(ALLCOLS, visible().map(f=>f.properties))));
-document.getElementById('dl-geo').addEventListener('click',()=>save(`setores_indicadores_${tag()}.json`, JSON.stringify({type:'FeatureCollection', pesos_ivsa:WT, features:visible().map(f=>({type:'Feature', properties:Object.fromEntries(ALLCOLS.map(c=>[c[0], f.properties[c[0]]??null])), geometry:f.geometry}))})));
+document.getElementById('dl-tab').addEventListener('click',()=>save(`${st.tb==='fcu'?'fcu':st.tb==='rank'?'ranking_'+st.ind:'equipamentos'}_${tag()}.csv`, toCSV(tableCols.map(c=>[c[0],c[1]]), tableRows, citaTupa('Tabela: '+(st.tb==='fcu'?'favelas e comunidades urbanas':st.tb==='rank'?'ranking de setores, '+byK[st.ind].n:'equipamentos'),'#tabelas',lugarTupa()))));
+document.getElementById('dl-set').addEventListener('click',()=>save(`setores_indicadores_${tag()}.csv`, toCSV(ALLCOLS, visible().map(f=>f.properties), citaTupa('Setores censitários com indicadores','#tabelas',lugarTupa()))));
+document.getElementById('dl-geo').addEventListener('click',()=>save(`setores_indicadores_${tag()}.json`, JSON.stringify({type:'FeatureCollection', como_citar:window.ABNT.texto(citaTupa('Setores censitários com indicadores (GeoJSON)','#tabelas',lugarTupa())), pesos_ivsa:WT, features:visible().map(f=>({type:'Feature', properties:Object.fromEntries(ALLCOLS.map(c=>[c[0], f.properties[c[0]]??null])), geometry:f.geometry}))})));
 
 
 // ------- intensidade das cores por camada -------
@@ -2737,8 +2742,10 @@ async function composeMap(){
   const baseTxt=`Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022; municípios vizinhos e divisas estaduais: IBGE. Coordenadas geográficas, SIRGAS 2000, em projeção de Mercator.${bgr?'':` Classes em ${cls} dos setores visíveis; "Sem dado" inclui setores sem moradores ou sem valor calculado.`} Declinação magnética: NOAA/NCEI, WMM-2025.`;
   const credTxt=`Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Socioambiental de Tupã, ${dataBR}. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas`;
   const FW=EXW-2*M, FLH=31;
-  g.font=`500 23px ${EXF}`; const nF=exLinhas(g,fonteTxt,FW)+exLinhas(g,baseTxt,FW); g.font=`600 23px ${EXF}`; const nC=exLinhas(g,credTxt,FW);
-  const footH=(nF+nC)*FLH+8, fy=EXH-70-footH;     // fy: primeira linha de base do rodapé
+  const lugarCit='Tupã (SP)'+(st.mun!=='all'?', distrito de '+st.mun+(st.mun==='Tupã'?' (sede)':''):'');
+  const citMapa=esc=>window.ABNT.mapa({titulo:exTitulo(i),lugar:lugarCit,escala:esc,atlas:'Atlas Socioambiental de Tupã',url:window.ABNT.url('atlas/','#mapa')});
+  g.font=`500 23px ${EXF}`; const nF=exLinhas(g,fonteTxt,FW)+exLinhas(g,baseTxt,FW); g.font=`600 23px ${EXF}`; const nC=exLinhas(g,credTxt,FW)+window.ABNT.linhasCanvas(g,citMapa('Escala aproximada 1:00.000.000'),FW,23,EXF);
+  const footH=(nF+nC)*FLH+8+8, fy=EXH-70-footH;     // fy: primeira linha de base do rodapé
   // ---- mapa
   const mx=M, my=290, mw=2400, mh=Math.round(fy-100-my);
   const node=svg.node(), s=Math.min(node.clientWidth/W,node.clientHeight/H)||1;
@@ -2856,7 +2863,9 @@ async function composeMap(){
   g.font=`500 23px ${EXF}`; g.fillStyle=EXTXT2;
   let ty=exQuebra(g, fonteTxt, M, fy, FW, FLH);
   ty=exQuebra(g, baseTxt, M, ty, FW, FLH);
-  g.fillStyle=EXNAVY; g.font=`600 23px ${EXF}`; exQuebra(g, credTxt, M, ty+8, FW, FLH);
+  g.fillStyle=EXNAVY; g.font=`600 23px ${EXF}`; ty=exQuebra(g, credTxt, M, ty+8, FW, FLH);
+  // como citar (ABNT NBR 6023:2018): escala = largura representada no terreno ÷ largura impressa (297 mm = 3508 px)
+  const cr=citMapa(window.ABNT.escala(mPerPx*mw/1000, mw*297/EXW)); window.__ultimaCitacao=window.ABNT.texto(cr); window.ABNT.canvas(g, cr, M, ty+8, FW, FLH, 23, EXF, EXNAVY);
   return cv;
 }
 const canvasBlob=(cv,type,q)=>new Promise(r=>cv.toBlob(r,type,q));
@@ -2973,10 +2982,12 @@ function methodPDF(){
   para('As estimativas de moradores em APP e em áreas de inundação supõem ocupação uniforme dentro do setor. A mancha de inundação é uma triagem por modelo de terreno e não substitui estudos hidrológicos nem o mapeamento da Defesa Civil. Os nomes de bairro vêm do endereço predominante no CNEFE 2022 e não substituem a delimitação oficial de bairros do município. Escolas pelo CNEFE e parques pelo OpenStreetMap podem estar incompletos.',{gap:8});
   h2('11. Referências metodológicas');
   REF_MET.forEach(r=>para(r,{bullet:true,indent:6,size:9,gap:2}));
+  { const cit=citaTupa('Metodologia, fontes e dicionário de indicadores','#metodo'); y-=8; para('Como citar:',{size:9.5,bold:true,gap:1}); para(window.ABNT.texto(cit.slice(1)),{size:9,gap:2}); window.__ultimaCitacao=window.ABNT.texto(cit); }
   newPage();
   return buildPDF(pages.map((o,j)=>({w:PWp,h:PHp,content:o.join('\n')+`\nBT /F1 8 Tf 0.34 0.40 0.37 rg ${M} 30 Td (${winAnsi(`Atlas Socioambiental de Tupã · Instituto ANAP · página ${j+1} de ${pages.length}`)}) Tj ET`})));
 }
 window.saveFile=saveFile; window.say=say;
+document.querySelectorAll('.cite-dt').forEach(e=>{ e.textContent=window.ABNT.acesso(); });
 document.getElementById('ex-met').addEventListener('click', async ()=>{ try{ await saveFile('metodologia_fontes_atlas_tupa.pdf', methodPDF()); }catch(e){ console.error(e); say('Não foi possível gerar o PDF da metodologia.'); } });
 
 const ATLAS_NOME='Município de Tupã';
@@ -3162,7 +3173,10 @@ async function sectorReport(f){
         yy+=12; }
       ymax=Math.max(ymax,yy); });
     y=ymax+10;
-    if(p.pm && y<RH-520){ sectionTitle(z, 'Pirâmide etária do setor (% dos moradores; tracejado = perfil de Tupã)', RM, y); pyramidCanvas(z, p, RM, y+40, 720, 420); }
+    const citR=citaTupa(temB?'Relatório do bairro '+p.bairro+' (setor '+p.id+')':'Relatório do setor censitário '+p.id,'#mapa'); const nCit=window.ABNT.linhasCanvas(z,citR,RW-2*RM,19,'Arial'), yCit=RH-112-(nCit-1)*25;
+    z.fillStyle='#d9973f'; z.fillRect(RM,yCit-34,RW-2*RM,2); window.ABNT.canvas(z,citR,RM,yCit,RW-2*RM,25,19,'Arial','#0f1d3a'); window.__ultimaCitacao=window.ABNT.texto(citR);
+    const hPir=Math.min(420, yCit-60-(y+40));   // a pirâmide encolhe para não encostar na referência ABNT
+    if(p.pm && hPir>=260){ sectionTitle(z, 'Pirâmide etária do setor (% dos moradores; tracejado = perfil de Tupã)', RM, y); pyramidCanvas(z, p, RM, y+40, 720, hPir); }
     // PDF
     const pagesImg=[];
     for(const cv of [c1,c2]) pagesImg.push(new Uint8Array(await (await canvasBlob(cv,'image/jpeg',.9)).arrayBuffer()));
@@ -3307,14 +3321,20 @@ window.addEventListener('resize',()=>{ drawHist(); scaleBar(d3.zoomTransform(svg
 
       const title=(pg.querySelector('.sec-h h2')||{}).textContent||'Atlas';
       const dt=new Date().toLocaleDateString('pt-BR');
-      slices.forEach(([a,b],i)=>{ if(i) pdf.addPage();
-        const c=document.createElement('canvas'); c.width=canvas.width; c.height=Math.ceil((b-a)*SC); const cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,c.width,c.height); cx.drawImage(canvas,0,Math.floor(a*SC),canvas.width,c.height,0,0,canvas.width,c.height);
-        { let w=PW-2*M, h=(b-a)*s; const maxH=PH-2*M-HD-FT; if(h>maxH){ w=w*maxH/h; h=maxH; } pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',M+(PW-2*M-w)/2,M+HD,w,h,undefined,'FAST'); }
-        pdf.setDrawColor(217,151,63); pdf.setLineWidth(2); pdf.line(M,M+HD-8,PW-M,M+HD-8);
+      const cit=window.ABNT.item({titulo:title.trim(),lugar:'Tupã (SP)',atlas:'Atlas Socioambiental de Tupã',url:window.ABNT.url('atlas/','#'+pid)}); pdf.setFontSize(8); const CLH=10, hCit=window.ABNT.linhasPdf(pdf,cit,PW-2*M)*CLH;
+      const ultH=(()=>{ const [a,b]=slices[slices.length-1]; return Math.min((b-a)*s, PH-2*M-HD-FT); })(), cabe=M+HD+ultH+14+hCit<=PH-M-8, tot=slices.length+(cabe?0:1);
+      const moldura=i=>{ pdf.setDrawColor(217,151,63); pdf.setLineWidth(2); pdf.line(M,M+HD-8,PW-M,M+HD-8);
         pdf.setFont('helvetica','bold'); pdf.setFontSize(9); pdf.setTextColor(11,107,90); pdf.text('Atlas Socioambiental de Tupã · Instituto ANAP',M,M+6);
         pdf.setFont('helvetica','normal'); pdf.setTextColor(86,96,122); pdf.text(title,PW-M,M+6,{align:'right'});
         pdf.setFontSize(8); pdf.text(`Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos · Instituto ANAP · gerado em ${dt}`,M,PH-M+6);
-        pdf.text(`página ${i+1} de ${slices.length}`,PW-M,PH-M+6,{align:'right'}); });
+        pdf.text(`página ${i+1} de ${tot}`,PW-M,PH-M+6,{align:'right'}); };
+      slices.forEach(([a,b],i)=>{ if(i) pdf.addPage();
+        const c=document.createElement('canvas'); c.width=canvas.width; c.height=Math.ceil((b-a)*SC); const cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,c.width,c.height); cx.drawImage(canvas,0,Math.floor(a*SC),canvas.width,c.height,0,0,canvas.width,c.height);
+        { let w=PW-2*M, h=(b-a)*s; const maxH=PH-2*M-HD-FT; if(h>maxH){ w=w*maxH/h; h=maxH; } pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',M+(PW-2*M-w)/2,M+HD,w,h,undefined,'FAST'); }
+        moldura(i); });
+      { if(!cabe){ pdf.addPage(); moldura(tot-1); }
+        const yc=PH-M-8-hCit+CLH-2;   // alinhada ao pé da última página, acima do rodapé pdf.setDrawColor(217,151,63); pdf.setLineWidth(.8); pdf.line(M,yc-CLH-1,M+160,yc-CLH-1);
+        pdf.setFontSize(8); pdf.setTextColor(15,29,58); window.ABNT.pdf(pdf,cit,M,yc,PW-2*M,CLH); window.__ultimaCitacao=window.ABNT.texto(cit); }
       const blob=pdf.output('blob');
       if(window.saveFile) await window.saveFile(`atlas_tupa_${pid}.pdf`,blob); else window.baixarArquivo(blob,`atlas_tupa_${pid}.pdf`);
     }catch(e){ console.error(e); say('Não foi possível gerar o PDF desta página.'); }
@@ -3348,6 +3368,9 @@ window.addEventListener('resize',()=>{ drawHist(); scaleBar(d3.zoomTransform(svg
         if(y+rh>PH-30){ foot(); pdf.addPage(); page++; head(); }
         if(j%2){ pdf.setFillColor(244,246,250); pdf.rect(M,y-1,avail,rh,'F'); }
         pdf.setTextColor(15,29,58); pdf.setFontSize(FS); let x=M; ls.forEach((l,k)=>{ const al=cols[k][2]==='l'; pdf.text(l,al?x+3:x+w[k]-3,y+LH-2,{align:al?'left':'right'}); x+=w[k]; }); y+=rh; });
+      { const cit=window.ABNT.item({titulo:'Tabela: '+TN.replace(/ · /g,', '),lugar:'Tupã (SP)'+((m=>m?', distrito de '+m[1].trim():'')(/^Distrito de ([^·]+)/.exec(T.filtro||'')))+(/área urbana\s*$/.test(T.filtro||'')?', área urbana':''),atlas:'Atlas Socioambiental de Tupã',url:window.ABNT.url('atlas/','#tabelas')}); pdf.setFontSize(8); const hC=window.ABNT.linhasPdf(pdf,cit,avail)*10;
+        if(y+14+hC>PH-30){ foot(); pdf.addPage(); page++; head(); }
+        y+=14; pdf.setDrawColor(217,151,63); pdf.setLineWidth(.8); pdf.line(M,y-2,M+160,y-2); pdf.setFontSize(8); pdf.setTextColor(15,29,58); window.ABNT.pdf(pdf,cit,M,y+9,avail,10); window.__ultimaCitacao=window.ABNT.texto(cit); }
       foot();
       const n=pdf.internal.getNumberOfPages(); for(let i=1;i<=n;i++){ pdf.setPage(i); pdf.setFontSize(7.5); pdf.setTextColor(86,96,122); pdf.text(`página ${i} de ${n}`,PW-M,PH-16,{align:'right'}); }
       window.__pdfCheck={n,rows:rows.length};

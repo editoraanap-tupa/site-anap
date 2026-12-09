@@ -213,7 +213,10 @@
     temas.forEach((t) => { const fs2 = [...new Set(t.linhas.map((l) => fonteCurta(l.i)))]; fp.push({ t: t.t + ': ', f: `600 6.4px ${FB}`, c: '#33413a' }, { t: fs2.join('; ') + '. ', f: `400 6.4px ${FB}`, c: C.mut }); });
     fp.push({ t: 'Mapas: ', f: `600 6.4px ${FB}`, c: '#33413a' }, { t: 'IBGE, malha municipal e unidades da federação 2022; setores censitários urbanos do Censo 2022 (situação urbana). Coordenadas geográficas, SIRGAS 2000; escalas aproximadas.', f: `400 6.4px ${FB}`, c: C.mut });
     const cred = [{ t: `Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Interativo de São Paulo, ${A.dataBR}. CC BY 4.0.`, f: `700 7.2px ${FB}`, c: C.navy }];
-    const rodape = (y, so) => { y = fluxo(g, partes, M, y, LW - 2 * M, 8.7, so) + 2; y = fluxo(g, fp, M, y, LW - 2 * M, 8.4, so) + 3; return fluxo(g, cred, M, y, LW - 2 * M, 9.2, so); };
+    // como citar (ABNT NBR 6023:2018), último bloco do rodapé
+    const cit = window.ABNT.item({ titulo: 'Ficha do município', lugar: `${m.n} (SP)`, atlas: 'Atlas Interativo de São Paulo', url: window.ABNT.url('atlas-sp/interativo/', '#ficha-' + m.c), data: A.hoje || new Date() }).map((x) => ({ t: x.t, f: `${x.b ? 700 : 400} 6.6px ${FB}`, c: x.b ? C.navy : '#33413a' }));
+    A.ultimaCitacao = window.ABNT.texto(cit);
+    const rodape = (y, so) => { y = fluxo(g, partes, M, y, LW - 2 * M, 8.7, so) + 2; y = fluxo(g, fp, M, y, LW - 2 * M, 8.4, so) + 3; y = fluxo(g, cred, M, y, LW - 2 * M, 9.2, so) + 1; return fluxo(g, cit, M, y, LW - 2 * M, 8.6, so); };
     const hRod = rodape(0, true) + 11; const fy0 = LH - 16 - 10 - hRod;
     // ---------------- tabelas por tema (duas colunas); altura da linha ajustada para ocupar a página
     const colW = (LW - 2 * M - 26) / 2; const TH = 25, GAP = 13; const ini = ly2 + 24; const disp = fy0 - 12 - ini;

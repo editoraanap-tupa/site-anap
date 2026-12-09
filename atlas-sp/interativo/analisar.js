@@ -241,7 +241,7 @@
     const ids = (IDS_PG[pg.id] || []).filter((id) => IND[id] || id === 'p10');
     const cab = ['cod_ibge', 'municipio', 'regiao_intermediaria', 'populacao_2022', ...ids.filter((id) => id !== 'p').map((id) => IND[id] ? `${IND[id].nome} (${IND[id].unidade}), ${IND[id].ano}` : 'populacao_2010')];
     const ls = rows.map((m) => [m.c, m.n, m.d.nm_rgint || '', m.d.p, ...ids.filter((id) => id !== 'p').map((id) => m.d[id])]);
-    A.baixaCSV(cab, ls, `atlas-sp_analisar_${pg.id}${estado.rec ? '_' + estado.rec.replace(/[^a-z0-9]+/gi, '-') : ''}.csv`);
+    A.baixaCSV(cab, ls, `atlas-sp_analisar_${pg.id}${estado.rec ? '_' + estado.rec.replace(/[^a-z0-9]+/gi, '-') : ''}.csv`, A.citaItem(`Análise: ${pg.t}`, nomeRec()));
   }
   window.ANALISAR = { render };
 })();

@@ -122,7 +122,9 @@ details.outros{margin-top:1rem;border-top:1px solid var(--line);padding-top:.6re
 <section class="card met"><h2>Método e fontes</h2>
 <p>No mapa do Brasil, o IVSA usado é o nacional (normalizado entre os 5.570 municípios). No recorte de um estado, o IVSA é o estadual (normalizado entre os municípios do próprio estado). Cores em quintis do recorte mostrado. Projeção cônica equivalente de Albers, datum SIRGAS 2000; a escala gráfica vale para o centro do mapa.</p>
 <ol id="fontes"></ol></section></main>
-<footer>Atlas Socioambiental do Brasil · Instituto ANAP · Associação Amigos da Natureza da Alta Paulista, Tupã-SP</footer>
+<footer>Atlas Socioambiental do Brasil · Instituto ANAP · Associação Amigos da Natureza da Alta Paulista, Tupã-SP
+<p class="citar-atlas" style="max-width:62rem;margin:.6rem auto 0;line-height:1.45"><b>Como citar este atlas (ABNT NBR 6023:2018):</b> BENINI, Sandra Medina; SANTOS, Ricardo Miranda dos. <b>Atlas Socioambiental do Brasil</b>. Tupã: Instituto ANAP, 2026. Disponível em: https://amigosdanatureza.org/atlas-brasil/. Acesso em: <span class="cite-dt"></span>. Mapas e fichas baixados trazem a referência do próprio item no rodapé.</p></footer>
+<script>document.querySelectorAll('.cite-dt').forEach(function(e){e.textContent=window.ABNT?window.ABNT.acesso():'';});</script>
 <div class="tip" id="tip"></div><div id="printimg"></div><div class="load" id="load">Carregando o mapa do Brasil…</div>
 <script>function MT(o){/* barra de ferramentas do mapa */
  const svg=o.svg,node=svg.node(),R=6371.0088;
@@ -392,8 +394,16 @@ async function compoeA4(){
  g.fillStyle='#0d2b3e';g.font='700 64px '+SERIF;let tt=tituloInd(m);while(g.measureText(tt).width>WX-2*MG&&tt.length>20)tt=tt.slice(0,-2);g.fillText(tt,MG,190);
  const clsTxt=cur==='ivsa'?'classes do IVSA ('+(uf?'IVSA estadual, quintis do estado':'IVSA nacional, quintis do Brasil')+')':'quintis dos municípios do recorte';
  g.fillStyle='#56645d';g.font='500 36px '+FAM;g.fillText((st?st.nm_uf:'Brasil')+' · por município · '+clsTxt,MG,248);
+ // rodapé medido antes do mapa: a altura do mapa encolhe para caber tudo, inclusive a citação ABNT
+ const fonte=FONTE[cur]||'IBGE, Censo Demográfico 2022 e API de Malhas Geográficas v3; DATASUS (SIH/SUS, SINAN, CNES); MapBiomas, Coleção 11; INPE, Programa Queimadas e PRODES; Ministério das Cidades, SINISA 2025 (ano-ref. 2024)';
+ const txF='Fonte: '+fonte+'. Dados acessados em 6 dez. 2026.'+(m.ds.length>30?' Indicador: '+m.ds:'');
+ const txB='Base cartográfica: IBGE, malhas municipal e estadual 2022 (API de Malhas Geográficas v3). Projeção cônica equivalente de Albers (paralelos-padrão 2° S e 22° S, meridiano central 54° O), SIRGAS 2000; escala aproximada válida no centro do mapa. Classes em quintis dos municípios do recorte'+(cur==='ivsa'?'':'; "Sem dado": município sem informação na fonte')+'. Declinação magnética: NOAA/NCEI, WMM-2025.';
+ const txR='Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Socioambiental do Brasil, '+dataBR+'. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-brasil';
+ const cit=esc=>window.ABNT.mapa({titulo:tituloInd(m),lugar:st?st.nm_uf:'Brasil',escala:esc,atlas:'Atlas Socioambiental do Brasil',url:window.ABNT.url('atlas-brasil/',location.hash)});
+ const nl=(t,fn)=>{g.font=fn;let n=0;quebra({measureText:x=>g.measureText(x),fillText(){n++}},t,0,0,WX-2*MG,1);return n};
+ const hRod=30*(nl(txF,'500 23px '+FAM)+nl(txB,'500 23px '+FAM)+nl(txR,'600 23px '+FAM)+window.ABNT.linhasCanvas(g,cit('Escala aproximada 1:00.000.000'),WX-2*MG,23,FAM))+14;
  // mapa: mesma extensão vista na tela, reprojetada no quadro do A4
- const mx=MG,my=290,mw=2400,mh=1830,f=Math.min(mw/FR.w,mh/FR.h),T=proj.translate(),k=ZT.k;
+ const mx=MG,my=290,mw=2400,mh=Math.min(1830,HX-60-hRod-100-my),f=Math.min(mw/FR.w,mh/FR.h),T=proj.translate(),k=ZT.k;
  const P2=d3.geoConicEqualArea().parallels(proj.parallels()).rotate(proj.rotate()).precision(proj.precision()).scale(proj.scale()*k*f).translate([(k*T[0]+ZT.x-(FR.x+FR.w/2))*f+mx+mw/2,(k*T[1]+ZT.y-(FR.y+FR.h/2))*f+my+mh/2]);
  const pa=d3.geoPath(P2,g),hp=hachura(g,3);
  g.save();g.beginPath();g.rect(mx,my,mw,mh);g.clip();g.fillStyle='#eef3f6';g.fillRect(mx,my,mw,mh);
@@ -458,10 +468,11 @@ async function compoeA4(){
  g.restore();g.strokeStyle='#c9d3cd';g.lineWidth=2;g.strokeRect(cx0,ly,lw0,lh0);g.fillStyle='#56645d';g.font='500 19px '+FAM;g.fillText('Localização no Brasil'+(st?' · '+st.nm_uf+' em vermelho':'')+(k>1.01||uf?'; tracejado: área do mapa':''),cx0,ly+lh0+28);
  // rodapé de fontes
  const fy=my+mh+70;g.fillStyle='#0d2b3e';g.fillRect(MG,fy-8,WX-2*MG,3);g.font='500 23px '+FAM;g.fillStyle='#33413a';
- const fonte=FONTE[cur]||'IBGE, Censo Demográfico 2022 e API de Malhas Geográficas v3; DATASUS (SIH/SUS, SINAN, CNES); MapBiomas, Coleção 11; INPE, Programa Queimadas e PRODES; Ministério das Cidades, SINISA 2025 (ano-ref. 2024)';
- let ty=quebra(g,'Fonte: '+fonte+'. Dados acessados em 6 dez. 2026.'+(m.ds.length>30?' Indicador: '+m.ds:''),MG,fy+30,WX-2*MG,30);
- ty=quebra(g,'Base cartográfica: IBGE, malhas municipal e estadual 2022 (API de Malhas Geográficas v3). Projeção cônica equivalente de Albers (paralelos-padrão 2° S e 22° S, meridiano central 54° O), SIRGAS 2000; escala aproximada válida no centro do mapa. Classes em quintis dos municípios do recorte'+(cur==='ivsa'?'':'; "Sem dado": município sem informação na fonte')+'. Declinação magnética: NOAA/NCEI, WMM-2025.',MG,ty+2,WX-2*MG,30);
- g.fillStyle='#0d2b3e';g.font='600 23px '+FAM;quebra(g,'Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Socioambiental do Brasil, '+dataBR+'. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-brasil',MG,ty+6,WX-2*MG,30);
+ let ty=quebra(g,txF,MG,fy+30,WX-2*MG,30);
+ ty=quebra(g,txB,MG,ty+2,WX-2*MG,30);
+ g.fillStyle='#0d2b3e';g.font='600 23px '+FAM;ty=quebra(g,txR,MG,ty+6,WX-2*MG,30);
+ // como citar (ABNT NBR 6023:2018); escala: km representados na largura do quadro / mm impressos (297 mm = 3508 px)
+ const cr=cit(window.ABNT.escala(kmpp*mw,mw*297/WX));window.__ultimaCitacao=window.ABNT.texto(cr);window.ABNT.canvas(g,cr,MG,ty+6,WX-2*MG,30,23,FAM,'#0d2b3e');
  return c}
 const toCanvas=()=>compoeA4();
 const fname=e=>('atlas-brasil-'+(uf?EST.features.find(f=>f.properties.cod_uf===uf).properties.sigla_uf+'-':'')+cur).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9-]+/g,'-').toLowerCase()+'.'+e;
