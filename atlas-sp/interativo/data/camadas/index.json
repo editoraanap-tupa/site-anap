@@ -639,6 +639,79 @@
    "agente": "H (dados originais CHIRPS/WorldClim/GBIF/IPHAN/OSM, 08/12/2026)"
   },
   {
+   "id": "bAc",
+   "grupo": "Pressão ambiental",
+   "nome": "Áreas contaminadas e reabilitadas (CETESB)",
+   "fonte": "CETESB / Semil, Cadastro de Áreas Contaminadas e Reabilitadas do Estado de São Paulo (SIGAM, camada Empreendimento_Contaminacao_SGP, mapas.semil.sp.gov.br), atualização de 09/12/2026; Relatório Anual de Áreas Contaminadas e Reabilitadas 2025",
+   "ano": "cadastro de 09/12/2026",
+   "escala": "pontos com as coordenadas do cadastro (corrigidas pela CETESB)",
+   "tipo": "ponto",
+   "arquivo": "camadas/bAc.json",
+   "ficha": "ac",
+   "estilo": {
+    "por": "t",
+    "classes": {
+     "Contaminada com risco confirmado": {
+      "cor": "#a50026",
+      "raio": 3.2
+     },
+     "Contaminada sob investigação": {
+      "cor": "#f46d43",
+      "raio": 3.2
+     },
+     "Contaminada em remediação": {
+      "cor": "#fdae61",
+      "raio": 3.2
+     },
+     "Contaminada em reutilização": {
+      "cor": "#fee08b",
+      "raio": 3.2
+     },
+     "Em monitoramento para encerramento": {
+      "cor": "#74add1",
+      "raio": 3.2
+     },
+     "Reabilitada para o uso declarado": {
+      "cor": "#1a9850",
+      "raio": 3.2
+     }
+    }
+   },
+   "legenda": [
+    {
+     "classe": "Contaminada com risco confirmado",
+     "cor": "#a50026",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Contaminada sob investigação",
+     "cor": "#f46d43",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Contaminada em remediação",
+     "cor": "#fdae61",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Contaminada em reutilização",
+     "cor": "#fee08b",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Em monitoramento para encerramento",
+     "cor": "#74add1",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Reabilitada para o uso declarado",
+     "cor": "#1a9850",
+     "forma": "ponto"
+    }
+   ],
+   "nota": "7.374 áreas cadastradas em 435 municípios (4.692 são postos de combustíveis). Classificação conforme a Decisão de Diretoria CETESB 038/2017/C: ACI sob investigação, ACRi com risco confirmado, ACRe em remediação, ACRu em reutilização, AME em monitoramento para encerramento, AR reabilitada para o uso declarado. Clique no ponto para ver a ficha da área."
+  },
+  {
    "id": "bAme",
    "grupo": "Biodiversidade",
    "nome": "Espécies ameaçadas (fauna e flora, IBGE)",

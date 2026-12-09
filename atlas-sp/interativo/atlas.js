@@ -1300,18 +1300,24 @@
   // ---------------------------------------------------------------- Exportação: PNG e PDF (A4 paisagem, 300 dpi)
   // ficha do ponto aberto (qualidade da água) desenhada no mapa exportado
   function fichaPontoA4(g, pb, pj, mx, my, mw, mh, fam) {
-    const pr = pb.f.pr; const [qx, qy] = pj(pb.f.pt[0], pb.f.pt[1]);
+    const pr = pb.f.pr; const [qx, qy] = pj(pb.f.pt[0], pb.f.pt[1]); const ehAc = pb.cm.b.ficha === 'ac';
     const dentro = qx >= mx && qx <= mx + mw && qy >= my && qy <= my + mh;
     if (dentro) { g.strokeStyle = '#0d2b3e'; g.lineWidth = 5; g.beginPath(); g.arc(qx, qy, 26, 0, 7); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(qx, qy, 31, 0, 7); g.stroke(); }
     const bw = 1000, pad = 30; const quebraT = (t, fnt, w) => { g.font = fnt; const ws = String(t).split(' '); const ls = []; let l = ''; for (const x of ws) { const tt = l ? l + ' ' + x : x; if (g.measureText(tt).width > w && l) { ls.push(l); l = x; } else l = tt; } if (l) ls.push(l); return ls; };
     const dif = pr.q != null && pr.m5 != null ? pr.q - pr.m5 : null;
     const L = [];
+    if (ehAc) {
+      L.push([`700 32px ${fam}`, '#0d2b3e', quebraT(pr.n || 'Área cadastrada', `700 32px ${fam}`, bw - 2 * pad)]);
+      L.push([`700 26px ${fam}`, pb.f.s.pt === '#fee08b' ? '#8a6d00' : pb.f.s.pt, [pr.t + (pr.d ? ' (desde ' + pr.d + ')' : '')]]);
+      for (const [k, v] of LINHAS_AC(pr)) if (k !== 'Situação') L.push([`500 23px ${fam}`, '#33413a', quebraT(k + ': ' + v, `500 23px ${fam}`, bw - 2 * pad)]);
+    } else {
     L.push([`700 34px ${fam}`, '#0d2b3e', [pr.r]]);
     L.push([`500 24px ${fam}`, '#33413a', quebraT(`Ponto CETESB ${pr.c} · ${pr.m} · UGRHI ${pr.u}`, `500 24px ${fam}`, bw - 2 * pad)]);
     L.push([`500 24px ${fam}`, '#33413a', quebraT(`${pr.tp} · ${pr.ce} · ${pr.l}`, `500 24px ${fam}`, bw - 2 * pad)]);
     L.push([`700 28px ${fam}`, COR_IQA(pr.q), [pr.q != null ? `IQA 2024: ${pr.q} (${pr.t})${pr.n ? ' · ' + pr.n + ' campanhas' : ''}` : 'IQA 2024: sem média anual (menos de 3 campanhas completas)']]);
     if (dif != null) L.push([`500 26px ${fam}`, '#33413a', [`Média 2019–2023: ${pr.m5} (${dif > 2 ? 'melhorou' : dif < -2 ? 'piorou' : 'estável'} em 2024, ${dif > 0 ? '+' : ''}${dif})`]]);
-    const gh = 300; const notaL = quebraT('Fonte: CETESB, Rede Básica de Monitoramento das Águas Interiores. 2018–2023: médias anuais oficiais (Relatório 2023, Apêndice M); 2024: calculado pelo Instituto ANAP com o método do IQA-CETESB a partir dos resultados analíticos da CETESB.', `500 20px ${fam}`, bw - 2 * pad);
+    }
+    const gh = ehAc ? 0 : 300; const notaL = quebraT(ehAc ? 'Fonte: CETESB / Semil, Cadastro de Áreas Contaminadas e Reabilitadas do Estado de São Paulo (SIGAM), atualização de 09/12/2026.' : 'Fonte: CETESB, Rede Básica de Monitoramento das Águas Interiores. 2018–2023: médias anuais oficiais (Relatório 2023, Apêndice M); 2024: calculado pelo Instituto ANAP com o método do IQA-CETESB a partir dos resultados analíticos da CETESB.', `500 20px ${fam}`, bw - 2 * pad);
     let h = pad; for (const [, , ls] of L) h += ls.length * 36 + 4; h += gh + 20 + notaL.length * 26 + pad;
     // caixa no canto oposto ao ponto
     const bx = dentro && qx < mx + mw / 2 ? mx + mw - bw - 24 : mx + 24; const by = dentro && qy < my + mh / 2 && h < mh / 2 ? my + mh - h - 24 : my + 24;
@@ -1320,6 +1326,7 @@
     let y = by + pad; g.textAlign = 'left';
     for (const [fnt, cor, ls] of L) { g.font = fnt; g.fillStyle = cor; for (const t of ls) { y += 30; g.fillText(t, bx + pad, y); y += 6; } y += 4; }
     // gráfico 2018–2024
+    if (ehAc) { g.font = `500 20px ${fam}`; g.fillStyle = '#33413a'; y += 6; for (const t of notaL) { y += 24; g.fillText(t, bx + pad, y); } return; }
     const x0 = bx + pad + 50, x1 = bx + bw - pad - 10, y0 = y + 20, y1 = y + gh - 30; const xs = (a) => x0 + (a - 2018) * (x1 - x0) / 6, ys = (v) => y1 - v * (y1 - y0) / 100;
     [[79, 100], [51, 79], [36, 51], [19, 36], [0, 19]].forEach(([a, b]) => { g.fillStyle = hexA(COR_IQA((a + b) / 2), 0.16); g.fillRect(x0, ys(b), x1 - x0, ys(a) - ys(b)); });
     g.font = `500 18px ${fam}`; g.fillStyle = '#555'; g.textAlign = 'right'; [0, 19, 36, 51, 79, 100].forEach((v) => g.fillText(v, x0 - 8, ys(v) + 6)); g.textAlign = 'center';
@@ -1547,8 +1554,15 @@
     return best;
   }
   const COR_IQA = (v) => v == null ? '#9e9e9e' : v > 79 ? '#2166ac' : v > 51 ? '#1a9641' : v > 36 ? '#f4c20d' : v > 19 ? '#d7301f' : '#4a1486';
-  function popPontoB(pb) { const pr = pb.f.pr; return `<b>${esc(pr.r)}</b><br><span class="peq">Ponto ${esc(pr.c)} · ${esc(pr.m)}</span><br>IQA 2024: <b>${pr.q != null ? pr.q + ' (' + esc(pr.t) + ')' : 'sem média anual'}</b><br><span class="peq">Clique para ver a ficha do ponto</span>`; }
+  function popPontoB(pb) { const pr = pb.f.pr; if (pb.cm.b.ficha === 'ac') return `<b>${esc(pr.n || 'Área cadastrada')}</b><br><span class="peq">${esc(pr.m || '')}${pr.p ? ' · posto de combustível' : ''}</span><br><span style="color:${pb.f.s.pt}">●</span> ${esc(pr.t)}<br><span class="peq">Clique para ver a ficha da área</span>`; return `<b>${esc(pr.r)}</b><br><span class="peq">Ponto ${esc(pr.c)} · ${esc(pr.m)}</span><br>IQA 2024: <b>${pr.q != null ? pr.q + ' (' + esc(pr.t) + ')' : 'sem média anual'}</b><br><span class="peq">Clique para ver a ficha do ponto</span>`; }
+  const LINHAS_AC = (pr) => [['Atividade', pr.a], ['Endereço', [pr.e, pr.m].filter(Boolean).join(', ')], ['Situação', pr.t + (pr.d ? ' (desde ' + pr.d + ')' : '')], ['Contaminantes', pr.g], ['Meios impactados', pr.mi], ['Fonte da contaminação', pr.fo], ['Medidas de remediação', pr.re], ['UGRHI', pr.u]].filter((x) => x[1]);
   function fichaPontoB(pb) {
+    if (pb.cm.b.ficha === 'ac') { const pr = pb.f.pr; st.pontoSel = pb; $('#pop').hidden = true;
+      info(`<div class="fpb" style="max-width:560px"><b style="font-size:14px">${esc(pr.n || 'Área cadastrada')}</b><br><span class="peq">Cadastro de áreas contaminadas e reabilitadas (CETESB)${pr.p ? ' · posto de combustível' : ''}</span>
+      <div style="margin:6px 0"><b style="background:${pb.f.s.pt};color:${/fee08b|fdae61/.test(pb.f.s.pt) ? '#222' : '#fff'};padding:1px 6px;border-radius:3px">${esc(pr.t)}</b></div>
+      ${LINHAS_AC(pr).filter((x) => x[0] !== 'Situação').map(([k, v]) => `<div class="peq" style="margin:2px 0"><b>${k}:</b> ${esc(v)}</div>`).join('')}
+      <div class="peq" style="margin-top:6px">Fonte: CETESB / Semil, Cadastro de Áreas Contaminadas e Reabilitadas (SIGAM), atualização de 09/12/2026.</div>
+      ${pr.cm ? `<button type="button" data-x="mun" data-c="${pr.cm}">Abrir ${esc(pr.m)}</button> ` : ''}<button type="button" data-x="fecha">Fechar</button></div>`); return; }
     const pr = pb.f.pr; const s = pr.s || []; const Wd = 300, Hd = 120, x0 = 26, y0 = 8, y1 = 96;
     const xs = (a) => x0 + (a - 2018) * (Wd - x0 - 10) / 6, ys = (v) => y1 - v * (y1 - y0) / 100;
     let g = '';
