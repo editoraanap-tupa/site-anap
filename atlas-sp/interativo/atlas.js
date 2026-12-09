@@ -1110,7 +1110,7 @@
       let tp = 'line';
       if (o && o.feats && o.feats.length) { const f0 = o.feats[0]; tp = f0.pt ? 'pt' : f0.pl && f0.s && f0.s.fill ? 'fill' : 'line'; }
       else if (/linha|line/.test(cm.tipo || '')) tp = 'line'; else if (/pol|área|area/i.test(cm.tipo || '')) tp = 'fill';
-      if (lg.length > 1 && lg.length <= 10) lg.forEach((l) => item(tp, l.cor || l.color, l.classe || l.rotulo || l.nome || '', cm.nome)); else item(tp, cm.cor, cm.nome, tit);
+      if (lg.length > 1 && lg.length <= 10) { out.push(`<b class="lp-ovt" title="${esc(tit)}">${esc(cm.nome)}</b>`); lg.forEach((l) => item(tp, l.cor || l.color, l.classe || l.rotulo || l.nome || '', cm.nome)); } else item(tp, cm.cor, cm.nome, tit);
     }
     return out;
   }
