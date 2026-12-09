@@ -129,7 +129,7 @@
     return s + ' ' + u.replace(/\s*\(.*\)$/, '');
   }
   // nomes curtos (lista lateral e ficha do município); o nome completo fica no título e na legenda
-  const CURTO = { pop: 'População', dens: 'Densidade demográfica', cri: 'Crianças de 0 a 9 anos', ido: 'Pessoas de 60 anos ou mais', mor: 'Moradores por domicílio', purb: 'População em setores urbanos', var: 'Variação da população 2010–2022', ppa: 'População negra (preta + parda)', inc: 'Cor ou raça indígena', ind: 'Pessoas indígenas', qui: 'Pessoas quilombolas', rme: 'Rendimento médio do responsável', rmd: 'Rendimento mediano do responsável', alf: 'Analfabetismo (15 anos ou mais)', agu: 'Água da rede geral', agd: 'Água encanada dentro de casa', esg: 'Esgoto na rede geral ou pluvial', fos: 'Fossa séptica não ligada à rede', ade: 'Esgotamento adequado (Plansab)', pre: 'Esgoto precário', lix: 'Lixo coletado', ban: 'Sem banheiro de uso exclusivo', sies1: 'População com rede de esgoto (SINISA)', sies7: 'Esgoto coletado e tratado (SINISA)', pav: 'Via pavimentada no entorno', cal: 'Calçada no entorno', ram: 'Rampa para cadeirante no entorno', ilu: 'Iluminação pública no entorno', oni: 'Ponto de ônibus no entorno', bue: 'Bueiro ou boca de lobo no entorno', arb: 'Arborização no entorno', arbd: 'Arborização densa no entorno', fav: 'Favelas e comunidades urbanas', regic: 'Hierarquia urbana (REGIC)', dub: 'Distância à UBS', dho: 'Distância ao hospital ou UPA', des: 'Distância à escola', acubs: 'População a até 2 km de UBS', saubs: 'USF/UBS por 10 mil habitantes', saleit: 'Leitos SUS por mil habitantes', sadrsai: 'Internações por DRSAI', saresp: 'Internações respiratórias', sadeng: 'Dengue: casos prováveis', mbtmed: 'Tempo médio até o trabalho', mb1h: 'Mais de 1 hora até o trabalho', mbcol: 'Vão ao trabalho de transporte coletivo', mbati: 'Vão ao trabalho a pé ou de bicicleta', mbind: 'Vão ao trabalho de automóvel ou moto', ecpib: 'PIB municipal', ecpc: 'PIB por habitante', ecagr: 'Agropecuária no valor adicionado', ecind: 'Indústria no valor adicionado', ecser: 'Serviços no valor adicionado', ecadm: 'Administração pública no valor adicionado', uvilha: 'Ilha de calor relativa', tst: 'Temperatura de superfície', cveg: 'Cobertura vegetal', vhab: 'Vegetação por habitante', ndvi: 'NDVI médio', app: 'APP estimada', ina: 'Suscetibilidade alta a inundação', erv: 'Vulnerabilidade à erosão', amveg: 'Vegetação nativa', amvvar: 'Variação da vegetação nativa 1985–2025', amfoc: 'Focos de queimadas', amagr: 'Agricultura', ampas: 'Pastagem', amsil: 'Silvicultura', amurb: 'Área urbanizada', ivsa: 'Índice de vulnerabilidade socioambiental', ivse: 'IVSA do setor (escala estadual)' };
+  const CURTO = { pop: 'População', dens: 'Densidade demográfica', cri: 'Crianças de 0 a 9 anos', ido: 'Pessoas de 60 anos ou mais', mor: 'Moradores por domicílio', purb: 'População em setores urbanos', var: 'Variação da população 2010–2022', ppa: 'População negra (preta + parda)', inc: 'Cor ou raça indígena', ind: 'Pessoas indígenas', qui: 'Pessoas quilombolas', rme: 'Rendimento médio do responsável', rmd: 'Rendimento mediano do responsável', alf: 'Analfabetismo (15 anos ou mais)', agu: 'Água da rede geral', agd: 'Água encanada dentro de casa', esg: 'Esgoto na rede (geral, pluvial ou fossa ligada à rede)', fos: 'Fossa séptica não ligada à rede', ade: 'Esgotamento adequado (Plansab)', pre: 'Esgoto precário', lix: 'Lixo coletado', ban: 'Sem banheiro de uso exclusivo', sies1: 'População com rede de esgoto (SINISA)', sies7: 'Esgoto coletado e tratado (SINISA)', pav: 'Via pavimentada no entorno', cal: 'Calçada no entorno', ram: 'Rampa para cadeirante no entorno', ilu: 'Iluminação pública no entorno', oni: 'Ponto de ônibus no entorno', bue: 'Bueiro ou boca de lobo no entorno', arb: 'Arborização no entorno', arbd: 'Arborização densa no entorno', fav: 'Favelas e comunidades urbanas', regic: 'Hierarquia urbana (REGIC)', dub: 'Distância à UBS', dho: 'Distância ao hospital ou UPA', des: 'Distância à escola', acubs: 'População a até 2 km de UBS', saubs: 'Postos, UBS e USF por 10 mil habitantes', saleit: 'Leitos SUS por mil habitantes', sadrsai: 'Internações por DRSAI', saresp: 'Internações respiratórias', sadeng: 'Dengue: casos prováveis', mbtmed: 'Tempo médio até o trabalho', mb1h: 'Mais de 1 hora até o trabalho', mbcol: 'Vão ao trabalho de transporte coletivo', mbati: 'Vão ao trabalho a pé ou de bicicleta', mbind: 'Vão ao trabalho de automóvel ou moto', ecpib: 'PIB municipal', ecpc: 'PIB por habitante', ecagr: 'Agropecuária no valor adicionado', ecind: 'Indústria no valor adicionado', ecser: 'Serviços no valor adicionado', ecadm: 'Administração pública no valor adicionado', uvilha: 'Ilha de calor relativa', tst: 'Temperatura de superfície', cveg: 'Cobertura vegetal', vhab: 'Vegetação por habitante', ndvi: 'NDVI médio', app: 'APP estimada', ina: 'Suscetibilidade alta a inundação', erv: 'Vulnerabilidade à erosão', amveg: 'Vegetação nativa', amvvar: 'Variação da vegetação nativa 1985–2025', amfoc: 'Focos de queimadas', amagr: 'Agricultura', ampas: 'Pastagem', amsil: 'Silvicultura', amurb: 'Área urbanizada', ivsa: 'Índice de vulnerabilidade socioambiental', ivse: 'IVSA do setor (escala estadual)' };
   const nomeCurto = (i) => (i && (i.nome_curto || CURTO[i.id])) || (i && i.nome) || '';
   const nomeLista = (i) => (i.nome.length > 44 ? nomeCurto(i) : i.nome);
   const tituloInd = (i) => { const u = String(i.unidade || '').replace(/\s*\((.*)\)/, ', $1'); return u && u !== 'classe' ? `${i.nome} (${u}), ${i.ano}` : `${i.nome}, ${i.ano}`; };
@@ -275,7 +275,7 @@
     gestao: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     tudo: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>'
   };
-  const FOTOS = { censo: '../../img/atlas/atlas-sp-mapa.w800.webp', sanea: '../../img/canva/hero-rio.w800.webp', saude: '../../img/anap/cidade-encosta.w800.webp', educ: '../../img/canva/page-educacao.w800.webp', mobil: '../../img/atlas/painel-mobil.w800.webp', econ: '../../img/atlas/painel-econ.w800.webp', cidades: '../../img/anap/cidade-rio.w800.webp', verde: '../../img/atlas/painel-verde.w800.webp', amb: '../../img/anap/floresta-neblina.w800.webp', gestao: '../../img/atlas/card-instituto.w800.webp', tudo: '../../img/atlas/card-sp.w800.webp' };
+  const FOTOS = { censo: '../../img/atlas/painel-censo.w800.webp', sanea: '../../img/canva/hero-rio.w800.webp', saude: '../../img/anap/cidade-encosta.w800.webp', educ: '../../img/canva/page-educacao.w800.webp', mobil: '../../img/atlas/painel-mobil.w800.webp', econ: '../../img/atlas/painel-econ.w800.webp', cidades: '../../img/anap/cidade-rio.w800.webp', verde: '../../img/atlas/painel-verde.w800.webp', amb: '../../img/anap/floresta-neblina.w800.webp', gestao: '../../img/atlas/painel-gestao.w800.webp', tudo: '../../img/atlas/card-sp.w800.webp' };
 
   function indsPainel(p) { p = p === undefined ? st.painel : p; if (!p || p.ind === '*') return CAT.inds; return p.ind.map((id) => IND[id]).filter(Boolean); }
   function camsPainel() {
@@ -315,7 +315,7 @@
     if (!RECORTES.length && MANI.recortes === undefined) { /* sem recortes legais: só regiões do IBGE */ }
     if (MANI.camadas) { const ci = await jget(MANI.camadas); if (ci) registraCamadasB(ci); }
     if (MANI.series) jget(MANI.series).then((s) => { SERIES = s; A.SERIES = s; });
-    A.MUN = MUN; A.MUNI = MUNI; A.IND = IND; A.CAT = CAT; A.RECORTES = RECORTES; A.NF = NF; A.fmtV = fmtV; A.esc = esc; A.paleta = paleta; A.classes = classes; A.ANALISES = ANALISES; A.wavg = wavgMun; A.UFS = UFS; A.O = O; A.declinacao = declinacao; A.baixaCSV = baixaCSV; A.carregaScript = carregaScript; A.VENDOR = VENDOR; A.REG = REG; A.tituloInd = tituloInd;
+    A.MUN = MUN; A.MUNI = MUNI; A.IND = IND; A.CAT = CAT; A.RECORTES = RECORTES; A.NF = NF; A.fmtV = fmtV; A.esc = esc; A.paleta = paleta; A.classes = classes; A.ANALISES = ANALISES; A.wavg = wavgMun; A.UFS = UFS; A.O = O; A.declinacao = declinacao; A.baixaCSV = baixaCSV; A.carregaScript = carregaScript; A.VENDOR = VENDOR; A.REG = REG; A.tituloInd = tituloInd; A.citaItem = citaItem; A.hoje = hoje;
     A.valMun = valMun; A.nomeCurto = nomeCurto; A.pacoteLeve = pacoteLeve; A.BB_SP = BB_SP; A.gms = gms; A.norm = norm; A.dataBR = dataBR; A.aneis = aneis; A.bbPolys = bbPolys; A.dentro = dentro; A.isNum = isNum; A.PAINEIS = PAINEIS;
     A.EST = (ctx.est.features || []).map((f) => { const pl = aneis(f.geometry); return { s: f.properties.s, n: f.properties.n, pl, bb: bbPolys(pl) }; });
     montaKPIs(); montaPortal(); montaMenuAnalisar(); montaFontes();
@@ -402,7 +402,7 @@
     const F = window.FONTES_ATLAS || { bases: [], notas: [] };
     $('#fontesBases').innerHTML = F.bases.map((b) => `<div class="base"><b>${esc(b.t)}.</b> ${b.txt}</div>`).join('');
     $('#fontesNotas').innerHTML = F.notas.map((t) => `<p>${t}</p>`).join('');
-    $('#citarData').textContent = hoje.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).replace(' de ', ' ').replace(' de ', ' ');
+    $('#citarData').textContent = window.ABNT.acesso(hoje);
   }
 
   // ---------------------------------------------------------------- Páginas
@@ -1308,12 +1308,23 @@
     g.fillStyle = '#0d2b3e'; g.font = `700 64px "Source Serif 4",Georgia,serif`; let tt = tituloMapa; while (g.measureText(tt).width > WX - 2 * M && tt.length > 20) tt = tt.slice(0, -2); g.fillText(tt, M, 190);
     const onde = st.mun ? `${MUNI[st.mun].n} (SP)${st.foco ? ' · ' + st.foco.nome : ''}` : st.rec ? st.rec.nome : 'Estado de São Paulo';
     const r0 = ultimo || {}; g.fillStyle = '#56645d'; g.font = `500 36px ${fam}`; g.fillText(TA ? `${onde} · ${fonteCurta(TA)}${TA.ano && TA.ano !== '—' ? ', ' + TA.ano : ''}` : `${onde} · ${r0.tema && r0.tema.nivel === 'setor' ? 'por setor censitário' : 'por município'}${st.urb || st.vis === 'urb' ? ' (só área urbana)' : ''} · ${st.classe === 'qui' ? 'quintis' : 'intervalos iguais'}`, M, 248);
+    // rodapé (medido antes do mapa: a altura do mapa encolhe para caber tudo, inclusive a citação ABNT)
+    const ativas = CAMADAS.filter((cm) => st.cam[cm.id] && camDisponivel(cm) && !['tema', 'bSet', 'cUf', 'bNomes'].includes(cm.id) && cm !== TA);
+    const FF = fundoAtivo();
+    const camF = ativas.filter((cm) => !['bDiv', 'bGrade', 'bUtm'].includes(cm.id)).map((cm) => `${cm.nome}: ${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''}`).join('; ');
+    const txFonte = TA ? `Fonte: ${TA.fonte}${TA.ano && TA.ano !== '—' ? ', ' + TA.ano : ''}.${TA.esc && TA.esc !== '—' ? ' Escala/resolução: ' + TA.esc + '.' : ''}${camF ? ' Camadas: ' + camF + '.' : ''}` : `Fonte: ${i.fonte}, ${i.ano}.${i.nota ? ' ' + i.nota : ''}${camF ? ' Camadas: ' + camF + '.' : ''}`;
+    const txBase = (sf, nota) => `Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022 (simplificação topológica de 4 a 20 m). Coordenadas geográficas, SIRGAS 2000, com correção de aspecto pela latitude central.${FF && !sf ? ` Mapa de fundo: ${FF.fonte}; ladrilhos Web Mercator reprojetados para as coordenadas do mapa.` : ''}${nota}${TA ? '' : ` Média municipal ponderada ${({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: '(soma)' })[i.pond] || 'pela população'}. "Sem dado" inclui setores sem moradores; "oculto" é o sigilo do IBGE.`}`;
+    const txReal = `Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Interativo de São Paulo, ${dataBR}. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-sp/interativo`;
+    const lugarCit = st.mun ? `${MUNI[st.mun].n} (SP)${st.foco ? ', ' + st.foco.nome : ''}` : st.rec ? `${st.rec.nome} (SP)` : 'Estado de São Paulo';
+    const citA4 = (esc) => window.ABNT.mapa({ titulo: tituloMapa, lugar: lugarCit, escala: esc, atlas: 'Atlas Interativo de São Paulo', url: window.ABNT.url('atlas-sp/interativo/', location.hash), data: hoje });
+    const nLin = (t, fnt) => { g.font = fnt; return quebra({ measureText: (x) => g.measureText(x), fillText() {} }, t, 0, 0, WX - 2 * M, 1); };
+    const hRod = 30 * (nLin(txFonte, `500 23px ${fam}`) + nLin(txBase(false, ' Parte dos ladrilhos do mapa de fundo não carregou a tempo da exportação.'), `500 23px ${fam}`) + nLin(txReal, `600 23px ${fam}`) + window.ABNT.linhasCanvas(g, citA4('Escala aproximada 1:00.000.000'), WX - 2 * M, 23, fam)) + 2 + 6 + 10;
     // mapa
-    const mx = M, my = 290, mw = 2400, mh = 1830; const u = 2.6; const Wc = mw / u, Hc = mh / u;
+    const mx = M, my = 290, mw = 2400, mh = Math.min(1830, HX - 60 - hRod - 100 - my); const u = 2.6; const Wc = mw / u, Hc = mh / u;
     const v = { ...st.view }; const f = Math.min(Wc / W, Hc / H); v.s = st.view.s * f; // mesma extensão da tela
     let off = document.createElement('canvas'); off.width = mw; off.height = mh; const r = { ctx: off.getContext('2d'), W: Wc, H: Hc, v, u, exp: true };
     // mapa de fundo: espera os ladrilhos do nível de impressão; se o navegador bloquear a imagem (CORS), exporta sem o fundo
-    const FF = fundoAtivo(); let notaFundo = '';
+    let notaFundo = '';
     if (FF) { const pl = planoFundo(r, FF); const cg = $('#carga'); cg.hidden = false; $('#cargaT').textContent = 'Carregando o mapa de fundo para a exportação…'; $('#cargaP').value = 50; await esperaLadrilhos(pl.lista.map((t) => t.url), 15000); cg.hidden = true; }
     render(r); desenhaPinos(r);
     if (FF) { let sujo = false; try { r.ctx.getImageData(0, 0, 1, 1); } catch (e) { sujo = true; }
@@ -1334,7 +1345,6 @@
     else if (r.q.length) r.pal.forEach((cor, k) => { if (r.cat) { if (r.cont[k]) linhaLeg(cor, r.cat.rot[k], r.cont[k]); return; } if (st.classe === 'qui' && !r.cont[k]) return; const a = lim[k], b = lim[k + 1]; linhaLeg(cor, a === -Infinity ? 'até ' + NF(b, cc) : b === Infinity ? 'acima de ' + NF(a, cc) : NF(a, cc) + ' a ' + NF(b, cc), r.cont[k]); });
     if (!TA) { linhaLeg(COR_SEMDADO, 'Sem dado', r.sd); const hp = hachura(g, 3); linhaLeg(hp, 'Oculto pelo IBGE (sigilo)', r.oc); }
     // camadas ativas
-    const ativas = CAMADAS.filter((cm) => st.cam[cm.id] && camDisponivel(cm) && !['tema', 'bSet', 'cUf', 'bNomes'].includes(cm.id) && cm !== TA);
     if (ativas.length) { y += 10; g.font = `700 24px ${fam}`; g.fillStyle = '#0d2b3e'; g.fillText('Camadas', cx0, y + 20); y += 34; g.font = `500 21px ${fam}`; for (const cm of ativas.slice(0, 9)) { g.fillStyle = cm.cor || '#999'; g.fillRect(cx0, y + 4, 40, cm.rk ? 22 : 8); g.fillStyle = '#33413a'; y = quebra(g, `${cm.nome} (${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''})`, cx0 + 56, y + 20, cw - 56, 26) + 10; } }
     // norte
     const d = declAtual(); const ny = Math.max(y + 30, my + mh - 860); const nx = cx0 + 110;
@@ -1350,10 +1360,12 @@
     // rodapé de fontes
     const fy = my + mh + 70; g.fillStyle = '#0d2b3e'; g.fillRect(M, fy - 8, WX - 2 * M, 3);
     g.font = `500 23px ${fam}`; g.fillStyle = '#33413a';
-    const camF = ativas.filter((cm) => !['bDiv', 'bGrade', 'bUtm'].includes(cm.id)).map((cm) => `${cm.nome}: ${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''}`).join('; ');
-    let ty = quebra(g, TA ? `Fonte: ${TA.fonte}${TA.ano && TA.ano !== '—' ? ', ' + TA.ano : ''}.${TA.esc && TA.esc !== '—' ? ' Escala/resolução: ' + TA.esc + '.' : ''}${camF ? ' Camadas: ' + camF + '.' : ''}` : `Fonte: ${i.fonte}, ${i.ano}.${i.nota ? ' ' + i.nota : ''}${camF ? ' Camadas: ' + camF + '.' : ''}`, M, fy + 30, WX - 2 * M, 30);
-    ty = quebra(g, `Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022 (simplificação topológica de 4 a 20 m). Coordenadas geográficas, SIRGAS 2000, com correção de aspecto pela latitude central.${FF && !r.semFundo ? ` Mapa de fundo: ${FF.fonte}; ladrilhos Web Mercator reprojetados para as coordenadas do mapa.` : ''}${notaFundo}${TA ? '' : ` Média municipal ponderada ${({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: '(soma)' })[i.pond] || 'pela população'}. "Sem dado" inclui setores sem moradores; "oculto" é o sigilo do IBGE.`}`, M, ty + 2, WX - 2 * M, 30);
-    g.fillStyle = '#0d2b3e'; g.font = `600 23px ${fam}`; quebra(g, `Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Interativo de São Paulo, ${dataBR}. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-sp/interativo`, M, ty + 6, WX - 2 * M, 30);
+    let ty = quebra(g, txFonte, M, fy + 30, WX - 2 * M, 30);
+    ty = quebra(g, txBase(r.semFundo, notaFundo), M, ty + 2, WX - 2 * M, 30);
+    g.fillStyle = '#0d2b3e'; g.font = `600 23px ${fam}`; ty = quebra(g, txReal, M, ty + 6, WX - 2 * M, 30);
+    // como citar (ABNT NBR 6023:2018): escala = km representados por mm impressos (folha de 297 mm = 3508 px)
+    const escCit = window.ABNT.escala((111.32 / v.s) * Wc, mw * 297 / WX); A.ultimaCitacao = window.ABNT.texto(citA4(escCit));
+    window.ABNT.canvas(g, citA4(escCit), M, ty + 6, WX - 2 * M, 30, 23, fam, '#0d2b3e');
     return c;
   }
   function quebra(g, t, x, y, w, lh) { const ps = String(t).split(' '); let l = ''; for (const p of ps) { const n = l ? l + ' ' + p : p; if (g.measureText(n).width > w && l) { g.fillText(l, x, y); y += lh; l = p; } else l = n; } if (l) { g.fillText(l, x, y); y += lh; } return y; }
@@ -1367,7 +1379,10 @@
   }
   // CSV (separador ";" e vírgula decimal, padrão brasileiro; UTF-8 com BOM)
   function csvCel(v) { if (v == null) return ''; if (v === OC) return 'X'; if (typeof v === 'number') return String(v).replace('.', ','); const s = String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
-  function baixaCSV(cab, linhas, nome) { const t = '﻿' + [cab.map(csvCel).join(';'), ...linhas.map((l) => l.map(csvCel).join(';'))].join('\r\n'); window.baixarArquivo(new Blob([t], { type: 'text/csv;charset=utf-8' }), nome); }
+  // a referência ABNT fica no fim, depois de uma linha vazia, numa única célula (cabeçalho e dados seguem legíveis por máquina)
+  function citaItem(titulo, lugar) { return window.ABNT.item({ titulo, lugar, atlas: 'Atlas Interativo de São Paulo', url: window.ABNT.url('atlas-sp/interativo/', location.hash), data: hoje }); }
+  const ondeCit = () => st.mun ? `${MUNI[st.mun].n} (SP)` : st.rec ? `${st.rec.nome} (SP)` : 'Estado de São Paulo';
+  function baixaCSV(cab, linhas, nome, cit) { const t = '﻿' + [cab.map(csvCel).join(';'), ...linhas.map((l) => l.map(csvCel).join(';')), ...(cit ? ['', csvCel(window.ABNT.texto(cit))] : [])].join('\r\n'); window.baixarArquivo(new Blob([t], { type: 'text/csv;charset=utf-8' }), nome); }
   function csvPainel() {
     const inds = indsPainel(); const pid = st.painel ? st.painel.id : 'completo';
     if (st.mun && PK && PK.cod === st.mun) {
@@ -1375,16 +1390,16 @@
       const cab = ['cd_setor', 'municipio', 'situacao', 'distrito', 'bairro_cnefe', 'populacao_2022', ...is.map((i) => `${i.nome} (${i.unidade}), ${i.ano}`)];
       const nomes = Object.fromEntries((PK.meta.distritos || []).map((d) => [d.di, d.nm_dist]));
       const ls = PK.feats.filter(visivelSetor).map((f) => [f.p.id, MUNI[st.mun].n, f.p.s === 'U' ? 'urbana' : f.p.s === 'R' ? 'rural' : 'massa d’água', nomes[f.p.di] || f.p.di, f.p.b || '', f.p.p ?? '', ...is.map((i) => valSetor(f, i))]);
-      baixaCSV(cab, ls, `atlas-sp_${pid}_setores_${norm(MUNI[st.mun].n).replace(/[^a-z0-9]+/g, '-')}.csv`);
+      baixaCSV(cab, ls, `atlas-sp_${pid}_setores_${norm(MUNI[st.mun].n).replace(/[^a-z0-9]+/g, '-')}.csv`, citaItem(`Tabela de dados por setor censitário${st.painel ? ' (' + st.painel.t + ')' : ''}`, ondeCit()));
     } else {
       const rows = st.rec ? MUN.filter((m) => st.rec.membros.has(m.c)) : MUN;
       const cab = ['cod_ibge', 'municipio', 'regiao_imediata', 'regiao_intermediaria', 'populacao_2022', ...inds.map((i) => `${i.nome} (${i.unidade}), ${i.ano}`)];
       const ls = rows.map((m) => [m.c, m.n, m.d.nm_rgi || '', m.d.nm_rgint || '', m.d.p, ...inds.map((i) => valMun(m, i.id))]);
       ls.push(['35', 'Estado de São Paulo (média ponderada)', '', '', MUN.reduce((a, m) => a + (m.d.p || 0), 0), ...inds.map((i) => wavgMun(MUN, i.id))]);
-      baixaCSV(cab, ls, `atlas-sp_${pid}_municipios${st.rec ? '_' + norm(st.rec.nome).replace(/[^a-z0-9]+/g, '-').slice(0, 30) : ''}.csv`);
+      baixaCSV(cab, ls, `atlas-sp_${pid}_municipios${st.rec ? '_' + norm(st.rec.nome).replace(/[^a-z0-9]+/g, '-').slice(0, 30) : ''}.csv`, citaItem(`Tabela de dados por município${st.painel ? ' (' + st.painel.t + ')' : ''}`, ondeCit()));
     }
   }
-  function csvComparativo() { const i = IND[st.ind]; const c = A.cmpLinhas; if (!c) return; baixaCSV(['posicao', c.modo === 'dist' ? 'distrito' : c.modo === 'regiao' ? 'regiao_imediata' : 'municipio', `${i.nome} (${i.unidade}), ${i.ano}`, 'populacao_2022'], c.linhas.map((l) => [l.pos || '', l.n, l.v, l.pop]).concat(c.foot.map((l) => ['', l.n, l.v, l.pop])), `atlas-sp_comparativo_${i.id}.csv`); }
+  function csvComparativo() { const i = IND[st.ind]; const c = A.cmpLinhas; if (!c) return; baixaCSV(['posicao', c.modo === 'dist' ? 'distrito' : c.modo === 'regiao' ? 'regiao_imediata' : 'municipio', `${i.nome} (${i.unidade}), ${i.ano}`, 'populacao_2022'], c.linhas.map((l) => [l.pos || '', l.n, l.v, l.pop]).concat(c.foot.map((l) => ['', l.n, l.v, l.pop])), `atlas-sp_comparativo_${i.id}.csv`, citaItem(`Comparativo: ${tituloInd(i)}`, ondeCit())); }
   const pdfTx = (t) => String(t).replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/[−–—]/g, '-').replace(/′/g, "'").replace(/″/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/[^\x00-\xff]/g, '');
   async function relatorioPDF() {
     if (!st.sel) return; await carregaScript(VENDOR + 'jspdf.umd.min.js'); const { jsPDF } = window.jspdf; const d = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -1403,8 +1418,12 @@
     for (const i of inds) { if (y > 278) { d.addPage(); y = 18; } if (setor) i._k = chaveSetor(i, PK.K); const v1 = setor ? valSetor(f, i) : valMun(m, i.id); const v2 = setor ? valMun(m, i.id) : wavgMun(MUN, i.id); const l = d.splitTextToSize(pdfTx(`${i.nome}, ${i.ano}`), 112); d.text(l, 15, y); d.text(pdfTx(fmtV(i, v1)), 150, y, { align: 'right' }); d.text(pdfTx(fmtV(i, v2)), 195, y, { align: 'right' }); y += 4.4 * l.length + 1.2; }
     y += 4; if (y > 270) { d.addPage(); y = 18; } d.setFontSize(7.5); d.setTextColor(90, 100, 95);
     const fontes = [...new Set(inds.map((i) => `${i.fonte} (${i.ano})`))].join('; ');
-    d.text(d.splitTextToSize(pdfTx(`Fontes: ${fontes}. Valores do município: média ponderada dos setores (população, domicílios ou moradores do entorno, conforme o indicador). Distâncias em linha reta. Estimativas próprias rotuladas como tal.`), 180), 15, y); y += 14;
-    d.text(d.splitTextToSize(`Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Gerado em ${dataBR} em amigosdanatureza.org/atlas-sp/interativo. Licença CC BY 4.0.`, 180), 15, y);
+    // fontes e créditos linha a linha (a lista de fontes pode passar de uma página); por último, a referência ABNT
+    const linhas = (t) => { for (const l of d.splitTextToSize(t, 180)) { if (y > 288) { d.addPage(); y = 18; } d.text(l, 15, y); y += 3.3; } };
+    linhas(pdfTx(`Fontes: ${fontes}. Valores do município: média ponderada dos setores (população, domicílios ou moradores do entorno, conforme o indicador). Distâncias em linha reta. Estimativas próprias rotuladas como tal.`)); y += 2.5;
+    linhas(`Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Gerado em ${dataBR} em amigosdanatureza.org/atlas-sp/interativo. Licença CC BY 4.0.`); y += 2.5;
+    const cit = citaItem(setor ? `Relatório do setor censitário ${f.p.id}` : 'Relatório do município', `${m.n} (SP)`); d.setTextColor(13, 43, 62);
+    if (y + 3.3 * window.ABNT.linhasPdf(d, cit, 180, pdfTx) > 291) { d.addPage(); y = 18; } window.ABNT.pdf(d, cit, 15, y, 180, 3.3, pdfTx); A.ultimaCitacao = window.ABNT.texto(cit);
     window.baixarArquivo(d.output('blob'), `relatorio_${setor ? 'setor_' + f.p.id : 'municipio_' + m.c}.pdf`);
   }
 

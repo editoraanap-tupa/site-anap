@@ -152,7 +152,9 @@ footer{text-align:center;color:var(--mut);font-size:.8rem;padding:1.5rem 1rem 2.
  </div>
  <section class="card met"><h2>Fontes</h2><ol id="fontes"></ol><p class="hint" id="obs"></p></section>
 </main>
-<footer>Atlas Socioambiental · Instituto ANAP · Associação Amigos da Natureza da Alta Paulista, Tupã-SP · <a href="../metodologia-atlas.html" style="color:inherit;font-weight:700">Metodologia, fontes e auditoria dos dados</a></footer>
+<footer>Atlas Socioambiental · Instituto ANAP · Associação Amigos da Natureza da Alta Paulista, Tupã-SP · <a href="../metodologia-atlas.html" style="color:inherit;font-weight:700">Metodologia, fontes e auditoria dos dados</a>
+<p class="citar-atlas" style="max-width:62rem;margin:.6rem auto 0;line-height:1.45"><b>Como citar este atlas (ABNT NBR 6023:2018):</b> BENINI, Sandra Medina; SANTOS, Ricardo Miranda dos. <b>Atlas Socioambiental do Estado de São Paulo</b>. Tupã: Instituto ANAP, 2026. Disponível em: https://amigosdanatureza.org/atlas-sp/. Acesso em: <span class="cite-dt"></span>. Mapas e fichas baixados trazem a referência do próprio item no rodapé.</p></footer>
+<script>document.querySelectorAll('.cite-dt').forEach(function(e){e.textContent=window.ABNT?window.ABNT.acesso():'';});</script>
 <div class="tip" id="tip"></div>
 <div id="printimg"></div>
 <div class="load" id="load">Carregando o município…</div>
@@ -443,7 +445,7 @@ function init(P){
  // ===== exportar =====
  const msg=t=>$('tmsg').textContent=t||'';
  function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../vendor/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('jsPDF'));document.head.appendChild(s)})}
- const A4={W:3508,H:2480,M:100,MX:100,MY:290,MW:2400,MH:1830,
+ const A4={W:3508,H:2480,M:100,MX:100,MY:290,MW:2400,MH:1740,
  fam:'Inter,"Segoe UI",system-ui,sans-serif',mono:'"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace',serif:'"Source Serif 4",Georgia,serif',
  fontes(){if(!document.fonts)return Promise.resolve();return Promise.all(['500 24px Inter','600 24px Inter','700 24px Inter','500 22px "IBM Plex Mono"','700 64px "Source Serif 4"'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready).catch(()=>{})},
  hoje(){return new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})},
@@ -512,9 +514,9 @@ function init(P){
   if(hasLoc){const ly=ny+370,LW=Math.min(cw,Math.round(LH*1.45));const lc=o.loc(LW,LH);if(lc){g.drawImage(lc,cx0,ly);g.strokeStyle='#c9d3cd';g.lineWidth=2;g.strokeRect(cx0,ly,LW,LH);g.fillStyle='#56645d';g.font='500 20px '+fam;g.fillText(o.locCap||'Localização no Estado de São Paulo',cx0,ly+LH+28)}}
   // rodapé
   const fy=bottom+70;g.fillStyle='#0d2b3e';g.fillRect(M,fy-8,W-2*M,3);
-  let f=23,lh=30;const alt=()=>{let t=fy+30;o.foot.forEach(p=>{g.font=(p.bold?'700 ':'500 ')+f+'px '+fam;t=Q(g,p.t,M,t,W-2*M,lh,true)+2});return t};
+  let f=23,lh=30;const alt=()=>{let t=fy+30;o.foot.forEach(p=>{if(p.runs){t+=lh*window.ABNT.linhasCanvas(g,p.runs,W-2*M,f,fam)+2;return}g.font=(p.bold?'700 ':'500 ')+f+'px '+fam;t=Q(g,p.t,M,t,W-2*M,lh,true)+2});return t};
   while(alt()>H-24&&f>18){f--;lh=Math.round(f*1.3)}
-  let ty=fy+30;o.foot.forEach(p=>{g.font=(p.bold?'700 ':'500 ')+f+'px '+fam;g.fillStyle=p.bold?'#0d2b3e':'#33413a';ty=Q(g,p.t,M,ty,W-2*M,lh)+2});
+  let ty=fy+30;o.foot.forEach(p=>{if(p.runs){ty=window.ABNT.canvas(g,p.runs,M,ty,W-2*M,lh,f,fam,'#0d2b3e')+2;window.__ultimaCitacao=window.ABNT.texto(p.runs);return}g.font=(p.bold?'700 ':'500 ')+f+'px '+fam;g.fillStyle=p.bold?'#0d2b3e':'#33413a';ty=Q(g,p.t,M,ty,W-2*M,lh)+2});
   return c}
 };
   // Exportação A4 paisagem, 300 dpi (3508 × 2480 px), no padrão do Atlas Interativo
@@ -562,7 +564,8 @@ function init(P){
     foot:[{t:'Fonte: '+(rr?R[rcur].fonte:FONTEL(f0))+'.'+(camF?' Camadas: '+camF+'.':'')},
      {t:'Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022; municípios vizinhos e divisas estaduais: IBGE, 2022. Coordenadas geográficas, SIRGAS 2000, projeção de Mercator'+(on.utm?'; grade UTM: SIRGAS 2000 / UTM '+(M.fuso_utm||'')+' (EPSG '+(M.epsg_utm||'')+')':'')+'. '+(rr?'Imagem: '+R[rcur].titulo+'.':'Classes em quintis dos setores do município. "Sem dado" inclui setores sem moradores e valores ocultos pelo IBGE (sigilo).')},
      {t:'Declinação magnética: NOAA/NCEI, WMM-2025.'},
-     {t:'Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Socioambiental do Estado de São Paulo, '+A4.hoje()+'. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-sp/municipio.html#'+COD,bold:1}]})}
+     {t:'Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Socioambiental do Estado de São Paulo, '+A4.hoje()+'. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-sp/municipio.html#'+COD,bold:1},
+     {runs:window.ABNT.mapa({titulo:ttl,lugar:M.nome+' (SP)',escala:window.ABNT.escala(kmpp*MW,MW*297/A4.W),atlas:'Atlas Socioambiental do Estado de São Paulo',url:window.ABNT.url('atlas-sp/municipio.html','#'+COD)})}]})}
  const fname=e=>('atlas-'+M.nome+'-'+(rcur||cur)).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9-]+/g,'-').toLowerCase()+'.'+e;
  const dl=(u,n)=>window.baixarURL(u,n);
  $('b-png').onclick=async()=>{msg('Gerando imagem…');try{const c=await toCanvas(2.1);c.toBlob(b=>{dl(b?URL.createObjectURL(b):c.toDataURL('image/png'),fname('png'));msg('Imagem pronta.')})}catch(e){console.error(e);msg('Não foi possível gerar a imagem.')}};
@@ -575,7 +578,9 @@ function init(P){
   GR.forEach(g=>{const ks=g[1].filter(k=>K[k]);if(!ks.length)return;if(y>272){d.addPage();y=18}d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(15,74,48);d.text(g[0].toUpperCase(),15,y);y+=5;
    ks.forEach(k=>{if(y>284){d.addPage();y=18}d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(30,40,35);d.text(d.splitTextToSize(lab(k),140)[0],15,y);d.setFont('helvetica','bold');d.text(fmt(k,p[k]).replace('≥','>='),195,y,{align:'right'});y+=4.8});y+=2});
   [['bhn','Bacia'],['mbn','Microbacia'],['so','Solo'],['ge','Geologia'],['rel','Relevo']].filter(x=>p[x[0]]).forEach(x=>{if(y>284){d.addPage();y=18}d.setFont('helvetica','normal');d.text(x[1]+': '+p[x[0]],15,y);y+=4.8});
-  if(y>262){d.addPage();y=18}d.setFontSize(7.3);d.setTextColor(90,100,95);{const fl=d.splitTextToSize('Fontes: '+[...new Set(FT)].slice(0,4).join(' | '),180);d.text(fl,15,y+4);d.setFont('helvetica','bold');d.setTextColor(13,43,62);d.text(d.splitTextToSize('Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Conteúdo autoral sob licença CC BY 4.0.',180),15,y+6+fl.length*3.2)}
+  if(y>262){d.addPage();y=18}d.setFontSize(7.3);d.setTextColor(90,100,95);{const fl=d.splitTextToSize('Fontes: '+[...new Set(FT)].slice(0,4).join(' | '),180);d.text(fl,15,y+4);d.setFont('helvetica','bold');d.setTextColor(13,43,62);d.text(d.splitTextToSize('Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Conteúdo autoral sob licença CC BY 4.0.',180),15,y+6+fl.length*3.2);y+=6+fl.length*3.2+2*3.2+3}
+  {const cit=window.ABNT.item({titulo:'Ficha do setor censitário '+p.id,lugar:M.nome+' (SP)',atlas:'Atlas Socioambiental do Estado de São Paulo',url:window.ABNT.url('atlas-sp/municipio.html','#'+COD)});d.setTextColor(13,43,62);
+   if(y+3.2*window.ABNT.linhasPdf(d,cit,180)>290){d.addPage();y=18}window.ABNT.pdf(d,cit,15,y,180,3.2);window.__ultimaCitacao=window.ABNT.texto(cit)}
   window.baixarArquivo(d.output('blob'),fname('pdf').replace('atlas-','ficha-setor-'));msg('Ficha pronta.')}catch(e){msg('Não foi possível gerar a ficha.')}};
 }
 })();
