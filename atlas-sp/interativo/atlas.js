@@ -1296,6 +1296,36 @@
   }
 
   // ---------------------------------------------------------------- Exportação: PNG e PDF (A4 paisagem, 300 dpi)
+  // ficha do ponto aberto (qualidade da água) desenhada no mapa exportado
+  function fichaPontoA4(g, pb, pj, mx, my, mw, mh, fam) {
+    const pr = pb.f.pr; const [qx, qy] = pj(pb.f.pt[0], pb.f.pt[1]);
+    const dentro = qx >= mx && qx <= mx + mw && qy >= my && qy <= my + mh;
+    if (dentro) { g.strokeStyle = '#0d2b3e'; g.lineWidth = 5; g.beginPath(); g.arc(qx, qy, 26, 0, 7); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(qx, qy, 31, 0, 7); g.stroke(); }
+    const bw = 1000, pad = 30; const quebraT = (t, fnt, w) => { g.font = fnt; const ws = String(t).split(' '); const ls = []; let l = ''; for (const x of ws) { const tt = l ? l + ' ' + x : x; if (g.measureText(tt).width > w && l) { ls.push(l); l = x; } else l = tt; } if (l) ls.push(l); return ls; };
+    const dif = pr.q != null && pr.m5 != null ? pr.q - pr.m5 : null;
+    const L = [];
+    L.push([`700 34px ${fam}`, '#0d2b3e', [pr.r]]);
+    L.push([`500 24px ${fam}`, '#33413a', quebraT(`Ponto CETESB ${pr.c} · ${pr.m} · UGRHI ${pr.u}`, `500 24px ${fam}`, bw - 2 * pad)]);
+    L.push([`500 24px ${fam}`, '#33413a', quebraT(`${pr.tp} · ${pr.ce} · ${pr.l}`, `500 24px ${fam}`, bw - 2 * pad)]);
+    L.push([`700 28px ${fam}`, COR_IQA(pr.q), [pr.q != null ? `IQA 2024: ${pr.q} (${pr.t})${pr.n ? ' · ' + pr.n + ' campanhas' : ''}` : 'IQA 2024: sem média anual (menos de 3 campanhas completas)']]);
+    if (dif != null) L.push([`500 26px ${fam}`, '#33413a', [`Média 2019–2023: ${pr.m5} (${dif > 2 ? 'melhorou' : dif < -2 ? 'piorou' : 'estável'} em 2024, ${dif > 0 ? '+' : ''}${dif})`]]);
+    const gh = 300; const notaL = quebraT('Fonte: CETESB, Rede Básica de Monitoramento das Águas Interiores. 2018–2023: médias anuais oficiais (Relatório 2023, Apêndice M); 2024: calculado pelo Instituto ANAP com o método do IQA-CETESB a partir dos resultados analíticos da CETESB.', `500 20px ${fam}`, bw - 2 * pad);
+    let h = pad; for (const [, , ls] of L) h += ls.length * 36 + 4; h += gh + 20 + notaL.length * 26 + pad;
+    // caixa no canto oposto ao ponto
+    const bx = dentro && qx < mx + mw / 2 ? mx + mw - bw - 24 : mx + 24; const by = dentro && qy < my + mh / 2 && h < mh / 2 ? my + mh - h - 24 : my + 24;
+    if (dentro) { g.strokeStyle = 'rgba(13,43,62,.8)'; g.lineWidth = 3; g.setLineDash([12, 8]); g.beginPath(); g.moveTo(qx, qy); g.lineTo(Math.max(bx, Math.min(qx, bx + bw)), Math.max(by, Math.min(qy, by + h))); g.stroke(); g.setLineDash([]); }
+    g.fillStyle = 'rgba(255,255,255,.96)'; g.fillRect(bx, by, bw, h); g.strokeStyle = '#0d2b3e'; g.lineWidth = 3; g.strokeRect(bx, by, bw, h);
+    let y = by + pad; g.textAlign = 'left';
+    for (const [fnt, cor, ls] of L) { g.font = fnt; g.fillStyle = cor; for (const t of ls) { y += 30; g.fillText(t, bx + pad, y); y += 6; } y += 4; }
+    // gráfico 2018–2024
+    const x0 = bx + pad + 50, x1 = bx + bw - pad - 10, y0 = y + 20, y1 = y + gh - 30; const xs = (a) => x0 + (a - 2018) * (x1 - x0) / 6, ys = (v) => y1 - v * (y1 - y0) / 100;
+    [[79, 100], [51, 79], [36, 51], [19, 36], [0, 19]].forEach(([a, b]) => { g.fillStyle = hexA(COR_IQA((a + b) / 2), 0.16); g.fillRect(x0, ys(b), x1 - x0, ys(a) - ys(b)); });
+    g.font = `500 18px ${fam}`; g.fillStyle = '#555'; g.textAlign = 'right'; [0, 19, 36, 51, 79, 100].forEach((v) => g.fillText(v, x0 - 8, ys(v) + 6)); g.textAlign = 'center';
+    for (let a = 2018; a <= 2024; a++) g.fillText(a, xs(a), y1 + 26);
+    const sr = pr.s || []; if (sr.length > 1) { g.strokeStyle = '#37474f'; g.lineWidth = 3; g.beginPath(); sr.forEach(([a, v], k) => k ? g.lineTo(xs(a), ys(v)) : g.moveTo(xs(a), ys(v))); g.stroke(); }
+    sr.forEach(([a, v]) => { g.fillStyle = COR_IQA(v); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(xs(a), ys(v), 10, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#111'; g.font = `700 20px ${fam}`; g.fillText(v, xs(a), ys(v) - 16); });
+    g.textAlign = 'left'; y += gh + 10; g.font = `500 20px ${fam}`; g.fillStyle = '#33413a'; for (const t of notaL) { y += 24; g.fillText(t, bx + pad, y); }
+  }
   async function compoeA4() {
     await (document.fonts && document.fonts.ready);
     const WX = 3508, HX = 2480; const c = document.createElement('canvas'); c.width = WX; c.height = HX; const g = c.getContext('2d');
@@ -1332,6 +1362,7 @@
       else if (r.fundo && r.fundo.ok < r.fundo.total) notaFundo = r.fundo.ok ? ' Parte dos ladrilhos do mapa de fundo não carregou a tempo da exportação.' : ' Mapa de fundo indisponível no momento da exportação (sem conexão com o servidor de ladrilhos).'; }
     g.drawImage(off, mx, my); g.strokeStyle = '#0d2b3e'; g.lineWidth = 3; g.strokeRect(mx, my, mw, mh);
     if (FF && !r.semFundo && r.fundo && r.fundo.ok) { g.font = `500 22px ${fam}`; const at = FF.atrib; const tw = g.measureText(at).width; g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(mx + mw - tw - 30, my + mh - 40, tw + 28, 38); g.fillStyle = '#33413a'; g.textAlign = 'right'; g.fillText(at, mx + mw - 16, my + mh - 13); g.textAlign = 'left'; }
+    if (st.pontoSel && st.cam[st.pontoSel.cm.id]) { const pv = P2(v, Wc, Hc); fichaPontoA4(g, st.pontoSel, (lo, la) => { const [x, y] = pv(lo, la); return [mx + x * u, my + y * u]; }, mx, my, mw, mh, fam); }
     // coordenadas nas bordas (cantos)
     const vb = viewBB(v, Wc, Hc); g.font = `500 22px "IBM Plex Mono",monospace`; g.fillStyle = '#3e4f48'; g.textAlign = 'left'; g.fillText(`${gms(vb[3], 'N', 'S')} · ${gms(vb[0], 'L', 'O')}`, mx, my - 10); g.textAlign = 'right'; g.fillText(`${gms(vb[1], 'N', 'S')} · ${gms(vb[2], 'L', 'O')}`, mx + mw, my + mh + 30); g.textAlign = 'left';
     // coluna direita
@@ -1345,7 +1376,7 @@
     else if (r.q.length) r.pal.forEach((cor, k) => { if (r.cat) { if (r.cont[k]) linhaLeg(cor, r.cat.rot[k], r.cont[k]); return; } if (st.classe === 'qui' && !r.cont[k]) return; const a = lim[k], b = lim[k + 1]; linhaLeg(cor, a === -Infinity ? 'até ' + NF(b, cc) : b === Infinity ? 'acima de ' + NF(a, cc) : NF(a, cc) + ' a ' + NF(b, cc), r.cont[k]); });
     if (!TA) { linhaLeg(COR_SEMDADO, 'Sem dado', r.sd); const hp = hachura(g, 3); linhaLeg(hp, 'Oculto pelo IBGE (sigilo)', r.oc); }
     // camadas ativas
-    if (ativas.length) { y += 10; g.font = `700 24px ${fam}`; g.fillStyle = '#0d2b3e'; g.fillText('Camadas', cx0, y + 20); y += 34; g.font = `500 21px ${fam}`; for (const cm of ativas.slice(0, 9)) { g.fillStyle = cm.cor || '#999'; g.fillRect(cx0, y + 4, 40, cm.rk ? 22 : 8); g.fillStyle = '#33413a'; y = quebra(g, `${cm.nome} (${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''})`, cx0 + 56, y + 20, cw - 56, 26) + 10; } }
+    if (ativas.length) { y += 10; g.font = `700 24px ${fam}`; g.fillStyle = '#0d2b3e'; g.fillText('Camadas', cx0, y + 20); y += 34; g.font = `500 21px ${fam}`; for (const cm of ativas.slice(0, 9)) { const lgP = Array.isArray(cm.legenda) && cm.legenda.length > 1 && cm.legenda.every((l) => l.forma === 'ponto') ? cm.legenda : null; if (lgP) { g.fillStyle = '#33413a'; y = quebra(g, `${cm.nome} (${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''})`, cx0, y + 20, cw, 26) + 6; for (const l of lgP) { g.fillStyle = l.cor; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(cx0 + 20, y + 12, 9, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#33413a'; g.fillText(l.classe, cx0 + 56, y + 20); y += 28; } y += 8; continue; } g.fillStyle = cm.cor || '#999'; g.fillRect(cx0, y + 4, 40, cm.rk ? 22 : 8); g.fillStyle = '#33413a'; y = quebra(g, `${cm.nome} (${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''})`, cx0 + 56, y + 20, cw - 56, 26) + 10; } }
     // norte
     const d = declAtual(); const ny = Math.max(y + 30, my + mh - 860); const nx = cx0 + 110;
     g.save(); g.translate(nx, ny + 190); g.strokeStyle = '#0d2b3e'; g.fillStyle = '#0d2b3e'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -160); g.stroke(); g.beginPath(); g.moveTo(-18, -125); g.lineTo(0, -175); g.lineTo(18, -125); g.closePath(); g.fill(); g.font = `800 34px ${fam}`; g.textAlign = 'center'; g.fillText('NG', 0, -186);
@@ -1526,7 +1557,7 @@
     s.forEach(([a, v]) => { g += `<circle cx="${xs(a)}" cy="${ys(v)}" r="3.6" fill="${COR_IQA(v)}" stroke="#fff"/><text x="${xs(a)}" y="${ys(v) - 6}" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">${v}</text>`; });
     const dif = pr.q != null && pr.m5 != null ? pr.q - pr.m5 : null;
     const tend = dif == null ? '' : `<br>Média 2019–2023: <b>${pr.m5}</b> (${dif > 2 ? 'melhorou' : dif < -2 ? 'piorou' : 'estável'} em 2024, ${dif > 0 ? '+' : ''}${dif})`;
-    $('#pop').hidden = true; info(`<div class="fpb" style="max-width:560px"><b style="font-size:14px">${esc(pr.r)}</b><br><span class="peq">Ponto CETESB ${esc(pr.c)} · ${esc(pr.m)} · UGRHI ${esc(pr.u)}<br>${esc(pr.tp)} · ${esc(pr.ce)} · ${esc(pr.l)}</span>
+    st.pontoSel = pb; $('#pop').hidden = true; info(`<div class="fpb" style="max-width:560px"><b style="font-size:14px">${esc(pr.r)}</b><br><span class="peq">Ponto CETESB ${esc(pr.c)} · ${esc(pr.m)} · UGRHI ${esc(pr.u)}<br>${esc(pr.tp)} · ${esc(pr.ce)} · ${esc(pr.l)}</span>
       <div style="margin:6px 0 2px">IQA 2024: <b style="background:${COR_IQA(pr.q)};color:#fff;padding:1px 6px;border-radius:3px">${pr.q != null ? pr.q + ' · ' + esc(pr.t) : 'sem média anual (menos de 3 campanhas completas)'}</b>${pr.n ? ` <span class="peq">(${pr.n} campanhas)</span>` : ''}${tend}</div>
       <svg viewBox="0 0 ${Wd} ${Hd}" width="100%" style="max-width:${Wd}px" role="img" aria-label="Evolução do IQA de 2018 a 2024">${g}</svg>
       <div class="peq">Fonte: CETESB, Rede Básica de Monitoramento das Águas Interiores. 2018–2023: médias anuais oficiais (Relatório 2023, Apêndice M); 2024: calculado pelo Instituto ANAP a partir dos resultados analíticos da CETESB, com o método do IQA-CETESB.</div>
@@ -1560,7 +1591,7 @@
     box.innerHTML = `${t}<div class="peq">${m.pts.length ? 'Clique para acrescentar pontos; duplo clique termina.' : 'Clique no mapa para começar.'} Cálculo geodésico (esfera de raio médio). <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="this.closest('.medida').hidden=true">Fechar</button></div>`;
   }
   // ---------------------------------------------------------------- Barra de ferramentas (abaixo do mapa)
-  function info(h) { const b = $('#medida'); b.innerHTML = h || ''; b.hidden = !h; }
+  function info(h) { if (!h || !String(h).includes('class="fpb"')) st.pontoSel = null; const b = $('#medida'); b.innerHTML = h || ''; b.hidden = !h; }
   function coordHtml(lon, lat) { const u = utm(lon, lat); return `<b>${gms(lat, 'N', 'S')} · ${gms(lon, 'L', 'O')}</b><br>${NF(lat, 5)}, ${NF(lon, 5)} (graus decimais)<br>UTM ${u.zona} · E ${NF(u.E, 0)} m · N ${NF(u.N, 0)} m · SIRGAS 2000`; }
   const flash = (el) => { if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('mt-flash'); void el.offsetWidth; el.classList.add('mt-flash'); };
   function modoFerr(m) {
@@ -1615,7 +1646,7 @@
       else if (t === 'home') { enquadra(alvoBB()); agenda(true); gravaHash(); }
       else if (t === 'fs') telaCheia();
     });
-    $('#medida').addEventListener('click', (e) => { const dx = e.target.dataset.x; if (dx === 'fecha') { info(''); return; } if (dx === 'mun') { info(''); abreMun(e.target.dataset.c); return; } if (dx === 'p') { st.pins = []; desenhaTopo(); info(st.ferr === 'pin' ? 'Marcadores apagados. Clique no mapa para marcar outro ponto.' : 'Marcadores apagados.'); } });
+    $('#medida').addEventListener('click', (e) => { const dx = e.target.dataset.x; if (dx === 'fecha') { st.pontoSel = null; info(''); return; } if (dx === 'mun') { info(''); abreMun(e.target.dataset.c); return; } if (dx === 'p') { st.pins = []; desenhaTopo(); info(st.ferr === 'pin' ? 'Marcadores apagados. Clique no mapa para marcar outro ponto.' : 'Marcadores apagados.'); } });
     document.addEventListener('fullscreenchange', () => { syncBarra(); setTimeout(() => { ajusta(); agenda(true); }, 60); });
   }
   // rede hídrica estadual (carga sob demanda)
