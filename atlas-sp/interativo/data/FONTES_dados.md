@@ -99,3 +99,6 @@ Nulos municipais por indicador: 0% em todos, exceto `sies1` 4,2% (27 municípios
 - **Emprego formal (RAIS/CAGED), PAM/PPM, SICONFI, MUNIC, Bolsa Família**: não levantados nesta versão.
 - **Valor adicionado por atividade 2022–2023**: ainda não disponível na tabela SIDRA 5938; usado 2021.
 - **Sexo por setor**: os Agregados por Setores não trazem todos os cruzamentos; dados por sexo só municipais (SIDRA 9514). Sexo é a variável do Censo e não mede identidade de gênero.
+
+## Resíduos sólidos (09/12/2026)
+- **iqr** – Qualidade do aterro que recebe o lixo (IQR 2025) e **rsupc** – lixo urbano gerado por habitante (kg/hab./dia). Fonte: CETESB, Inventário Estadual de Resíduos Sólidos Urbanos no Estado de São Paulo 2025 (Série Relatórios), anexo "Enquadramento dos municípios... quanto às condições ambientais dos aterros de destino de resíduos urbanos – IQR de 2024 a 2025". PDF baixado no computador da pessoa em 09/12/2026 (o site da CETESB bloqueia o servidor); tabela extraída com pdftotext -layout. Conferência: 613 municípios adequados (IQR > 7,0), 25 inadequados e 7 que enviam o lixo para outros estados, exatamente os totais do relatório. rsupc = t/dia da CETESB × 1.000 ÷ população do Censo 2022. Valor estadual do IQR = média ponderada pelas t/dia (9,2). Dados extraídos em /mnt/project-files/atlas-sp/iqr_limpo.json (inclui IQR 2024 e o aterro de destino).

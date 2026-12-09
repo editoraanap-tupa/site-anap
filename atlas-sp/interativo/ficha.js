@@ -15,7 +15,7 @@
   // temas da ficha (indicadores ausentes do catálogo são ignorados; "area" é a área territorial)
   const TEMAS = [
     { t: 'População e território', ids: ['pop', 'dens', 'area', 'var', 'purb', 'mor', 'ido', 'ppa', 'regic'] },
-    { t: 'Saneamento e serviços', ids: ['agu', 'esg', 'ade', 'lix', 'ban', 'sies1', 'sies7', 'acubs'] },
+    { t: 'Saneamento e serviços', ids: ['agu', 'esg', 'ade', 'lix', 'iqr', 'rsupc', 'ban', 'sies1', 'sies7', 'acubs'] },
     { t: 'Renda e educação', ids: ['rme', 'rmd', 'alf', 'des'] },
     { t: 'Saúde', ids: ['saubs', 'saleit', 'dub', 'dho', 'sadrsai', 'saresp', 'sadeng'] },
     { t: 'Ambiente e clima', ids: ['amveg', 'amvvar', 'amfoc', 'cveg', 'tst', 'uvilha', 'ina', 'erv', 'app'] },
