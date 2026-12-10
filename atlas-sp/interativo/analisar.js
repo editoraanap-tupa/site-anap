@@ -29,7 +29,7 @@
 
   function barrasH(dados, o = {}) {
     const W = 620, lh = o.lh || 22, pad = 190, H = dados.length * lh + 28; const max = o.max != null ? o.max : Math.max(...dados.map((d) => d.v), 0) || 1; const min = Math.min(0, ...dados.map((d) => d.v));
-    const x = (val) => pad + (val - min) / (max - min || 1) * (W - pad - 70);
+    const x = (val) => pad + (val - min) / (max - min || 1) * (W - pad - 125);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || '')}">`;
     dados.forEach((d, k) => { const y = 8 + k * lh; s += `<text x="${pad - 8}" y="${y + lh * 0.62}" text-anchor="end" font-size="12" fill="#14231b">${esc(d.n.length > 30 ? d.n.slice(0, 29) + '…' : d.n)}</text><rect x="${x(Math.min(0, d.v))}" y="${y + 3}" width="${Math.max(1, Math.abs(x(d.v) - x(0)))}" height="${lh - 7}" rx="2" fill="${d.cor || o.cor || '#17603f'}"/><text x="${x(Math.max(0, d.v)) + 5}" y="${y + lh * 0.62}" font-size="11.5" fill="#33413a" font-family="IBM Plex Mono,monospace">${esc(d.t != null ? d.t : NF(d.v, o.casas != null ? o.casas : 1))}</text>`; });
     if (o.ref != null) { const xr = x(o.ref); s += `<line x1="${xr}" x2="${xr}" y1="4" y2="${H - 18}" stroke="#a8781c" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${xr}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#a8781c">${esc(o.refT || '')}</text>`; }
@@ -93,28 +93,93 @@
   }
   function rank(rows, id, n, asc) { return rows.filter((m) => v(m, id) != null).sort((a, b) => asc ? v(a, id) - v(b, id) : v(b, id) - v(a, id)).slice(0, n); }
   function corSent(id) { const i = IND[id]; return i && i.sentido === 'pior_maior' ? '#c62828' : i && i.sentido === 'melhor_maior' ? '#17603f' : '#2a6aa6'; }
+  // ---------------------------------------------------------------- estatística descritiva e textos automáticos
+  const todoEstado = (rows) => rows.length === A.MUN.length;
+  // valor do recorte: no estado inteiro, o valor oficial do catálogo; em recortes, média ponderada (ou soma)
+  function recVal(rows, id) { const E = A.CAT && A.CAT.estado; if (todoEstado(rows) && E && isNum(E[id])) return E[id]; return A.wavg(rows, id); }
+  const ehSoma = (id) => IND[id] && (IND[id].pond === 'soma' || IND[id].peso === 'soma');
+  const fx = (id, x) => fmtV(IND[id], x);
+  const fxs = (id, x) => fmtV(IND[id], x, false);
+  const SEMUN = /^(nota|pontos|índice|instrumentos)/;
+  const fxv = (id, x) => { const i = IND[id]; return i && SEMUN.test(i.unidade || '') ? fxs(id, x) : fx(id, x); };
+  const fxc = (id, x) => { const i = IND[id]; return i && /^(%|R\$)/.test(i.unidade || '') ? fx(id, x) : fxs(id, x); };
+  const lc = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+  function qt(s, f) { if (!s.length) return null; const p = (s.length - 1) * f, a = Math.floor(p), b = Math.ceil(p); return s[a] + (s[b] - s[a]) * (p - a); }
+  function est(rows, id) {
+    const xs = rows.filter((m) => v(m, id) != null).map((m) => ({ m, x: v(m, id) })); if (!xs.length) return null;
+    const s = xs.map((o) => o.x).sort((a, b) => a - b); const lo = xs.reduce((a, b) => (b.x < a.x ? b : a)), hi = xs.reduce((a, b) => (b.x > a.x ? b : a));
+    const mean = s.reduce((a, b) => a + b, 0) / s.length; const sd = Math.sqrt(s.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, s.length - 1));
+    const soma = s.reduce((a, b) => a + b, 0); const top5 = s.slice(-5).reduce((a, b) => a + b, 0); const zeros = s.filter((x) => x === 0).length;
+    return { n: s.length, nt: rows.length, rec: recVal(rows, id), med: qt(s, 0.5), p10: qt(s, 0.1), p25: qt(s, 0.25), p75: qt(s, 0.75), p90: qt(s, 0.9), lo, hi, nlo: xs.filter((o) => o.x === lo.x).length, nhi: xs.filter((o) => o.x === hi.x).length, mean, sd, cv: mean ? (100 * sd) / Math.abs(mean) : null, soma, top5: soma ? (100 * top5) / soma : null, zeros };
+  }
+  // posição do município no estado (1 = maior valor)
+  function posEstado(m, id) { const x = v(m, id); if (x == null) return null; let p = 1, n = 0; for (const o of A.MUN) { const y = v(o, id); if (y == null) continue; n++; if (y > x) p++; } return [p, n]; }
+  const nomeM = (o, k) => `${esc(o.m.n)}${k > 1 ? ` e mais ${k - 1} município${k > 2 ? 's' : ''}` : ''}`;
+  // frase-resumo de um indicador, com números exatos
+  function frase(rows, id) {
+    const i = IND[id]; const s = est(rows, id); if (!i || !s) return '';
+    const nm = `<b>${esc(i.nome)}</b>${String(i.nome).includes(i.ano) ? '' : ` (${esc(i.ano)})`}`; const sd = s.nt - s.n ? ` ${s.nt - s.n} município${s.nt - s.n > 1 ? 's' : ''} sem dado.` : '';
+    if (ehSoma(id)) {
+      const comp = s.zeros ? ` ${s.zeros} de ${s.n} municípios têm zero.` : '';
+      return `${nm}: total de ${fxv(id, s.soma)} ${emRec().replace(/^N/, 'n').replace(/^E/, 'e')}. O maior valor é o de ${esc(s.hi.m.n)} (${fxs(id, s.hi.x)}), e os 5 maiores municípios somam ${NF(s.top5, 1)}% do total. A mediana municipal é ${fxs(id, s.med)}.${comp}${sd}`;
+    }
+    const pior = i.sentido === 'pior_maior' ? 'hi' : i.sentido === 'melhor_maior' ? 'lo' : null; const bom = pior === 'hi' ? 'lo' : 'hi';
+    const ext = pior ? `O pior resultado é o de ${nomeM(s[pior], pior === 'hi' ? s.nhi : s.nlo)} (${fxc(id, s[pior].x)}) e o melhor, o de ${nomeM(s[bom], bom === 'hi' ? s.nhi : s.nlo)} (${fxc(id, s[bom].x)}).` : `Vai de ${fxc(id, s.lo.x)} (${nomeM(s.lo, s.nlo)}) a ${fxc(id, s.hi.x)} (${nomeM(s.hi, s.nhi)}).`;
+    const dez = pior === 'hi' && s.p90 < s.hi.x && s.p90 > s.lo.x ? ` Os 10% piores municípios passam de ${fxc(id, s.p90)}.` : pior === 'lo' && s.p10 > s.lo.x ? ` Os 10% piores municípios ficam abaixo de ${fxc(id, s.p10)}.` : '';
+    return `${nm}: ${fxv(id, s.rec)} ${todoEstado(rows) ? 'no estado' : 'no recorte (média ponderada)'}; mediana dos ${s.n} municípios de ${fxc(id, s.med)}, com metade deles entre ${fxs(id, s.p25)} e ${fxc(id, s.p75)}. ${ext}${dez}${sd}`;
+  }
+  function constatacoes(itens) { const l = itens.filter(Boolean).map((x) => x.replace(/\.\./g, '.')); if (!l.length) return ''; return `<div class="an-const"><h3>O que os dados mostram</h3><ol>${l.map((x) => `<li>${x}</li>`).join('')}</ol><p class="peq">Textos gerados a partir dos dados do recorte escolhido; mudam quando o recorte muda.</p></div>`; }
+  // quadro estatístico
+  function quadro(rows, ids, tit) {
+    ids = ids.filter(temInd); if (!ids.length) return '';
+    const lin = ids.map((id) => { const s = est(rows, id); const i = IND[id]; if (!s) return null; return [`${esc(i.nome)}<br><span class="peq">${esc(i.unidade || '')} · ${esc(i.ano)}</span>`, `<b>${fxs(id, ehSoma(id) ? s.soma : s.rec)}</b>${ehSoma(id) ? '<br><span class="peq">total</span>' : ''}`, fxs(id, s.med), `${fxs(id, s.p10)} – ${fxs(id, s.p90)}`, `${fxs(id, s.lo.x)}<br><span class="peq">${nomeM(s.lo, s.nlo)}</span>`, `${fxs(id, s.hi.x)}<br><span class="peq">${nomeM(s.hi, s.nhi)}</span>`, s.cv != null ? NF(s.cv, 0) + '%' : '—', `${s.n}/${s.nt}`]; }).filter(Boolean);
+    return figura(tit || `Quadro estatístico (${esc(nomeRec())})`, tabela([{ t: 'Indicador' }, { t: todoEstado(rows) ? 'Estado' : 'Recorte', num: 1 }, { t: 'Mediana dos municípios', num: 1 }, { t: 'P10 – P90', num: 1 }, { t: 'Mínimo', num: 1 }, { t: 'Máximo', num: 1 }, { t: 'Coef. de variação', num: 1 }, { t: 'Municípios com dado', num: 1 }], lin, { h: 560 }), `Estado: valor oficial da fonte ou calculado com numerador e denominador estaduais. Recortes: média ponderada (população, domicílios ou área, conforme o indicador) ou soma. Mediana, percentis (P10 = valor abaixo do qual estão 10% dos municípios) e coeficiente de variação (desvio-padrão ÷ média) tratam cada município como uma unidade, sem ponderação.`);
+  }
+  // ranking com posição no estado
+  function ranking(rows, id, n, tit) {
+    const i = IND[id]; if (!i) return ''; n = n || 10; const pm = ehSoma(id) ? 0 : estado.popMin || 0; const ok = rows.filter((m) => v(m, id) != null && (m.d.p || 0) >= pm); if (ok.length < 4) return '';
+    const desc = ok.slice().sort((a, b) => v(b, id) - v(a, id)); const pior = i.sentido === 'melhor_maior' ? desc.slice().reverse() : desc;
+    const linha = (m) => { const p = posEstado(m, id); return [esc(m.n), esc(m.d.nm_rgint || ''), fx(id, v(m, id)), NF(m.d.p, 0), p ? `${p[0]}º de ${p[1]}` : '—']; };
+    const cols = [{ t: 'Município' }, { t: 'Região intermediária' }, { t: esc(i.unidade || 'valor'), num: 1 }, { t: 'População 2022', num: 1 }, { t: 'Posição no estado (1º = maior)', num: 1 }];
+    const rotA = i.sentido === 'neutro' ? 'Maiores valores' : 'Situação mais crítica', rotB = i.sentido === 'neutro' ? 'Menores valores' : 'Melhor situação';
+    const a = pior.slice(0, n), b = pior.slice(-n).reverse();
+    return figura((tit || `${esc(i.nome)}, ${esc(i.ano)}: extremos (${esc(nomeRec())})`) + (pm ? ` · só municípios com ${NF(pm, 0)} hab. ou mais` : ''), `<div class="an-dupla"><div><h4>${rotA}</h4>${tabela(cols, a.map(linha), { h: 999 })}</div><div><h4>${rotB}</h4>${tabela(cols, b.map(linha), { h: 999 })}</div></div>`, `${esc(i.fonte)}.`);
+  }
+  // correlação (Pearson ponderada pela população e Spearman sem ponderação)
+  function correl(pts) {
+    let sw = 0, sx = 0, sy = 0; pts.forEach((p) => { const w = p.w || 1; sw += w; sx += w * p.x; sy += w * p.y; }); const mx = sx / sw, my = sy / sw;
+    let cxy = 0, cxx = 0, cyy = 0; pts.forEach((p) => { const w = p.w || 1; cxy += w * (p.x - mx) * (p.y - my); cxx += w * (p.x - mx) ** 2; cyy += w * (p.y - my) ** 2; });
+    const r = cxy / Math.sqrt(cxx * cyy);
+    const rk = (arr) => { const o = arr.map((x, k) => [x, k]).sort((a, b) => a[0] - b[0]); const R = new Array(arr.length); for (let k = 0; k < o.length;) { let j = k; while (j + 1 < o.length && o[j + 1][0] === o[k][0]) j++; for (let t = k; t <= j; t++) R[o[t][1]] = (k + j) / 2 + 1; k = j + 1; } return R; };
+    const rx = rk(pts.map((p) => p.x)), ry = rk(pts.map((p) => p.y)); const n = pts.length; const m = (n + 1) / 2; let a = 0, b = 0, c = 0; for (let k = 0; k < n; k++) { a += (rx[k] - m) * (ry[k] - m); b += (rx[k] - m) ** 2; c += (ry[k] - m) ** 2; }
+    const rho = a / Math.sqrt(b * c); return { r, rho, n };
+  }
+  function forca(x) { const a = Math.abs(x); return a < 0.1 ? 'praticamente nula' : a < 0.3 ? 'fraca' : a < 0.5 ? 'moderada' : a < 0.7 ? 'forte' : 'muito forte'; }
+  function txtCorr(c, nx, ny) { if (!isFinite(c.r)) return ''; return `Correlação de Pearson ponderada pela população: r = ${NF(c.r, 2)} (r² = ${NF(c.r * c.r, 2)}); Spearman: ρ = ${NF(c.rho, 2)}; n = ${c.n} municípios. Associação ${forca(c.rho)} e ${c.rho >= 0 ? 'positiva' : 'negativa'} entre ${nx} e ${ny}. Correlação não implica causalidade.`; }
+  function figDisp(rows, idx, idy, tit) {
+    if (!temInd(idx) || !temInd(idy)) return ''; const pts = rows.filter((m) => v(m, idx) != null && v(m, idy) != null).map((m) => ({ x: v(m, idx), y: v(m, idy), w: m.d.p, n: m.n })); if (pts.length < 8) return '';
+    const ix = IND[idx], iy = IND[idy]; const c = correl(pts);
+    return figura(tit || `${esc(ix.nome)} (${esc(ix.ano)}) e ${esc(lc(iy.nome))} (${esc(iy.ano)})`, dispersao(pts, { tx: `${ix.nome} (${un(ix)})`, ty: `${iy.nome} (${un(iy)})`, cx: ix.casas > 1 ? 1 : ix.casas, cy: iy.casas > 1 ? 1 : iy.casas, aria: 'Gráfico de dispersão' }), `${txtCorr(c, lc(ix.nome), lc(iy.nome))} Círculos proporcionais à população; reta de tendência ponderada. Fontes: ${esc(ix.fonte)}; ${esc(iy.fonte)}.`);
+  }
+  // tabela por região intermediária, com a maior e a menor região de cada coluna
+  function tabRegiao(rows, ids, tit, fonte) {
+    ids = ids.filter(temInd); const regs = porRegiao(rows, ids); if (regs.length < 2) return '';
+    const ext = Object.fromEntries(ids.map((id) => { const xs = regs.map((r) => r.v[id]).filter(isNum); return [id, [Math.min(...xs), Math.max(...xs)]]; }));
+    const cel = (id, x) => { if (!isNum(x)) return '—'; const s = NF(x, IND[id].casas); return x === ext[id][1] ? `<b class="an-max">${s}</b>` : x === ext[id][0] ? `<b class="an-min">${s}</b>` : s; };
+    const lin = regs.map((r) => [esc(r.n), NF(r.pop, 0), ...ids.map((id) => cel(id, r.v[id]))]);
+    const tot = [`<b>${esc(nomeRec())}</b>`, `<b>${NF(popT(rows), 0)}</b>`, ...ids.map((id) => `<b>${NF(recVal(rows, id), IND[id].casas)}</b>`)]; tot._cls = 'tot'; lin.push(tot);
+    return figura(tit || `Por região intermediária (${esc(nomeRec())})`, tabela([{ t: 'Região intermediária' }, { t: 'População 2022', num: 1 }, ...ids.map((id) => ({ t: `${esc(IND[id].nome)}<br><span class="peq">${esc(un(IND[id]))}, ${esc(IND[id].ano)}</span>`, num: 1 }))], lin), (fonte || '') + ' Em verde, o maior valor da coluna; em vermelho, o menor. Regiões: média ponderada (ou soma, nos totais) dos municípios; última linha: valor do recorte.');
+  }
+  function refs(lista) { return `<div class="an-refs"><h3>Referências</h3><ul>${lista.map((r) => `<li>${r}</li>`).join('')}</ul></div>`; }
+  // municípios e população que cumprem uma condição
+  function conta(rows, id, f) { const ms = rows.filter((m) => v(m, id) != null && f(v(m, id))); return { n: ms.length, pop: ms.reduce((a, m) => a + (m.d.p || 0), 0), ms }; }
+  const popT = (rows) => rows.reduce((a, m) => a + (m.d.p || 0), 0);
+  const pctPop = (rows, c) => NF((100 * c.pop) / popT(rows), 1) + '%';
+  // blocos assíncronos (camadas de pontos)
+  const ASYNC = []; const CACHE = {};
+  function bloco(fn) { const k = 'as' + ASYNC.length; ASYNC.push([k, fn]); return `<div data-async="${k}" class="an-async"><p class="peq">Carregando os pontos de monitoramento…</p></div>`; }
+  async function camada(id) { if (!CACHE[id]) CACHE[id] = fetch(`data/camadas/${id}.json`).then((r) => r.json()).then((d) => (d.features || d).map((f) => f.properties || f)); return CACHE[id]; }
 
-  // ---------------------------------------------------------------- páginas
-  const PG = {};
-  PG.evolucao = (rows) => {
-    const S = A.SERIES; const pop = rows.reduce((a, m) => a + (m.d.p || 0), 0); const p10 = rows.reduce((a, m) => a + (m.d.p10 || 0), 0);
-    const perd = rows.filter((m) => m.d.p10 && m.d.p < m.d.p10).length;
-    let h = `<div class="an-kpis">${kpi('População residente, 2022', NF(pop, 0), 'IBGE, Censo 2022', '#234a9c')}${p10 ? kpi('Variação 2010–2022', `${pop >= p10 ? '+' : ''}${NF((pop / p10 - 1) * 100, 1)}%`, `${perd} municípios perderam população`, '#234a9c') : kpi('Municípios', NF(rows.length, 0), nomeRec(), '#234a9c')}${kpiInd('ido', rows, '#6a1b9a')}${kpiInd('cri', rows, '#00838f')}${kpiInd('ppa', rows, '#8d6e00')}${kpiInd('mor', rows, '#37474f')}</div>`;
-    h += `<div class="an-grade">${blocoMapa(p10 && IND.var ? 'var' : 'ido')}`;
-    // série histórica estadual (se houver)
-    const serie = serieEstado(S, rows);
-    if (serie.length > 1) h += figura(`População residente por censo, ${serie[0].n}–${serie[serie.length - 1].n} (${esc(nomeRec())})`, colunas(serie.map((d) => ({ n: d.n, v: d.v / 1e6, t: NF(d.v / 1e6, 2), cor: d.est ? '#9fb3d9' : '#234a9c' })), { titY: 'milhões de habitantes', casasEixo: 0, cor: '#234a9c' }), 'IBGE, Censos Demográficos 1991, 2000, 2010 (SIDRA 202) e 2022 (SIDRA 4714); estimativas da população 2024 e 2025 (SIDRA 6579), em azul-claro, não são diretamente comparáveis aos censos. Municípios instalados depois de 1991 ou 2000 não têm valor nesses anos.');
-    const pir = piramide(S, rows); if (pir) h += pir;
-    const cor = somaSerie(S, rows, 'cor'); if (cor && S.cor) { const nomes = { branca: 'Branca', preta: 'Preta', amarela: 'Amarela', parda: 'Parda', indigena: 'Indígena' }; const tot = cor[0]; const d = S.cor.map((k, j) => [k, cor[j]]).filter((x) => nomes[x[0]] && isNum(x[1])).map(([k, val]) => ({ n: nomes[k], v: val / tot * 100, t: NF(val / tot * 100, 1) + '%' })); h += figura(`População por cor ou raça, 2022 (${esc(nomeRec())})`, barrasH(d, { cor: '#6a1b9a', max: 100, aria: 'População por cor ou raça' }), 'IBGE, Censo 2022, SIDRA tabela 9605. Percentual da população residente.'); }
-    const top = rank(rows, 'p', 15).map((m) => ({ n: m.n, v: m.d.p / 1000, t: NF(m.d.p, 0) }));
-    h += figura(`Municípios mais populosos, 2022 (${esc(nomeRec())})`, barrasH(top, { cor: '#234a9c', aria: 'População dos municípios mais populosos' }), 'IBGE, Censo 2022.');
-    const regs = porRegiao(rows, ['ido', 'cri', 'ppa']);
-    h += figura(`Estrutura da população por região intermediária, 2022`, tabela([{ t: 'Região intermediária' }, { t: 'População', num: 1 }, { t: '% 60+', num: 1 }, { t: '% 0–9', num: 1 }, { t: '% pretos e pardos', num: 1 }], regs.map((r) => [esc(r.n), NF(r.pop, 0), NF(r.v.ido, 1), NF(r.v.cri, 1), NF(r.v.ppa, 1)])), 'IBGE, Censo 2022. Percentuais: média ponderada pela população dos setores.');
-    h += '</div>';
-    h += `<div class="nota-met"><b>Metodologia e lacunas.</b> A população de 2022 é a soma dos setores, igual à tabela 4714 do SIDRA (44.411.238 habitantes no estado). A variação entre censos só é calculada por município, porque os setores mudaram entre 2010 e 2022. ${serie.length > 1 ? '' : 'A série histórica 1991–2022 e a pirâmide etária por município entram quando a tabela de séries estiver publicada no atlas. '}Sexo é a variável do Censo e não mede identidade de gênero.</div>`;
-    return h;
-  };
-  // séries por município: S.m[cod].pop alinhada com S.anos_pop; "35" = Estado
   function somaSerie(S, rows, chave) {
     if (!S || !S.m) return null; const todos = rows.length === A.MUN.length;
     if (todos && S.m['35'] && S.m['35'][chave]) return S.m['35'][chave];
@@ -139,83 +204,332 @@
     return figura(`Pirâmide etária, 2022 (${esc(nomeRec())})`, s, 'IBGE, Censo 2022, SIDRA tabela 9514. Sexo é a variável do Censo e não mede identidade de gênero.');
   }
 
+  // ---------------------------------------------------------------- referências (ABNT NBR 6023:2018)
+  const AC = 'Acesso em: 9 dez. 2026.';
+  const R = {
+    censo: `IBGE. <i>Censo Demográfico 2022</i>: agregados por setores censitários e resultados do universo. Rio de Janeiro: IBGE, 2023-2025. Disponível em: https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html. ${AC}`,
+    sidra: (t) => `IBGE. <i>Sistema IBGE de Recuperação Automática – SIDRA</i>: Censo Demográfico 2022, tabela${t.includes(',') ? 's' : ''} ${t}. Rio de Janeiro: IBGE, 2025. Disponível em: https://sidra.ibge.gov.br. ${AC}`,
+    cnefe: `IBGE. <i>Cadastro Nacional de Endereços para Fins Estatísticos – CNEFE</i>: Censo 2022. Rio de Janeiro: IBGE, 2024. Disponível em: https://www.ibge.gov.br/estatisticas/sociais/populacao/38734-cadastro-nacional-de-enderecos-para-fins-estatisticos.html. ${AC}`,
+    malha: `IBGE. <i>Malha municipal digital do Brasil 2022</i>. Rio de Janeiro: IBGE, 2023. ${AC}`,
+    sinisa: `BRASIL. Ministério das Cidades. <i>Sistema Nacional de Informações em Saneamento Básico – SINISA</i>: ano de referência 2024. Brasília, DF: MCID, 2025. Disponível em: https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa. ${AC}`,
+    marco: `BRASIL. Lei nº 14.026, de 15 de julho de 2020. Atualiza o marco legal do saneamento básico. <i>Diário Oficial da União</i>: Brasília, DF, 16 jul. 2020.`,
+    plansab: `BRASIL. Ministério das Cidades. <i>Plano Nacional de Saneamento Básico – Plansab</i>. Brasília, DF: MCID, 2013 (revisão de 2019).`,
+    funasa: `FUNDAÇÃO NACIONAL DE SAÚDE (Brasil). <i>Impactos na saúde e no Sistema Único de Saúde decorrentes de agravos relacionados a um saneamento ambiental inadequado</i>. Brasília, DF: Funasa, 2010.`,
+    sih: `BRASIL. Ministério da Saúde. DATASUS. <i>Sistema de Informações Hospitalares do SUS – SIH/SUS</i> (TabNet), 2023-2025. Disponível em: https://datasus.saude.gov.br/informacoes-de-saude-tabnet/. ${AC}`,
+    sinan: `BRASIL. Ministério da Saúde. DATASUS. <i>Sistema de Informação de Agravos de Notificação – SINAN</i>: dengue, 2023-2025 (TabNet). ${AC}`,
+    cnes: `BRASIL. Ministério da Saúde. DATASUS. <i>Cadastro Nacional de Estabelecimentos de Saúde – CNES</i>, competência out. 2026 (TabNet). ${AC}`,
+    iqr: `COMPANHIA AMBIENTAL DO ESTADO DE SÃO PAULO (CETESB). <i>Inventário estadual de resíduos sólidos urbanos 2025</i>. São Paulo: CETESB, 2026. Disponível em: https://cetesb.sp.gov.br/residuossolidos/publicacoes-e-relatorios/. ${AC}`,
+    iqa: `COMPANHIA AMBIENTAL DO ESTADO DE SÃO PAULO (CETESB). <i>Qualidade das águas interiores no estado de São Paulo 2023</i>: Apêndice M – índices de qualidade 2018-2023. São Paulo: CETESB, 2024; e dados de monitoramento da Rede Básica de 2024 (Infoáguas). Disponível em: https://cetesb.sp.gov.br/aguas-interiores/. ${AC}`,
+    ar: `COMPANHIA AMBIENTAL DO ESTADO DE SÃO PAULO (CETESB). <i>Qualidade do ar no estado de São Paulo 2025</i>: Apêndice 4. São Paulo: CETESB, 2026. Disponível em: https://cetesb.sp.gov.br/ar/publicacoes-relatorios/. ${AC}`,
+    dec: `SÃO PAULO (Estado). Decreto nº 59.113, de 23 de abril de 2013. Estabelece novos padrões de qualidade do ar. <i>Diário Oficial do Estado</i>: São Paulo, 24 abr. 2013.`,
+    ac: `COMPANHIA AMBIENTAL DO ESTADO DE SÃO PAULO (CETESB). <i>Cadastro de áreas contaminadas e reabilitadas no estado de São Paulo</i> (SIGAM/Semil). São Paulo: CETESB, 2026. Consulta em 9 dez. 2026.`,
+    va: `SÃO PAULO (Estado). Secretaria de Meio Ambiente, Infraestrutura e Logística. <i>Programa Município VerdeAzul</i>: resultados dos ciclos 2024-2025 e 2025-2026. São Paulo: Semil, 2026. ${AC}`,
+    munic: `IBGE. <i>Pesquisa de Informações Básicas Municipais – MUNIC 2020 e 2023</i>. Rio de Janeiro: IBGE, 2021 e 2024. Disponível em: https://www.ibge.gov.br/estatisticas/sociais/saude/10586-pesquisa-de-informacoes-basicas-municipais.html. ${AC}`,
+    sgb: `SERVIÇO GEOLÓGICO DO BRASIL (SGB). <i>Setorização de áreas de risco geológico</i>: estado de São Paulo, 2012-2026. Brasília, DF: SGB, 2026. Disponível em: https://geoservicos.sgb.gov.br. ${AC}`,
+    atlasd: `BRASIL. Ministério da Integração e do Desenvolvimento Regional; UNIVERSIDADE FEDERAL DE SANTA CATARINA. Centro de Estudos e Pesquisas em Engenharia e Defesa Civil. <i>Atlas Digital de Desastres no Brasil</i>. Versão 1.1. Brasília, DF: MIDR, 2026. Disponível em: https://atlasdigital.mdr.gov.br. ${AC}`,
+    s2id: `BRASIL. Ministério da Integração e do Desenvolvimento Regional. <i>Sistema Integrado de Informações sobre Desastres – S2iD</i>: reconhecimentos federais 2013-2025. Brasília, DF: MIDR, 2026. Disponível em: https://s2id.mi.gov.br. ${AC}`,
+    seeg: `OBSERVATÓRIO DO CLIMA. <i>Sistema de Estimativas de Emissões e Remoções de Gases de Efeito Estufa – SEEG</i>: coleção 14.0, dados municipais. São Paulo: Observatório do Clima, 2026. Disponível em: https://seeg.eco.br. ${AC}`,
+    mapb: `PROJETO MAPBIOMAS. <i>Coleção 11 da série anual de mapas de cobertura e uso da terra do Brasil</i>. 2026. Disponível em: https://brasil.mapbiomas.org. ${AC}`,
+    inpe: `INSTITUTO NACIONAL DE PESQUISAS ESPACIAIS (INPE). <i>Programa Queimadas</i>: focos de queimadas, satélite de referência, 2020-2025. São José dos Campos: INPE, 2026. Disponível em: https://terrabrasilis.dpi.inpe.br/queimadas/. ${AC}`,
+    landsat: `U.S. GEOLOGICAL SURVEY. <i>Landsat 8-9 Collection 2 Level-2 Surface Temperature</i>. Sioux Falls: USGS EROS, 2026. ${AC}`,
+    ideb: `INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). <i>Índice de Desenvolvimento da Educação Básica – IDEB 2023</i>: resultados por município. Brasília, DF: INEP, 2024. ${AC}`,
+    indic: `INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). <i>Indicadores educacionais 2024</i>: taxas de distorção idade-série e de rendimento escolar. Brasília, DF: INEP, 2025. ${AC}`,
+    sinopse: `INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). <i>Sinopse estatística da educação básica 2025</i>. Brasília, DF: INEP, 2026. Disponível em: https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/sinopses-estatisticas. ${AC}`,
+    sup: `INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). <i>Microdados do Censo da Educação Superior 2024</i>. Brasília, DF: INEP, 2025. Disponível em: https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados. ${AC}`,
+    pne: `BRASIL. Lei nº 13.005, de 25 de junho de 2014. Aprova o Plano Nacional de Educação – PNE. <i>Diário Oficial da União</i>: Brasília, DF, 26 jun. 2014.`,
+    bf: `BRASIL. Controladoria-Geral da União. <i>Portal da Transparência</i>: Novo Bolsa Família, pagamentos de outubro de 2026. Brasília, DF: CGU, 2026. Disponível em: https://portaldatransparencia.gov.br/download-de-dados/novo-bolsa-familia. ${AC}`,
+    rais: `BRASIL. Ministério do Trabalho e Emprego. Programa de Disseminação das Estatísticas do Trabalho. <i>Relação Anual de Informações Sociais – RAIS</i>: microdados de estabelecimentos (versão de 18 maio 2026). Brasília, DF: MTE, 2026. ${AC}`,
+    caged: `BRASIL. Ministério do Trabalho e Emprego. Programa de Disseminação das Estatísticas do Trabalho. <i>Novo Cadastro Geral de Empregados e Desempregados – Novo CAGED</i>: microdados de jan. 2025 a out. 2026. Brasília, DF: MTE, 2026. ${AC}`,
+    pib: `IBGE. <i>Produto Interno Bruto dos Municípios 2023</i> (SIDRA, tabela 5938). Rio de Janeiro: IBGE, 2025. ${AC}`,
+    agenda: `ORGANIZAÇÃO DAS NAÇÕES UNIDAS. <i>Transformando nosso mundo</i>: a Agenda 2030 para o Desenvolvimento Sustentável. Nova York: ONU, 2015.`
+  };
+  const met = (txt, ref) => `<div class="nota-met"><b>Metodologia, limitações e cuidados de leitura.</b> ${txt}</div>${ref ? refs(ref) : ''}`;
+  const kpis = (rows, lst) => `<div class="an-kpis">${lst.filter((x) => temInd(x[0])).map(([id, cor, nota]) => kpiInd(id, rows, cor, nota)).join('')}</div>`;
+
+  // ---------------------------------------------------------------- páginas
+  const PG = {};
+  PG.evolucao = (rows) => {
+    const S = A.SERIES; const pop = popT(rows); const p10 = rows.reduce((a, m) => a + (m.d.p10 || 0), 0);
+    const perd = rows.filter((m) => m.d.p10 && m.d.p < m.d.p10); const perdP = perd.reduce((a, m) => a + (m.d.p10 - m.d.p), 0);
+    const cres = rank(rows.filter((m) => m.d.p10), 'var', 5).map((m) => `${esc(m.n)} (${NF(v(m, 'var'), 1)}%)`).join(', ');
+    const qued = rank(rows.filter((m) => m.d.p10), 'var', 5, true).map((m) => `${esc(m.n)} (${NF(v(m, 'var'), 1)}%)`).join(', ');
+    const s1 = est(rows, 'ido');
+    let h = `<div class="an-kpis">${kpi('População residente, 2022', NF(pop, 0), 'IBGE, Censo 2022 (SIDRA 4714)', '#234a9c')}${p10 ? kpi('Variação 2010–2022', `${pop >= p10 ? '+' : ''}${NF((pop / p10 - 1) * 100, 2)}%`, `${NF(pop - p10, 0)} pessoas; ${perd.length} municípios perderam população`, '#234a9c') : ''}${kpiInd('ido', rows, '#6a1b9a')}${kpiInd('cri', rows, '#00838f')}${kpiInd('p017', rows, '#00838f')}${kpiInd('ppa', rows, '#8d6e00')}</div>`;
+    h += constatacoes([
+      p10 ? `Entre os Censos de 2010 e 2022, a população ${todoEstado(rows) ? 'do estado' : 'do recorte'} passou de ${NF(p10, 0)} para ${NF(pop, 0)} habitantes (${pop >= p10 ? '+' : ''}${NF((pop / p10 - 1) * 100, 2)}%, ou ${NF(((pop / p10) ** (1 / 12) - 1) * 100, 2)}% ao ano). ${perd.length} de ${rows.length} municípios perderam população, somando ${NF(perdP, 0)} moradores a menos.` : '',
+      p10 && cres ? `Maiores crescimentos: ${cres}. Maiores perdas: ${qued}.` : '',
+      s1 ? `O envelhecimento é desigual: as pessoas de 60 anos ou mais são ${fx('ido', s1.rec)} da população, mas passam de ${fx('ido', s1.p90)} em 10% dos municípios; o máximo é ${esc(s1.hi.m.n)}, com ${fx('ido', s1.hi.x)}. Municípios pequenos do oeste e do Vale do Ribeira tendem a ser os mais envelhecidos.` : '',
+      frase(rows, 'cri'), frase(rows, 'ppa'), frase(rows, 'mor')]);
+    h += `<div class="an-grade">${blocoMapa(p10 && IND.var ? 'var' : 'ido')}${blocoMapa('ido')}`;
+    const serie = serieEstado(S, rows);
+    if (serie.length > 1) h += figura(`População residente por censo, ${serie[0].n}–${serie[serie.length - 1].n} (${esc(nomeRec())})`, colunas(serie.map((d) => ({ n: d.n, v: d.v / 1e6, t: NF(d.v / 1e6, 2), cor: d.est ? '#9fb3d9' : '#234a9c' })), { titY: 'milhões de habitantes', casasEixo: 0, cor: '#234a9c' }), 'IBGE, Censos Demográficos 1991, 2000, 2010 (SIDRA 202) e 2022 (SIDRA 4714); estimativas da população 2024 e 2025 (SIDRA 6579), em azul-claro, não são diretamente comparáveis aos censos. Municípios instalados depois de 1991 ou 2000 não têm valor nesses anos.');
+    const pir = piramide(S, rows); if (pir) h += pir;
+    if (temInd('pc03')) { const fx2 = [['pc03', '0 a 3 anos'], ['pc45', '4 e 5 anos'], ['pc614', '6 a 14 anos'], ['pc1517', '15 a 17 anos'], ['pc1824', '18 a 24 anos']]; h += figura(`Crianças, adolescentes e jovens por faixa de idade escolar, 2022 (${esc(nomeRec())})`, colunas(fx2.map(([id, n]) => ({ n, v: rows.reduce((a, m) => a + (v(m, id) || 0), 0) / 1e3, t: NF(rows.reduce((a, m) => a + (v(m, id) || 0), 0), 0) })), { cor: '#00838f', titY: 'mil pessoas', casasEixo: 0 }), 'IBGE, Censo 2022, SIDRA 9514. Faixas que correspondem à creche, pré-escola, fundamental, médio e superior.'); }
+    const cor = somaSerie(S, rows, 'cor'); if (cor && S.cor) { const nomes = { branca: 'Branca', preta: 'Preta', amarela: 'Amarela', parda: 'Parda', indigena: 'Indígena' }; const tot = cor[0]; const d = S.cor.map((k, j) => [k, cor[j]]).filter((x) => nomes[x[0]] && isNum(x[1])).map(([k, val]) => ({ n: nomes[k], v: (val / tot) * 100, t: NF((val / tot) * 100, 2) + '% (' + NF(val, 0) + ')' })); h += figura(`População por cor ou raça, 2022 (${esc(nomeRec())})`, barrasH(d, { cor: '#6a1b9a', max: 100, aria: 'População por cor ou raça' }), 'IBGE, Censo 2022, SIDRA tabela 9605. Percentual e número de pessoas.'); }
+    h += ranking(rows, 'var', 10);
+    h += tabRegiao(rows, ['ido', 'cri', 'p017', 'ppa', 'mor', 'var'], null, 'IBGE, Censos 2010 e 2022.');
+    h += quadro(rows, ['var', 'ido', 'cri', 'p017', 'ppa', 'ind', 'qui', 'mor', 'purb', 'dens']);
+    h += '</div>';
+    h += met(`A população de 2022 é o total oficial da SIDRA 4714 (44.411.238 habitantes no estado), igual à soma dos setores. A variação 2010–2022 é calculada por município (SIDRA 202 e 4714), porque a malha de setores mudou entre os censos; a taxa anual é geométrica: (P2022/P2010)<sup>1/12</sup> − 1. Os percentuais por grupo de idade e cor ou raça vêm dos Agregados por Setores; recortes somam numeradores e denominadores. "Sexo" é a variável do Censo e não mede identidade de gênero. Em municípios pequenos, presídios, asilos e alojamentos podem alterar a estrutura etária.`, [R.censo, R.sidra('202, 4714, 6579, 9514 e 9605')]);
+    return h;
+  };
+
   PG.sanea = (rows) => {
-    let h = `<div class="an-kpis">${kpiInd('agu', rows, '#1f78b4')}${kpiInd('esg', rows, '#1f78b4')}${kpiInd('pre', rows, '#c62828')}${kpiInd('lix', rows, '#2e7d32')}${temInd('sies1') ? kpiInd('sies1', rows, '#0b5394') : ''}${temInd('sies7') ? kpiInd('sies7', rows, '#0b5394') : ''}</div>`;
-    const meta = rows.filter((m) => v(m, 'esg') != null && v(m, 'esg') >= 90).length;
-    h += `<p>${emRec()}, ${meta} de ${rows.length} municípios têm 90% ou mais dos domicílios ligados à rede de esgoto (Censo 2022), referência da meta de universalização do Marco Legal do Saneamento (Lei 14.026/2020) para 2033.</p>`;
-    h += `<div class="an-grade">${blocoMapa('esg')}`;
+    let h = kpis(rows, [['agu', '#1f78b4'], ['esg', '#1f78b4'], ['ade', '#1f78b4'], ['pre', '#c62828'], ['lix', '#2e7d32'], ['sies7', '#0b5394'], ['iqr', '#00796b']]);
+    const meta = conta(rows, 'esg', (x) => x >= 90), sem = conta(rows, 'sies7', (x) => x < 50), iqrI = conta(rows, 'iqr', (x) => x <= 7);
+    const sAgu = conta(rows, 'agu', (x) => x < 90);
+    const gap = rows.filter((m) => v(m, 'esg') != null && v(m, 'sies1') != null && Math.abs(v(m, 'esg') - v(m, 'sies1')) >= 20);
+    h += constatacoes([
+      `${meta.n} de ${rows.length} municípios (${pctPop(rows, meta)} da população) têm 90% ou mais dos domicílios ligados à rede de esgoto segundo o Censo 2022, a referência de cobertura do Marco Legal do Saneamento para 2033. Outros ${rows.length - meta.n} municípios, com ${NF(popT(rows) - meta.pop, 0)} habitantes, ainda estão abaixo dela.`,
+      frase(rows, 'esg'), frase(rows, 'pre'),
+      sAgu.n ? `Em ${sAgu.n} municípios menos de 90% dos domicílios recebem água da rede geral; nesses lugares predominam poço ou nascente na propriedade, comuns em áreas rurais.` : '',
+      temInd('sies7') ? `Tratamento: ${sem.n} municípios informaram ao SINISA que menos da metade dos domicílios tem esgoto coletado e tratado (2024). ${frase(rows, 'sies7')}` : '',
+      gap.length ? `Em ${gap.length} municípios a cobertura de esgoto do Censo (declarada pelo morador) e a do SINISA (declarada pelo prestador) diferem em 20 pontos ou mais, por exemplo ${gap.slice(0, 4).map((m) => `${esc(m.n)} (${NF(v(m, 'esg'), 1)}% × ${NF(v(m, 'sies1'), 1)}%)`).join(', ')}. Diferenças assim pedem conferência local.` : '',
+      temInd('iqr') ? `Resíduos: ${iqrI.n} municípios mandam o lixo para aterros com IQR até 7,0, faixa que a CETESB classifica como inadequada (IQR 2025). ${frase(rows, 'rsupc')}` : '']);
+    h += `<div class="an-grade">${blocoMapa('esg')}${blocoMapa(temInd('sies7') ? 'sies7' : 'pre')}`;
     const faixas = [[0, 50], [50, 70], [70, 80], [80, 90], [90, 95], [95, 101]]; const dist = faixas.map(([a, b]) => { const ms = rows.filter((m) => v(m, 'esg') != null && v(m, 'esg') >= a && v(m, 'esg') < b); return { n: b > 100 ? '95–100%' : `${a}–${b}%`, v: ms.length, t: String(ms.length), n2: NF(ms.reduce((s, m) => s + (m.d.p || 0), 0) / 1e6, 2) + ' mi hab.' }; });
     h += figura('Municípios por faixa de esgoto na rede, 2022', colunas(dist, { cor: '#1f78b4', casas: 0, titY: 'número de municípios' }), 'IBGE, Censo 2022. Abaixo de cada faixa, a população somada dos municípios.');
-    if (temInd('sadrsai')) { const pts = rows.filter((m) => v(m, 'esg') != null && v(m, 'sadrsai') != null).map((m) => ({ x: v(m, 'esg'), y: v(m, 'sadrsai'), w: m.d.p, n: m.n })); h += figura('Esgoto na rede (2022) e internações por DRSAI (média 2023–2025)', dispersao(pts, { tx: 'Esgoto na rede (geral, pluvial ou fossa ligada à rede) (% dos domicílios), 2022', ty: 'Internações DRSAI por 10 mil hab.', aria: 'Dispersão esgoto e DRSAI' }), 'IBGE, Censo 2022; DATASUS, SIH/SUS 2023–2025. Círculos proporcionais à população; reta de tendência ponderada pela população. Correlação não implica causalidade.'); }
-    const regs = porRegiao(rows, ['agu', 'esg', 'lix', 'sies1']);
-    h += figura('Saneamento por região intermediária, 2022 e 2024', tabela([{ t: 'Região intermediária' }, { t: 'População', num: 1 }, { t: 'Água rede (%) 2022', num: 1 }, { t: 'Esgoto rede (%) 2022', num: 1 }, { t: 'Lixo coletado (%) 2022', num: 1 }, { t: 'Rede de esgoto SINISA (%) 2024', num: 1 }], regs.map((r) => [esc(r.n), NF(r.pop, 0), NF(r.v.agu, 1), NF(r.v.esg, 1), NF(r.v.lix, 1), NF(r.v.sies1, 1)])), 'IBGE, Censo 2022 (média ponderada pelos domicílios); SINISA 2024 (ponderado pela população).');
-    const piores = rank(rows, 'esg', 15, true).map((m) => ({ n: m.n, v: v(m, 'esg'), cor: '#c62828' }));
-    h += figura(`Menor cobertura de esgoto na rede, 2022 (${esc(nomeRec())})`, barrasH(piores, { max: 100, ref: 90, refT: 'referência de 90%' }), 'IBGE, Censo 2022. Municípios com muitos domicílios rurais tendem a ter fossa séptica, considerada adequada pelo Plansab.');
-    h += '</div><div class="nota-met"><b>Metodologia e lacunas.</b> Água, esgoto e lixo são declarações do morador no Censo 2022 (percentual dos domicílios particulares ocupados). O SINISA traz o que os prestadores informam e pode diferir do Censo. A qualidade da água dos rios (IQA, CETESB) e as UGRHI não foram incorporadas porque o portal da CETESB bloqueou o acesso automatizado na data da coleta.</div>';
+    h += figDisp(rows, 'esg', 'sadrsai', 'Esgoto na rede (2022) e internações por DRSAI (média 2023–2025)');
+    h += figDisp(rows, 'esg', 'sies1', 'Esgoto na rede: Censo 2022 (morador) × SINISA 2024 (prestador)');
+    h += ranking(rows, 'esg', 10);
+    if (temInd('iqr')) h += ranking(rows, 'iqr', 10);
+    h += tabRegiao(rows, ['agu', 'esg', 'ade', 'pre', 'lix', 'sies1', 'sies7', 'iqr'], 'Saneamento por região intermediária, 2022 a 2025', 'IBGE, Censo 2022; SINISA 2024; CETESB, IQR 2025.');
+    h += quadro(rows, ['agu', 'agd', 'esg', 'ade', 'fos', 'pre', 'ban', 'lix', 'sies1', 'sies7', 'iqr', 'rsupc', 'mg_pmsb']);
+    h += '</div>';
+    h += met(`Água, esgoto, banheiro e lixo são declarações do morador no Censo 2022, em percentual dos domicílios particulares permanentes ocupados; recortes somam numeradores e denominadores dos setores. "Esgoto na rede" inclui rede geral, rede pluvial e fossa ligada à rede; "esgotamento adequado" segue o Plansab e soma a fossa séptica não ligada à rede. O SINISA (ano de referência 2024) reúne o que os prestadores e prefeituras informam e mede outra coisa: população atendida (IES0001) e domicílios com coleta e tratamento (IES0007). O IQR (0 a 10) é a nota que a CETESB dá ao aterro que recebe o lixo do município: até 7,0 inadequado, acima de 7,0 adequado. A qualidade da água dos rios está na página "Qualidade ambiental". A comparação Censo × SINISA é descritiva: as duas fontes podem estar certas e medir coisas diferentes.`, [R.censo, R.sinisa, R.iqr, R.plansab, R.marco]);
     return h;
   };
 
   PG.saude = (rows) => {
-    let h = `<div class="an-kpis">${['sadrsai', 'saresp', 'sadeng', 'saubs', 'saleit'].map((id, k) => temInd(id) ? kpiInd(id, rows, ['#c62828', '#8e24aa', '#ef6c00', '#17603f', '#1f78b4'][k]) : '').join('')}${temInd('dub') ? kpiInd('dub', rows, '#37474f', 'média ponderada pela população dos setores (linha reta)') : ''}</div>`;
+    let h = kpis(rows, [['sadrsai', '#c62828'], ['saresp', '#8e24aa'], ['sadeng', '#ef6c00'], ['acubs', '#17603f'], ['saubs', '#17603f'], ['saleit', '#1f78b4'], ['dub', '#37474f', 'média ponderada pela população (linha reta)']]);
+    const longe = conta(rows, 'acubs', (x) => x < 80); const semLeito = conta(rows, 'saleit', (x) => x === 0);
+    h += constatacoes([frase(rows, 'sadrsai'), frase(rows, 'sadeng'), frase(rows, 'saresp'),
+      temInd('acubs') ? `${longe.n} municípios têm menos de 80% da população a até 2 km de uma unidade básica de saúde (linha reta). ${frase(rows, 'acubs')}` : '',
+      temInd('saleit') ? `${semLeito.n} municípios (${NF(semLeito.pop, 0)} habitantes) não têm leito de internação do SUS no próprio território e dependem de hospitais de outros municípios. ${frase(rows, 'saleit')}` : '']);
     h += `<div class="an-grade">${blocoMapa(temInd('sadeng') ? 'sadeng' : 'dub')}${temInd('sadrsai') ? blocoMapa('sadrsai') : ''}`;
-    if (temInd('dub')) { const regs = porRegiao(rows, ['dub', 'dho']); h += figura('Distância média à unidade básica de saúde por região intermediária, 2022', barrasH(regs.map((r) => ({ n: r.n, v: r.v.dub, t: NF(r.v.dub, 2) + ' km' })), { cor: '#c62828' }), 'IBGE, CNEFE 2022; distância em linha reta do centro do setor, média ponderada pela população. Não segue o trajeto viário.'); }
-    if (temInd('sadeng')) h += figura(`Maior incidência de dengue, média 2023–2025 (${esc(nomeRec())})`, barrasH(rank(rows, 'sadeng', 15).map((m) => ({ n: m.n, v: v(m, 'sadeng'), t: NF(v(m, 'sadeng'), 0) })), { cor: '#ef6c00' }), 'Ministério da Saúde, SINAN; casos prováveis por 100 mil habitantes (população do Censo 2022). 2026 é parcial e não entra na média.');
-    if (temInd('saubs')) { const pts = rows.filter((m) => v(m, 'saubs') != null && v(m, 'sadrsai') != null).map((m) => ({ x: v(m, 'saubs'), y: v(m, 'sadrsai'), w: m.d.p, n: m.n })); h += figura('Unidades básicas por 10 mil hab. (out./2026) e internações por DRSAI (2023–2025)', dispersao(pts, { tx: 'Postos, UBS e USF por 10 mil hab., 2026', ty: 'DRSAI por 10 mil hab.', cx: 1, aria: 'Dispersão UBS e DRSAI' }), 'DATASUS, CNES e SIH/SUS. Círculos proporcionais à população.'); }
-    h += '</div><div class="nota-met"><b>Metodologia e lacunas.</b> Internações do SUS por município de residência (SIH/SUS), média anual 2023–2025 por 10 mil habitantes (dengue: casos prováveis por 100 mil); só o SUS é coberto, e municípios pequenos encaminham pacientes, o que torna as taxas instáveis. DRSAI segue a classificação da Funasa (2010). As distâncias a serviços foram calculadas com os estabelecimentos do CNEFE identificados pelo nome. A cobertura da Atenção Primária e a mortalidade (SIM) ainda não foram incorporadas.</div>';
+    h += figDisp(rows, 'saubs', 'sadrsai', 'Unidades básicas por 10 mil hab. (out./2026) e internações por DRSAI (2023–2025)');
+    h += figDisp(rows, 'rme', 'sadrsai', 'Renda média do responsável (2022) e internações por DRSAI (2023–2025)');
+    h += ranking(rows, 'sadeng', 10); h += ranking(rows, 'sadrsai', 10);
+    h += tabRegiao(rows, ['sadrsai', 'saresp', 'sadeng', 'acubs', 'saubs', 'saleit', 'dub', 'dho'], 'Saúde por região intermediária', 'DATASUS (SIH, SINAN, CNES); IBGE, Censo 2022 e CNEFE.');
+    h += quadro(rows, ['sadrsai', 'saresp', 'sadeng', 'acubs', 'saubs', 'saleit', 'dub', 'dho']);
+    h += '</div>';
+    h += met(`Internações do SUS por município de residência (SIH/SUS), média anual de 2023 a 2025 por 10 mil habitantes da população do Censo 2022. Só o SUS é coberto; quem usa plano de saúde não entra. DRSAI segue a classificação da Funasa (2010): diarreias, febres entéricas, hepatite A, dengue, leptospirose, esquistossomose, entre outras. Dengue: casos prováveis notificados no SINAN (exclui descartados), por 100 mil habitantes; 2026 é parcial e não entra na média. Em municípios com menos de 10 mil habitantes, poucos casos mudam muito a taxa: leia junto com o número absoluto. UBS, postos e USF: CNES, competência out./2026. Distâncias em linha reta do centro do setor censitário ao estabelecimento; não seguem o trajeto viário. Cobertura da Atenção Primária e mortalidade (SIM) ainda não foram incorporadas.`, [R.sih, R.sinan, R.cnes, R.funasa, R.cnefe]);
+    return h;
+  };
+
+  PG.educacao = (rows) => {
+    let h = kpis(rows, [['idai', '#6a1b9a'], ['idaf', '#6a1b9a'], ['idem', '#6a1b9a'], ['tf03', '#00838f'], ['tf1517', '#00838f'], ['alf', '#c62828'], ['gradMil', '#234a9c']]);
+    const cre = conta(rows, 'tf03', (x) => x >= 50), pre = conta(rows, 'tf45', (x) => x < 95), med = conta(rows, 'tf1517', (x) => x < 85);
+    const metaI = conta(rows, 'idai', (x) => x >= 6), metaF = conta(rows, 'idaf', (x) => x >= 5.5), metaM = conta(rows, 'idem', (x) => x >= 5.2);
+    h += constatacoes([
+      temInd('tf03') ? `Creche: ${fx('tf03', recVal(rows, 'tf03'))} das crianças de 0 a 3 anos frequentavam creche ou escola em 2022. ${cre.n} de ${rows.length} municípios atingiam a meta 1 do PNE (50%). ${frase(rows, 'mtCreC')}` : '',
+      temInd('tf45') ? `Pré-escola (obrigatória): ${fx('tf45', recVal(rows, 'tf45'))} das crianças de 4 e 5 anos frequentavam escola; em ${pre.n} municípios a taxa ficava abaixo de 95%, longe da universalização prevista para 2016.` : '',
+      temInd('tf1517') ? `Adolescentes de 15 a 17 anos: ${fx('tf1517', recVal(rows, 'tf1517'))} frequentavam escola em 2022; em ${med.n} municípios a taxa era menor que 85%. ${frase(rows, 'abEm')}` : '',
+      temInd('idai') ? `IDEB 2023 da rede pública: ${metaI.n} municípios alcançam 6,0 nos anos iniciais (referência nacional para 2021), ${metaF.n} alcançam 5,5 nos anos finais e ${metaM.n} alcançam 5,2 no ensino médio. ${frase(rows, 'idem')}` : '',
+      frase(rows, 'tdiEm'),
+      temInd('grad') ? (() => { const o = est(rows, 'supM'); return `Ensino superior: ${NF(rows.reduce((a, m) => a + (v(m, 'grad') || 0), 0), 0)} moradores cursavam graduação em 2022 (${fx('gradMil', recVal(rows, 'gradMil'))}). As ${NF(o.soma, 0)} matrículas em cursos presenciais de 2024 ficam em só ${o.n - o.zeros} municípios; ${esc(o.hi.m.n)} tem ${NF(o.hi.x, 0)} (${NF((100 * o.hi.x) / o.soma, 1)}%). ${frase(rows, 'gradMil')}`; })() : '',
+      frase(rows, 'alf')]);
+    h += `<div class="an-grade">${blocoMapa(temInd('tf03') ? 'tf03' : 'alf')}${blocoMapa(temInd('idem') ? 'idem' : 'alf')}`;
+    if (temInd('tf03')) { const fx2 = [['tf03', '0 a 3'], ['tf45', '4 e 5'], ['tf614', '6 a 14'], ['tf1517', '15 a 17'], ['tf1824', '18 a 24']]; h += figura(`Taxa bruta de frequência escolar por idade, 2022 (${esc(nomeRec())})`, colunas(fx2.map(([id, n]) => ({ n: n + ' anos', v: recVal(rows, id), t: NF(recVal(rows, id), 1) + '%' })), { cor: '#00838f', titY: '% da faixa de idade', casasEixo: 0 }), `IBGE, Censo 2022, SIDRA 10056. ${todoEstado(rows) ? 'Valores do estado publicados pelo IBGE.' : 'Recorte: média ponderada pela população total (aproximação).'}`); }
+    if (temInd('mtBas')) { const et = [['mtCre', 'Creche'], ['mtPre', 'Pré-escola'], ['mtEm', 'Ensino médio'], ['mtProf', 'Profissional'], ['mtEja', 'EJA'], ['mtEsp', 'Especial']]; const tot = rows.reduce((a, m) => a + (v(m, 'mtBas') || 0), 0); h += figura(`Matrículas por etapa, 2025 (${esc(nomeRec())}): ${NF(tot, 0)} na educação básica`, barrasH(et.map(([id, n]) => { const s = rows.reduce((a, m) => a + (v(m, id) || 0), 0); return { n, v: s / 1e3, t: NF(s, 0) }; }), { cor: '#6a1b9a', aria: 'Matrículas por etapa' }), 'INEP, Sinopse Estatística da Educação Básica 2025, tabela 1.1. Todas as redes, pelo município da escola. O ensino fundamental (o restante do total) não aparece para não achatar as barras.'); }
+    h += figDisp(rows, 'rme', 'idai', 'Renda média do responsável (2022) e IDEB dos anos iniciais (2023)');
+    h += figDisp(rows, 'tf03', 'mtCreC', 'Frequência à creche no Censo 2022 e matrículas em creche por 100 crianças (2025)');
+    h += ranking(rows, 'idem', 10); h += ranking(rows, 'tf03', 10);
+    h += tabRegiao(rows, ['tf03', 'tf45', 'tf1517', 'idai', 'idaf', 'idem', 'abEm', 'gradMil'], 'Educação por região intermediária', 'IBGE, Censo 2022; INEP, IDEB 2023 e Indicadores 2024.');
+    h += quadro(rows, ['tf03', 'tf45', 'tf614', 'tf1517', 'tf1824', 'mtCreC', 'idai', 'idaf', 'idem', 'tdiEf', 'tdiEm', 'abEf', 'abEm', 'alf', 'gradMil', 'des']);
+    h += '</div>';
+    h += met(`Taxa bruta de frequência (Censo 2022, SIDRA 10056): pessoas de uma idade que frequentam escola ou creche, em qualquer etapa, ÷ população da mesma idade. É a medida do IBGE comparável com as metas 1, 2 e 3 do PNE (Lei 13.005/2014). Matrículas (INEP 2025) contam vagas ocupadas no município da escola, de todas as redes; dividi-las pela população de 0 a 3 anos de 2022 é uma aproximação, porque os anos diferem e há crianças que estudam em outro município. O IDEB 2023 é da rede pública (municipal + estadual) e combina o SAEB com a aprovação; municípios com poucos alunos avaliados ficam sem nota. As referências 6,0 / 5,5 / 5,2 são as metas nacionais do IDEB para 2021, usadas aqui só como parâmetro de leitura. Graduação: Censo 2022 conta o morador que estuda (em qualquer lugar e modalidade); o Censo da Educação Superior 2024 conta a matrícula presencial no município do curso, o que revela os polos regionais.`, [R.sidra('9514, 10056 e 10324'), R.sinopse, R.ideb, R.indic, R.sup, R.pne]);
+    return h;
+  };
+
+  PG.social = (rows) => {
+    let h = kpis(rows, [['bfFam', '#c2410c'], ['bfMil', '#c2410c'], ['bfMed', '#c2410c'], ['desoc', '#c62828'], ['rendOc', '#8d6e00'], ['rme', '#8d6e00'], ['ivsa', '#37474f']]);
+    const bf = est(rows, 'bfMil'); const top5 = rank(rows, 'bfFam', 5).map((m) => `${esc(m.n)} (${NF(v(m, 'bfFam'), 0)})`).join(', ');
+    const topP = rank(rows, 'bfMil', 8).map((m) => `${esc(m.n)} (${NF(v(m, 'bfMil'), 1)})`).join(', ');
+    const regsBF = porRegiao(rows, ['bfMil']).sort((a, b) => b.v.bfMil - a.v.bfMil);
+    h += constatacoes([
+      temInd('bfFam') ? `Em outubro de 2026, ${NF(rows.reduce((a, m) => a + (v(m, 'bfFam') || 0), 0), 0)} famílias receberam o Bolsa Família ${emRec().replace(/^N/, 'n').replace(/^E/, 'e')}, num total de R$ ${NF(rows.reduce((a, m) => a + (v(m, 'bfVal') || 0), 0) / 1e3, 1)} milhões no mês. Em número de famílias, os maiores são ${top5}.` : '',
+      bf ? `Em proporção da população, o programa pesa mais em ${topP} famílias por mil habitantes, contra ${fx('bfMil', bf.rec)} ${todoEstado(rows) ? 'no estado' : 'no recorte'}. A região intermediária com maior proporção é ${esc(regsBF[0].n)} (${NF(regsBF[0].v.bfMil, 1)}) e a menor, ${esc(regsBF[regsBF.length - 1].n)} (${NF(regsBF[regsBF.length - 1].v.bfMil, 1)}).` : '',
+      frase(rows, 'bfMed'), frase(rows, 'desoc'), frase(rows, 'rendOc'),
+      temInd('bfMil') && temInd('rme') ? (() => { const pts = rows.filter((m) => v(m, 'bfMil') != null && v(m, 'rme') != null).map((m) => ({ x: v(m, 'rme'), y: v(m, 'bfMil'), w: m.d.p })); const c = correl(pts); return `Quanto menor a renda média do município, maior a presença do Bolsa Família: ρ de Spearman = ${NF(c.rho, 2)} entre a renda média do responsável (2022) e as famílias beneficiárias por mil habitantes (associação ${forca(c.rho)}).`; })() : '']);
+    h += `<div class="an-grade">${blocoMapa(temInd('bfMil') ? 'bfMil' : 'rme')}${blocoMapa(temInd('desoc') ? 'desoc' : 'ivsa')}`;
+    h += figDisp(rows, 'rme', 'bfMil', 'Renda média do responsável (2022) e famílias no Bolsa Família por mil habitantes (out./2026)');
+    h += figDisp(rows, 'desoc', 'bfMil', 'Desocupação (2022) e famílias no Bolsa Família por mil habitantes (out./2026)');
+    h += ranking(rows, 'bfMil', 15, `Onde o Bolsa Família alcança mais famílias em proporção da população, out./2026 (${esc(nomeRec())})`);
+    h += ranking(rows, 'desoc', 10);
+    h += tabRegiao(rows, ['bfMil', 'bfMed', 'desoc', 'partic', 'rendOc', 'rme', 'ivsa'], 'Proteção social, trabalho e renda por região intermediária', 'CGU, Bolsa Família out./2026; IBGE, Censo 2022.');
+    h += quadro(rows, ['bfFam', 'bfMil', 'bfVal', 'bfMed', 'desoc', 'partic', 'rendOc', 'rme', 'rmd', 'ivsa']);
+    h += '</div>';
+    h += met(`Bolsa Família: famílias com parcela paga em outubro de 2026 (mês mais recente publicado pela CGU na data da coleta), somadas por município; o arquivo usa o código SIAFI, convertido para o código do IBGE (dois nomes com grafia diferente foram conferidos à mão). Famílias por mil habitantes usam a população do Censo 2022: é um indicador de peso relativo do programa, não a proporção de pessoas atendidas (o arquivo não traz o número de pessoas). O CadÚnico (famílias inscritas e em pobreza) não foi incorporado porque o VIS DATA do MDS não oferece download automatizado. Desocupação e participação: Censo 2022, pessoas de 14 anos ou mais na semana de referência (25 a 31/07/2022); presídios podem alterar a taxa em municípios pequenos (ex.: Tremembé). Rendimento dos ocupados: rendimento habitual de todos os trabalhos, em R$ de julho de 2022.`, [R.bf, R.sidra('10299'), R.censo]);
+    return h;
+  };
+
+  PG.emprego = (rows) => {
+    let h = kpis(rows, [['rais', '#234a9c'], ['raisPc', '#234a9c'], ['cag25', '#17603f'], ['cag26', '#17603f'], ['desoc', '#c62828'], ['ecpc', '#8d6e00']]);
+    const neg = conta(rows, 'cag25', (x) => x < 0); const polo = rank(rows, 'raisPc', 6).map((m) => `${esc(m.n)} (${NF(v(m, 'raisPc'), 1)})`).join(', ');
+    const conc = est(rows, 'rais');
+    h += constatacoes([
+      conc ? `${NF(conc.soma, 0)} empregos formais ativos em 31/12 (RAIS 2024) ${emRec().replace(/^N/, 'n').replace(/^E/, 'e')}; só ${esc(conc.hi.m.n)} tem ${NF(conc.hi.x, 0)} (${NF((100 * conc.hi.x) / conc.soma, 1)}%), e os 5 maiores municípios somam ${NF(conc.top5, 1)}%.` : '',
+      temInd('raisPc') ? `Polos de emprego (vínculos por 100 habitantes, acima da média por atraírem trabalhadores de fora): ${polo}. ${frase(rows, 'raisPc')}` : '',
+      temInd('cag25') ? `Em 2025 o saldo do CAGED foi de ${NF(rows.reduce((a, m) => a + (v(m, 'cag25') || 0), 0), 0)} vagas celetistas e, de janeiro a outubro de 2026, de ${NF(rows.reduce((a, m) => a + (v(m, 'cag26') || 0), 0), 0)}. ${neg.n} municípios fecharam 2025 com mais desligamentos que admissões. ${frase(rows, 'cag25r')}` : '',
+      frase(rows, 'rAdm'), frase(rows, 'rInd'), frase(rows, 'ecpc')]);
+    h += `<div class="an-grade">${blocoMapa(temInd('raisPc') ? 'raisPc' : 'ecpc')}${blocoMapa(temInd('cag25r') ? 'cag25r' : 'ecind')}`;
+    if (temInd('rais')) { const st2 = [['rInd', 'Indústria'], ['rCom', 'Comércio'], ['rSer', 'Serviços'], ['rAdm', 'Adm. pública'], ['rAgr', 'Agropecuária']]; const tot = rows.reduce((a, m) => a + (v(m, 'rais') || 0), 0); h += figura(`Empregos formais por grande setor, RAIS 2024 (${esc(nomeRec())})`, barrasH(st2.map(([id, n]) => { const s = rows.reduce((a, m) => a + ((v(m, id) || 0) / 100) * (v(m, 'rais') || 0), 0); return { n, v: (100 * s) / tot, t: NF((100 * s) / tot, 1) + '% (' + NF(s, 0) + ')' }; }), { cor: '#234a9c', max: 100 }), 'MTE, RAIS, arquivo de estabelecimentos. Construção civil é o restante. Percentuais calculados sobre os vínculos do recorte.'); }
+    h += figDisp(rows, 'rAdm', 'bfMil', 'Peso da administração pública no emprego formal e famílias no Bolsa Família por mil habitantes');
+    h += ranking(rows, 'cag25r', 10); h += ranking(rows, 'rAdm', 10);
+    h += tabRegiao(rows, ['raisPc', 'rInd', 'rSer', 'rAdm', 'rAgr', 'cag25r', 'desoc', 'ecpc'], 'Emprego e economia por região intermediária', 'MTE, RAIS e CAGED; IBGE, Censo 2022 e PIB dos Municípios.');
+    h += quadro(rows, ['rais', 'raisPc', 'rInd', 'rCom', 'rSer', 'rAdm', 'rAgr', 'cag25', 'cag26', 'cag25r', 'desoc', 'partic', 'rendOc', 'ecpib', 'ecpc']);
+    h += '</div>';
+    h += met(`RAIS: vínculos ativos em 31 de dezembro, somados por município de localização do estabelecimento (não de moradia do trabalhador); inclui setor público e privado. O MTE informa 2024 como ano de referência; o arquivo está na pasta "2023" do FTP do PDET e soma 55.316.614 vínculos no Brasil, diferente dos 54.706.385 da RAIS 2023 divulgada, o que confirma tratar-se de outro ano-base. Grandes setores do IBGE: indústria inclui extrativa e serviços industriais de utilidade pública. CAGED: saldo = admissões − desligamentos de celetistas, com declarações fora do prazo e exclusões; não inclui servidores estatutários nem informais. O crescimento relativo divide o saldo de 2025 pelos vínculos da RAIS. PIB por habitante: PIB 2023 ÷ população de 2022; municípios com refinarias, usinas ou grandes indústrias têm valores altos que não refletem a renda dos moradores.`, [R.rais, R.caged, R.pib, R.sidra('10299')]);
     return h;
   };
 
   PG.amb = (rows) => {
-    let h = `<div class="an-kpis">${['amveg', 'amvvar', 'amfoc', 'cveg', 'uvilha', 'mina'].map((id, k) => temInd(id) ? kpiInd(id, rows, ['#2e7d32', '#5d7f2a', '#c62828', '#2e7d32', '#c2410c', '#1f78b4'][k], id === 'mina' ? 'soma dos setores (estimativa)' : undefined) : '').join('')}</div>`;
-    h += `<div class="an-grade">${blocoMapa('amveg')}${temInd('uvilha') ? blocoMapa('tst', 'Temperatura da superfície (°C), estiagem de 2026, média dos setores por município') : ''}`;
-    const usos = [['amveg', 'Vegetação nativa (Col. 11, 2025)', '#2e7d32'], ['ampas', 'Pastagem', '#e6c86e'], ['amagr', 'Agricultura', '#e78ac3'], ['amsil', 'Silvicultura', '#7a5230'], ['amurb', 'Área urbanizada', '#c62828']].filter((x) => temInd(x[0]));
-    if (usos.length > 2) { const regs = porRegiao(rows, usos.map((u) => u[0])); const W = 620, lh = 24, pad = 180, H = regs.length * lh + 50; let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Uso da terra por região">`; regs.forEach((r, k) => { let x = pad; const y = 6 + k * lh; s += `<text x="${pad - 8}" y="${y + 15}" text-anchor="end" font-size="12">${esc(r.n)}</text>`; usos.forEach((u) => { const w2 = (A.wavg(r.ms, u[0], 'area') || 0) / 100 * (W - pad - 10); s += `<rect x="${x}" y="${y + 3}" width="${Math.max(0, w2)}" height="${lh - 8}" fill="${u[2]}"><title>${esc(u[1])}: ${NF(A.wavg(r.ms, u[0], 'area'), 1)}%</title></rect>`; x += w2; }); }); let lx = 10; usos.forEach((u) => { s += `<rect x="${lx}" y="${H - 18}" width="12" height="12" fill="${u[2]}"/><text x="${lx + 16}" y="${H - 8}" font-size="11">${esc(u[1])}</text>`; lx += 30 + u[1].length * 6; }); s += '</svg>'; h += figura('Uso da terra por região intermediária (% da área), 2023–2025', s, 'MapBiomas: vegetação nativa da Coleção 11 (2025); demais classes do mapeamento de 10 m, Coleção 2 beta (2023). As duas fontes têm legendas e resoluções diferentes; a soma não fecha 100%. Média ponderada pela área.'); }
-    if (temInd('amvvar')) h += figura(`Maior perda relativa de vegetação nativa, 1985–2025 (${esc(nomeRec())})`, barrasH(rank(rows, 'amvvar', 15, true).map((m) => ({ n: m.n, v: v(m, 'amvvar'), cor: v(m, 'amvvar') < 0 ? '#c62828' : '#2e7d32' }))), 'MapBiomas, Coleção 11. Variação percentual da área de vegetação nativa entre 1985 e 2025.');
-    if (temInd('mina')) h += figura(`Moradores em área de suscetibilidade alta a inundação (estimativa), 2022 (${esc(nomeRec())})`, barrasH(rank(rows, 'mina', 15).map((m) => ({ n: m.n, v: v(m, 'mina'), t: NF(v(m, 'mina'), 0) })), { cor: '#1f78b4' }), 'Elaboração própria: HAND sobre o Copernicus GLO-30 e drenagem IBGE BC250, cruzado com a população dos setores (Censo 2022). Estimativa; não substitui mapeamento oficial de risco.');
-    h += '</div><div class="nota-met"><b>Metodologia e lacunas.</b> Vegetação nativa e uso da terra: MapBiomas. Temperatura da superfície: Landsat 8/9 (ago.–set./2026), não é a temperatura do ar e varia com a data da cena. Focos de calor: INPE, satélite de referência. Inundação, APP e erosão são estimativas do atlas. Áreas de risco mapeadas pelo SGB/CPRM e pelo Instituto Geológico ainda não foram incorporadas.</div>';
+    let h = kpis(rows, [['amveg', '#2e7d32'], ['amvvar', '#5d7f2a'], ['amfoc', '#c62828'], ['cveg', '#2e7d32'], ['uvilha', '#c2410c'], ['ina', '#1f78b4']]);
+    const v20 = conta(rows, 'amveg', (x) => x < 20), perdeu = conta(rows, 'amvvar', (x) => x < 0);
+    h += constatacoes([frase(rows, 'amveg'),
+      temInd('amveg') ? `${v20.n} municípios têm menos de 20% do território com vegetação nativa, o percentual mínimo de Reserva Legal exigido dos imóveis rurais na Mata Atlântica e no Cerrado fora da Amazônia (Lei 12.651/2012, art. 12). A comparação é só uma referência: a Reserva Legal se aplica a cada imóvel, não ao município.` : '',
+      temInd('amvvar') ? `Entre 1985 e 2025, ${perdeu.n} municípios perderam vegetação nativa e ${rows.filter((m) => v(m, 'amvvar') > 0).length} ganharam (regeneração). ${frase(rows, 'amvvar')}` : '',
+      frase(rows, 'amfoc'), frase(rows, 'uvilha'), frase(rows, 'cveg')]);
+    h += `<div class="an-grade">${blocoMapa('amveg')}${blocoMapa('amfoc')}`;
+    const usos = [['amveg', 'Vegetação nativa', '#2e7d32'], ['ampas', 'Pastagem', '#e6c86e'], ['amagr', 'Agricultura', '#e78ac3'], ['amsil', 'Silvicultura', '#7a5230'], ['amurb', 'Área urbanizada', '#c62828']].filter((x) => temInd(x[0]));
+    if (usos.length > 2) { const regs = porRegiao(rows, usos.map((u) => u[0])); const W = 620, lh = 24, pad = 180, H = regs.length * lh + 50; let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Uso da terra por região">`; regs.forEach((r, k) => { let x = pad; const y = 6 + k * lh; s += `<text x="${pad - 8}" y="${y + 15}" text-anchor="end" font-size="12">${esc(r.n)}</text>`; usos.forEach((u) => { const pv = A.wavg(r.ms, u[0], 'area') || 0; const w2 = (pv / 100) * (W - pad - 10); s += `<rect x="${x}" y="${y + 3}" width="${Math.max(0, w2)}" height="${lh - 8}" fill="${u[2]}"><title>${esc(r.n)} · ${esc(u[1])}: ${NF(pv, 1)}%</title></rect>`; if (w2 > 26) s += `<text x="${x + w2 / 2}" y="${y + 15}" text-anchor="middle" font-size="9.5" fill="#fff">${NF(pv, 0)}</text>`; x += w2; }); }); let lx = 10; usos.forEach((u) => { s += `<rect x="${lx}" y="${H - 18}" width="12" height="12" fill="${u[2]}"/><text x="${lx + 16}" y="${H - 8}" font-size="11">${esc(u[1])}</text>`; lx += 30 + u[1].length * 6; }); s += '</svg>'; h += figura('Uso e cobertura da terra por região intermediária (% da área)', s, 'MapBiomas: vegetação nativa da Coleção 11 (2025); pastagem, agricultura, silvicultura e área urbanizada do MapBiomas 10 m, Coleção 2 beta (2023). Média ponderada pela área. O restante é água, mineração e outras classes.'); }
+    h += figDisp(rows, 'amveg', 'amfoc', 'Vegetação nativa (2025) e focos de queimadas (2020–2025)');
+    h += ranking(rows, 'amvvar', 10); h += ranking(rows, 'amfoc', 10);
+    h += tabRegiao(rows, ['amveg', 'amvvar', 'ampas', 'amagr', 'amsil', 'amurb', 'amfoc'], 'Natureza e território por região intermediária', 'MapBiomas; INPE.');
+    h += quadro(rows, ['amveg', 'amvvar', 'amagr', 'ampas', 'amsil', 'amurb', 'amfoc', 'cveg', 'tst', 'uvilha', 'app', 'ina', 'erv']);
+    h += '</div>';
+    h += met(`Vegetação nativa e sua variação 1985–2025: MapBiomas Coleção 11 (30 m), área de formações florestais, savânicas, campestres e áreas úmidas naturais ÷ área do município. Pastagem, agricultura, silvicultura e área urbanizada: MapBiomas 10 m, Coleção 2 (beta, 2023): resolução maior, mas ainda em teste. Focos de queimadas: INPE, satélite de referência (AQUA-MT), média anual 2020–2025 por 100 km²; um foco não é um incêndio, e incêndios pequenos ou sob nuvens não são detectados. Temperatura da superfície: Landsat 8/9 (estiagem de 2026), não é a temperatura do ar. Cobertura vegetal (NDVI ≥ 0,45) do Sentinel-2 inclui vegetação plantada. APP, inundação e erosão são estimativas do atlas e não substituem mapeamento oficial; as áreas de risco oficiais (SGB) estão na página "Riscos e clima".`, [R.mapb, R.inpe, R.landsat]);
+    return h;
+  };
+
+  PG.qamb = (rows) => {
+    const set = new Set(rows.map((m) => m.c));
+    let h = kpis(rows, [['acg', '#6d4c41'], ['acg10', '#6d4c41'], ['iqr', '#00796b'], ['rsupc', '#00796b'], ['va', '#2e7d32'], ['sies7', '#1f78b4']]);
+    const soma = (k) => rows.reduce((a, m) => a + (m.d[k] || 0), 0);
+    const tot = soma('acTot'), rea = soma('acRea'), pos = soma('acPos');
+    const vaA = conta(rows, 'va', (x) => x >= 80), iqrI = conta(rows, 'iqr', (x) => x <= 7);
+    h += constatacoes([
+      tot ? `O cadastro da CETESB lista ${NF(tot, 0)} áreas contaminadas ou reabilitadas ${emRec().replace(/^N/, 'n').replace(/^E/, 'e')}: ${NF(tot - rea, 0)} ainda em gerenciamento e ${NF(rea, 0)} reabilitadas para o uso declarado. Postos de combustível respondem por ${NF((100 * pos) / tot, 1)}% dos casos (${NF(pos, 0)}), seguidos pela indústria (${NF(soma('acInd'), 0)}).` : '',
+      tot ? `Das áreas em gerenciamento, ${NF(soma('acInv'), 0)} estão sob investigação, ${NF(soma('acRc'), 0)} com risco confirmado, ${NF(soma('acRem'), 0)} em remediação, ${NF(soma('acReu'), 0)} em processo de reutilização e ${NF(soma('acMon'), 0)} em monitoramento para encerramento.` : '',
+      frase(rows, 'acg10'),
+      temInd('iqr') ? `${iqrI.n} municípios (${NF(iqrI.pop, 0)} habitantes) dispõem o lixo em aterros com IQR inadequado (até 7,0) em 2025.` : '',
+      temInd('va') ? `Programa Município VerdeAzul (ciclo 2025–2026): ${vaA.n} municípios receberam nota 80 ou mais. ${frase(rows, 'va')}` : '']);
+    h += bloco(async () => {
+      const P = (await camada('bIqa')).filter((p) => set.has(String(p.cm))); if (!P.length) return '<p>Nenhum ponto de monitoramento da qualidade da água no recorte.</p>';
+      const CL = ['Ótima', 'Boa', 'Regular', 'Ruim', 'Péssima'], COR = { 'Ótima': '#1565c0', 'Boa': '#2e7d32', 'Regular': '#f9a825', 'Ruim': '#e65100', 'Péssima': '#b71c1c' };
+      const c24 = CL.map((t) => ({ n: t, v: P.filter((p) => p.t === t).length })); const nc = P.filter((p) => p.q != null).length;
+      const anos = [2018, 2019, 2020, 2021, 2022, 2023, 2024]; const med = anos.map((a) => { const xs = P.map((p) => (p.s || []).find((s) => s[0] === a)).filter(Boolean).map((s) => s[1]); return { n: String(a), v: xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : 0, t: xs.length ? NF(xs.reduce((x, y) => x + y, 0) / xs.length, 1) : '—', n2: xs.length + ' pts' }; });
+      const ambos = P.filter((p) => (p.s || []).some((s) => s[0] === 2018) && (p.s || []).some((s) => s[0] === 2024)); const dif = ambos.map((p) => p.s.find((s) => s[0] === 2024)[1] - p.s.find((s) => s[0] === 2018)[1]);
+      const mel = dif.filter((d) => d >= 5).length, pio = dif.filter((d) => d <= -5).length;
+      const ug = new Map(); P.forEach((p) => { if (p.q == null) return; const k = p.u || '—'; const x = ug.get(k) || { n: 0, s: 0, r: 0 }; x.n++; x.s += p.q; if (p.t === 'Ruim' || p.t === 'Péssima') x.r++; ug.set(k, x); });
+      const piores = P.filter((p) => p.q != null).sort((a, b) => a.q - b.q).slice(0, 12);
+      let o = `<div class="an-const"><h3>Qualidade da água dos rios (CETESB)</h3><ol><li>${nc} pontos com IQA em 2024 no recorte: ${c24.map((c) => `${c.v} ${c.n.toLowerCase()}`).join(', ')}. ${NF((100 * (c24[3].v + c24[4].v)) / nc, 1)}% estão em condição ruim ou péssima.</li>${ambos.length ? `<li>Comparando 2018 e 2024 nos ${ambos.length} pontos com os dois anos, ${mel} melhoraram 5 pontos ou mais no IQA, ${pio} pioraram 5 pontos ou mais e ${ambos.length - mel - pio} ficaram estáveis.</li>` : ''}<li>Pior ponto: ${esc(piores[0].r)} em ${esc(piores[0].m)} (${esc(piores[0].c)}), IQA ${piores[0].q}.</li></ol></div><div class="an-grade">`;
+      o += figura('Pontos de monitoramento por classe do IQA, 2024', colunas(c24.map((c) => ({ ...c, t: String(c.v), cor: COR[c.n] })), { casas: 0, titY: 'pontos' }), 'CETESB, Rede Básica. IQA 2024 calculado pelo atlas com o método da CETESB (DBO estimada a partir do COT); conferência: em 2023, 98% dos pontos ficaram a até 3 pontos do valor oficial.');
+      o += figura('IQA médio dos pontos, 2018–2024', colunas(med, { cor: '#1f78b4', casas: 1, titY: 'IQA médio' }), 'CETESB, Qualidade das águas interiores 2023 (Apêndice M) para 2018–2023; 2024 calculado pelo atlas. O conjunto de pontos muda de um ano para outro (número de pontos abaixo de cada ano).');
+      o += figura('IQA por unidade de gerenciamento de recursos hídricos (UGRHI), 2024', tabela([{ t: 'UGRHI' }, { t: 'Pontos', num: 1 }, { t: 'IQA médio', num: 1 }, { t: 'Ruim ou péssimo', num: 1 }], [...ug.entries()].sort((a, b) => a[1].s / a[1].n - b[1].s / b[1].n).map(([k, x]) => [esc(k), x.n, NF(x.s / x.n, 1), `${x.r} (${NF((100 * x.r) / x.n, 0)}%)`])), 'CETESB. Média simples dos pontos; UGRHI segundo a Lei estadual 16.337/2016 (Plano Estadual de Recursos Hídricos).');
+      o += figura('Pontos com a pior qualidade da água, 2024', tabela([{ t: 'Ponto' }, { t: 'Corpo d’água' }, { t: 'Município' }, { t: 'IQA', num: 1 }, { t: 'Classe' }], piores.map((p) => [esc(p.c), esc(p.r), esc(p.m), p.q, esc(p.t)])), 'CETESB, Rede Básica.');
+      return o + '</div>';
+    });
+    h += bloco(async () => {
+      const P = (await camada('bAr')).filter((p) => set.has(String(p.cm))); if (!P.length) return '<p>Nenhuma estação de qualidade do ar da CETESB no recorte.</p>';
+      const g = new Map(); P.forEach((p) => g.set(p.t, (g.get(p.t) || 0) + 1));
+      const lin = [...g.entries()].sort((a, b) => b[1] - a[1]);
+      return `<div class="an-grade">${figura(`Estações de qualidade do ar pela pior média anual de 2025 (${P.length} estações)`, tabela([{ t: 'Situação frente ao Decreto 59.113/2013' }, { t: 'Estações', num: 1 }], lin.map(([t, n]) => [esc(t), n])), 'CETESB, Qualidade do ar no estado de São Paulo 2025, Apêndice 4. Pior situação entre MP10, MP2,5 e NO₂ (médias anuais) frente aos padrões intermediários (MI1 a MI3) e final (PF). O ozônio, avaliado por máxima de 8 horas, aparece na ficha de cada estação.')}${figura('Estações e situação', tabela([{ t: 'Estação' }, { t: 'Município' }, { t: 'Rede' }, { t: 'Situação' }], P.slice().sort((a, b) => a.m.localeCompare(b.m, 'pt')).map((p) => [esc(p.n), esc(p.m), esc(p.r || ''), esc(p.t)]), { h: 420 }), 'CETESB.')}</div>`;
+    });
+    h += `<div class="an-grade">${blocoMapa('acg10')}${blocoMapa(temInd('iqr') ? 'iqr' : 'va')}`;
+    if (tot) { const at = [['acPos', 'Postos de combustível'], ['acInd', 'Indústria'], ['acCom', 'Comércio'], ['acRes', 'Resíduos (aterros e afins)'], ['acOut', 'Outras atividades']]; h += figura(`Áreas contaminadas e reabilitadas por atividade (${esc(nomeRec())})`, barrasH(at.map(([k, n]) => ({ n, v: soma(k), t: NF(soma(k), 0) + ` (${NF((100 * soma(k)) / tot, 1)}%)` })), { cor: '#6d4c41', casas: 0 }), 'CETESB, cadastro de áreas contaminadas e reabilitadas (SIGAM), consulta de 09/12/2026. Classificação de atividade da CETESB.'); const et = [['acInv', 'Sob investigação'], ['acRc', 'Risco confirmado'], ['acRem', 'Em remediação'], ['acReu', 'Em reutilização'], ['acMon', 'Monitoramento p/ encerramento'], ['acRea', 'Reabilitada']]; h += figura('Etapa do gerenciamento', barrasH(et.map(([k, n]) => ({ n, v: soma(k), t: NF(soma(k), 0) })), { cor: '#8d6e63', casas: 0 }), 'CETESB. Etapas definidas pela Lei estadual 13.577/2009 e pelo Decreto 59.263/2013.'); }
+    h += ranking(rows, 'acg', 10); h += ranking(rows, 'va', 10);
+    h += figDisp(rows, 'va', 'igam', 'Nota no VerdeAzul (2025–2026) e instrumentos de gestão ambiental (MUNIC)');
+    h += tabRegiao(rows, ['acg10', 'iqr', 'rsupc', 'va', 'sies7', 'igam'], 'Qualidade ambiental por região intermediária', 'CETESB; Semil; SINISA; IBGE, MUNIC.');
+    h += quadro(rows, ['acg', 'acg10', 'iqr', 'rsupc', 'va', 'va24', 'sies7', 'igam']);
+    h += '</div>';
+    h += met(`Água: Índice de Qualidade das Águas (IQA, 0 a 100) da CETESB, que combina 9 parâmetros (oxigênio dissolvido, coliformes termotolerantes, pH, DBO, temperatura, nitrogênio total, fósforo total, turbidez e sólidos totais) para avaliar a água bruta destinada ao abastecimento após tratamento convencional. Classes: ótima (79–100), boa (51–79), regular (36–51), ruim (19–36), péssima (≤ 19). Ar: médias anuais de 2025 comparadas aos padrões do Decreto estadual 59.113/2013; estações com dados insuficientes estão sinalizadas na ficha. Áreas contaminadas: cadastro da CETESB; a contagem por habitante não mede o risco, que depende do contaminante e do uso do local. IQR: nota do aterro (0 a 10). VerdeAzul: nota do programa estadual (0 a 100), que depende da adesão e da entrega de informações pelo município.`, [R.iqa, R.ar, R.dec, R.ac, R.iqr, R.va, R.munic]);
+    return h;
+  };
+
+  PG.desas = (rows) => {
+    const set = new Set(rows.map((m) => m.c));
+    let h = kpis(rows, [['dsT', '#0b6e99'], ['dsObt', '#b71c1c'], ['rsPes', '#c62828'], ['s2rec', '#0b6e99'], ['seegB', '#37474f'], ['seegPc', '#37474f']]);
+    const sgb = conta(rows, 'rsSet', (x) => x > 0); const tipos = [['dsInu', 'Inundações, enxurradas e alagamentos'], ['dsTemp', 'Tempestades'], ['dsSeca', 'Estiagens e secas'], ['dsMm', 'Deslizamentos e erosão'], ['dsFogo', 'Incêndios florestais']].filter((t) => temInd(t[0]));
+    const S = (k) => rows.reduce((a, m) => a + (v(m, k) || 0), 0);
+    const nenhum = conta(rows, 'dsT', (x) => x === 0);
+    h += constatacoes([
+      temInd('dsT') ? `De 1991 a 2025 foram registrados ${NF(S('dsT'), 0)} desastres naturais ${emRec().replace(/^N/, 'n').replace(/^E/, 'e')} (sem epidemias), ${NF(S('dsT10'), 0)} deles de 2016 a 2025. Por tipo: ${tipos.map(([k, n]) => `${n.toLowerCase()} ${NF(S(k), 0)}`).join('; ')}. ${nenhum.n} municípios não têm nenhum registro, o que pode indicar ausência de desastres ou de notificação.` : '',
+      temInd('dsObt') ? (() => { const o = est(rows, 'dsObt'); return o ? `Os registros somam ${NF(o.soma, 0)} mortes. O maior número é o de ${esc(o.hi.m.n)} (${NF(o.hi.x, 0)}); os 5 municípios com mais mortes somam ${NF(o.top5, 1)}% do total, e ${o.zeros} de ${o.n} municípios não registraram nenhuma.` : ''; })() : '',
+      temInd('rsPes') ? `O Serviço Geológico do Brasil setorizou ${NF(S('rsSet'), 0)} áreas de risco geológico alto ou muito alto em ${sgb.n} municípios do recorte, onde vivem cerca de ${NF(S('rsPes'), 0)} pessoas. Municípios não setorizados, como a capital, aparecem sem dado: isso não significa ausência de risco.` : '',
+      frase(rows, 's2rec'),
+      temInd('seegB') ? `Emissões brutas de gases de efeito estufa em 2025: ${NF(S('seegB') / 1e3, 1)} milhões de t CO2e (SEEG), ${fx('seegPc', recVal(rows, 'seegPc'))}. ${(() => { const ng = rows.filter((m) => (v(m, 'seegB') || 0) < 0); return ng.length ? `Em ${ng.length} município${ng.length > 1 ? 's' : ''} (${ng.map((m) => esc(m.n)).join(', ')}) o total sai negativo porque o SEEG registra valores negativos na disposição final de resíduos em aterros sanitários, o que abate as demais emissões do município.` : ''; })()} ${frase(rows, 'seegPc')}` : '',
+      temInd('mg_clima') ? (() => { const c = conta(rows, 'mg_clima', (x) => x > 0); return `${c.n} de ${rows.length} municípios declararam ter lei ou plano sobre mudança do clima (MUNIC 2020/2023), cobrindo ${pctPop(rows, c)} da população.`; })() : '']);
+    h += `<div class="an-grade">${blocoMapa('dsInu')}${blocoMapa(temInd('rsPesP') ? 'rsPesP' : 'dsMm')}`;
+    if (tipos.length) h += figura(`Desastres registrados por tipo, 1991–2025 (${esc(nomeRec())})`, barrasH(tipos.map(([k, n]) => ({ n, v: S(k), t: NF(S(k), 0) })), { cor: '#0b6e99', casas: 0 }), 'Atlas Digital de Desastres no Brasil v1.1 (MIDR/SEDEC e UFSC/Ceped), a partir do S2iD. Exclui epidemias.');
+    h += bloco(async () => {
+      const P = (await camada('bRisco')).filter((p) => set.has(String(p.cm))); if (!P.length) return '';
+      const tp = new Map(); P.forEach((p) => { const k = p.t || 'Outro'; const x = tp.get(k) || { n: 0, p: 0, ma: 0 }; x.n++; x.p += p.ps || 0; if (/muito/i.test(p.gr)) x.ma++; tp.set(k, x); });
+      return `<div class="an-grade">${figura(`Setores de risco geológico do SGB por processo (${P.length} setores)`, tabela([{ t: 'Processo' }, { t: 'Setores', num: 1 }, { t: 'Grau muito alto', num: 1 }, { t: 'Pessoas estimadas', num: 1 }], [...tp.entries()].sort((a, b) => b[1].n - a[1].n).map(([k, x]) => [esc(k), x.n, x.ma, NF(x.p, 0)])), 'SGB, Setorização de Áreas de Risco Geológico, 2012–2026 (consulta de 09/12/2026). Pessoas estimadas pelo SGB em cada setor no ano do mapeamento.')}</div>`;
+    });
+    h += figDisp(rows, 'dsInu', 'dsDes10', 'Inundações registradas e desabrigados e desalojados por 10 mil habitantes, 1991–2025');
+    h += ranking(rows, 'dsT', 10); h += ranking(rows, 'rsPes', 10); h += ranking(rows, 'seegPc', 10);
+    if (temInd('seegB')) { const se = [['seegEne', 'Energia'], ['seegAgro', 'Agropecuária'], ['seegMut', 'Mudança de uso da terra'], ['seegRes', 'Resíduos']]; const tot = S('seegB'); h += figura(`Emissões brutas por setor, 2025 (${esc(nomeRec())})`, barrasH(se.map(([k, n]) => { const s = rows.reduce((a, m) => a + ((v(m, k) || 0) / 100) * (v(m, 'seegB') || 0), 0); return { n, v: (100 * s) / tot, t: NF((100 * s) / tot, 1) + '%' }; }), { cor: '#37474f', max: 100 }), 'SEEG 14.0, emissões brutas atribuídas aos municípios (GWP-AR5). Processos industriais são o restante; parte das emissões do estado não é alocada a municípios pelo SEEG.'); }
+    h += tabRegiao(rows, ['dsT', 'dsInu', 'dsMm', 'dsSeca', 'dsObt', 'rsPes', 's2rec', 'seegPc'], 'Riscos, desastres e emissões por região intermediária', 'Atlas Digital de Desastres; SGB; S2iD; SEEG.');
+    h += quadro(rows, ['dsT', 'dsT10', 'dsInu', 'dsMm', 'dsSeca', 'dsTemp', 'dsFogo', 'dsObt', 'dsDes10', 'dsPrej', 's2rec', 'rsSet', 'rsPes', 'rsPesP', 'seegB', 'seegPc', 'seegVar']);
+    h += '</div>';
+    h += met(`Desastres: registros oficiais compilados pelo Atlas Digital de Desastres no Brasil (v1.1), 1991–2025, a partir de formulários FIDE/AVADAN e do S2iD; contam o que o município notificou ao governo federal, por isso municípios que notificam menos aparecem com menos desastres. Epidemias foram excluídas. Prejuízos em valores nominais (sem correção). Reconhecimentos: portarias federais de situação de emergência ou estado de calamidade pública (S2iD, 2013–2025). Áreas de risco: setorização do SGB (risco geológico alto e muito alto a deslizamentos, inundações, enxurradas e erosão), feita em 102 municípios paulistas de 2012 a 2026; não inclui os mapeamentos do IPT e da Defesa Civil estadual, nem os da capital. Emissões: SEEG coleção 14.0, emissões brutas (sem remoções) em CO2e pelo GWP do AR5 do IPCC.`, [R.atlasd, R.s2id, R.sgb, R.seeg, R.munic]);
     return h;
   };
 
   PG.desig = (rows) => {
-    const opc = ['esg', 'agu', 'alf', 'dub', 'des', 'oni', 'arb', 'pav', 'cveg', 'uvilha', 'ivse', 'sadrsai'].filter(temInd);
+    const opc = ['esg', 'agu', 'alf', 'dub', 'des', 'oni', 'arb', 'pav', 'cveg', 'uvilha', 'ivse', 'sadrsai', 'idai', 'tf03', 'bfMil', 'desoc', 'rsPesP'].filter(temInd);
     const ind = estado.desigInd && temInd(estado.desigInd) ? estado.desigInd : opc[0];
-    const quint = (chave) => { const ord = rows.filter((m) => v(m, chave) != null && m.d.p).sort((a, b) => v(a, chave) - v(b, chave)); const tot = ord.reduce((s, m) => s + m.d.p, 0); const gr = [[], [], [], [], []]; let acc = 0; ord.forEach((m) => { const k = Math.min(4, Math.floor(acc / tot * 5)); gr[k].push(m); acc += m.d.p; }); return gr; };
+    const quint = (chave) => { const ord = rows.filter((m) => v(m, chave) != null && m.d.p).sort((a, b) => v(a, chave) - v(b, chave)); const tot = ord.reduce((s, m) => s + m.d.p, 0); const gr = [[], [], [], [], []]; let acc = 0; ord.forEach((m) => { const k = Math.min(4, Math.floor((acc / tot) * 5)); gr[k].push(m); acc += m.d.p; }); return gr; };
     const gR = quint('rme'), gP = quint('ppa'); const i = IND[ind];
-    let h = `<div class="an-kpis">${kpiInd('rme', rows, '#8d6e00')}${kpiInd('ppa', rows, '#6a1b9a')}${kpiInd('alf', rows, '#c62828')}${kpiInd('ivse', rows, '#37474f')}</div>`;
+    const lin = opc.map((id) => { const a = A.wavg(gR[0], id), b = A.wavg(gR[4], id); return { id, a, b, r: isNum(a) && isNum(b) && a ? b / a : null }; });
+    const pioresRaz = lin.filter((l) => l.r != null && IND[l.id].sentido !== 'neutro' && l.id !== 'rsPesP').map((l) => ({ ...l, gap: IND[l.id].sentido === 'pior_maior' ? l.a / l.b : l.b / l.a })).sort((x, y) => y.gap - x.gap).slice(0, 3);
+    const rq = gR.map((g) => [g.length, A.wavg(g, 'rme')]);
+    let h = kpis(rows, [['rme', '#8d6e00'], ['rmd', '#8d6e00'], ['ppa', '#6a1b9a'], ['alf', '#c62828'], ['ivse', '#37474f'], ['bfMil', '#c2410c']]);
+    h += constatacoes([
+      `Os municípios foram ordenados pela renda média do responsável e divididos em cinco grupos com a mesma população. O grupo mais pobre reúne ${rq[0][0]} municípios com renda média de R$ ${NF(rq[0][1], 0)}; o mais rico, ${rq[4][0]} municípios com R$ ${NF(rq[4][1], 0)} (${NF(rq[4][1] / rq[0][1], 2)} vezes mais).`,
+      pioresRaz.length ? `As maiores distâncias entre o quintil mais pobre e o mais rico estão em: ${pioresRaz.map((l) => `${esc(lc(IND[l.id].nome))} (${fx(l.id, l.a)} × ${fx(l.id, l.b)})`).join('; ')}.` : '',
+      (() => { const a = A.wavg(gP[4], 'rme'), b = A.wavg(gP[0], 'rme'); return isNum(a) && isNum(b) ? `Nos municípios com maior proporção de pessoas pretas e pardas (último quintil), a renda média do responsável é R$ ${NF(a, 0)}, contra R$ ${NF(b, 0)} no quintil com menor proporção.` : ''; })(),
+      frase(rows, 'ivsa')]);
     h += `<p><label>Indicador para comparar entre quintis: <select class="sel" id="anDesigInd">${opc.map((id) => `<option value="${id}"${id === ind ? ' selected' : ''}>${esc(IND[id].nome)} (${esc(IND[id].ano)})</option>`).join('')}</select></label></p>`;
-    const barQ = (gr, rot) => colunas(gr.map((g, k) => ({ n: `${k + 1}º quintil`, n2: rot[k], v: A.wavg(g, ind) || 0, t: NF(A.wavg(g, ind), i.casas) })), { cor: corSent(ind), casas: i.casas, titY: i.unidade });
+    const barQ = (gr, rot) => colunas(gr.map((g, k) => ({ n: `${k + 1}º quintil`, n2: rot[k] || `${g.length} munic.`, v: A.wavg(g, ind) || 0, t: NF(A.wavg(g, ind), i.casas) })), { cor: corSent(ind), casas: i.casas, titY: i.unidade });
     h += '<div class="an-grade">';
     h += figura(`${esc(i.nome)} por quintil de população segundo a renda média do município, ${esc(i.ano)}`, barQ(gR, ['renda mais baixa', '', '', '', 'renda mais alta']), 'Municípios ordenados pela renda média do responsável (Censo 2022) e agrupados em cinco grupos com população igual; valor do grupo por média ponderada.');
-    h += figura(`${esc(i.nome)} por quintil de população segundo a proporção de pessoas pretas e pardas, ${esc(i.ano)}`, barQ(gP, ['menor % negra', '', '', '', 'maior % negra']), 'Cor ou raça: IBGE (preta + parda, soma das contagens). Recorte por município: a desigualdade dentro das cidades aparece no mapa por setor.');
-    const pts = rows.filter((m) => v(m, 'rme') != null && v(m, ind) != null).map((m) => ({ x: v(m, 'rme'), y: v(m, ind), w: m.d.p, n: m.n }));
-    h += figura(`Renda média do responsável (2022) e ${esc(i.nome.toLowerCase())} (${esc(i.ano)})`, dispersao(pts, { tx: 'Renda média do responsável (R$ de jul./2022)', ty: i.nome, cy: i.casas > 1 ? 1 : 0, aria: 'Dispersão renda e indicador' }), 'IBGE, Censo 2022. Círculos proporcionais à população.');
-    const razao = (id) => { const g = quint('rme'); const a = A.wavg(g[0], id), b = A.wavg(g[4], id); return [a, b]; };
-    const lin = opc.map((id) => { const [a, b] = razao(id); return [esc(IND[id].nome) + ', ' + esc(IND[id].ano), fmtV(IND[id], a), fmtV(IND[id], b), isNum(a) && isNum(b) && a ? NF(b / a, 2) : '—']; });
-    h += figura('Quintil de renda mais baixa e mais alta: comparação de indicadores', tabela([{ t: 'Indicador' }, { t: '1º quintil (renda baixa)', num: 1 }, { t: '5º quintil (renda alta)', num: 1 }, { t: 'Razão 5º/1º', num: 1 }], lin), 'Quintis de população segundo a renda média municipal (Censo 2022).');
-    h += '</div><div class="nota-met"><b>Metodologia.</b> Os quintis reúnem municípios até somar um quinto da população do recorte, de modo que cada grupo representa o mesmo número de pessoas. Valores de cada grupo: média ponderada (população, domicílios ou moradores do entorno, conforme o indicador). A análise é municipal; a desigualdade intraurbana deve ser lida no mapa por setor censitário.</div>';
+    h += figura(`${esc(i.nome)} por quintil de população segundo a proporção de pessoas pretas e pardas, ${esc(i.ano)}`, barQ(gP, ['menor % negra', '', '', '', 'maior % negra']), 'Cor ou raça: IBGE (preta + parda). Recorte por município: a desigualdade dentro das cidades aparece no mapa por setor.');
+    h += figDisp(rows, 'rme', ind);
+    h += figura('Quintil de renda mais baixa e mais alta: comparação de indicadores', tabela([{ t: 'Indicador' }, { t: '1º quintil (renda baixa)', num: 1 }, { t: '5º quintil (renda alta)', num: 1 }, { t: 'Razão 5º/1º', num: 1 }], lin.map((l) => [esc(IND[l.id].nome) + ', ' + esc(IND[l.id].ano), fx(l.id, l.a), fx(l.id, l.b), l.r != null ? NF(l.r, 2) : '—'])), 'Quintis de população segundo a renda média municipal (Censo 2022).');
+    h += quadro(rows, ['rme', 'rmd', 'ppa', 'alf', 'ivsa', 'ivse', 'bfMil', 'desoc']);
+    h += '</div>';
+    h += met(`Os quintis reúnem municípios em ordem de renda até somar um quinto da população do recorte; assim cada grupo representa o mesmo número de pessoas (a cidade de São Paulo, sozinha, ocupa mais de um quarto do estado e fica inteira no grupo em que cai). Valores de cada grupo: média ponderada (população, domicílios ou moradores do entorno, conforme o indicador). A análise é municipal: médias municipais escondem a desigualdade dentro das cidades, que deve ser lida no mapa por setor censitário. Renda média do responsável: rendimento nominal mensal do responsável pelo domicílio, em R$ de julho de 2022.`, [R.censo, R.bf]);
     return h;
   };
 
   PG.ods = (rows) => {
-    const est = (id) => A.wavg(rows, id); const pct = (f) => { const ok = rows.filter(f).length; return ok / rows.length * 100; };
-    const card = (ods, cor, tit, id, meta, f) => { const i = IND[id]; if (!i) return ''; const p = f ? pct((m) => v(m, id) != null && f(v(m, id))) : null; return `<div class="ods" style="--c:${cor}"><small>ODS ${ods}</small><h4>${esc(tit)}</h4><div class="v">${fmtV(i, est(id))}</div><small>${esc(i.nome)}, ${esc(i.ano)} · média ponderada</small>${p != null ? `<div class="barra-p"><i style="width:${p.toFixed(1)}%"></i></div><small>${NF(p, 0)}% dos municípios ${esc(meta)}</small>` : ''}</div>`; };
-    let h = `<p>Indicadores do atlas associados aos Objetivos de Desenvolvimento Sustentável (Agenda 2030), ${emRec().replace(/^N/, 'n').replace(/^E/, 'e')}. Os cartões mostram o valor do recorte e a parcela dos municípios que atingem uma referência indicada.</p><div class="ods-grade">`;
+    const pct = (f) => (rows.filter(f).length / rows.length) * 100;
+    const card = (ods, cor, tit, id, meta, f) => { const i = IND[id]; if (!i) return ''; const c = conta(rows, id, f); const p = (c.n / rows.length) * 100; return `<div class="ods" style="--c:${cor}"><small>ODS ${ods}</small><h4>${esc(tit)}</h4><div class="v">${fxv(id, recVal(rows, id))}</div><small>${esc(i.nome)}, ${esc(i.ano)}</small><div class="barra-p"><i style="width:${p.toFixed(1)}%"></i></div><small>${c.n} de ${rows.length} municípios (${NF(p, 0)}%; ${pctPop(rows, c)} da população) ${esc(meta)}</small></div>`; };
+    let h = `<p>Indicadores do atlas associados aos Objetivos de Desenvolvimento Sustentável (Agenda 2030), ${emRec().replace(/^N/, 'n').replace(/^E/, 'e')}. Cada cartão mostra o valor do recorte e quantos municípios (e qual parcela da população) atingem a referência indicada.</p><div class="ods-grade">`;
+    h += card('1', '#e5243b', 'Proteção social', 'bfMil', 'com até 30 famílias no Bolsa Família por mil hab.', (x) => x <= 30);
     h += card('1 e 10', '#e5243b', 'Renda', 'rme', 'com renda média acima de R$ 2.500', (x) => x > 2500);
     h += card('3', '#4c9f38', 'Saúde e saneamento', 'sadrsai', 'com menos de 3 internações DRSAI por 10 mil hab. ao ano', (x) => x < 3);
-    h += card('3', '#4c9f38', 'Acesso à atenção básica', 'dub', 'com UBS a menos de 1 km, em média', (x) => x < 1);
+    h += card('3', '#4c9f38', 'Acesso à atenção básica', 'acubs', 'com 90% ou mais da população a até 2 km de UBS', (x) => x >= 90);
+    h += card('4', '#c5192d', 'Creche (meta 1 do PNE)', 'tf03', 'com 50% ou mais das crianças de 0 a 3 anos na creche', (x) => x >= 50);
+    h += card('4', '#c5192d', 'Ensino médio', 'idem', 'com IDEB 5,2 ou mais (rede pública)', (x) => x >= 5.2);
     h += card('4', '#c5192d', 'Alfabetização', 'alf', 'com analfabetismo abaixo de 3%', (x) => x < 3);
     h += card('6', '#26bde2', 'Água', 'agu', 'com 99% ou mais de água da rede', (x) => x >= 99);
     h += card('6', '#26bde2', 'Esgotamento', 'esg', 'com 90% ou mais de esgoto na rede (meta 2033)', (x) => x >= 90);
-    h += card('6', '#26bde2', 'Tratamento de esgoto', 'sies7', 'que tratam 90% ou mais do esgoto coletado', (x) => x >= 90);
-    h += card('11', '#fd9d24', 'Vulnerabilidade urbana', 'ivse', 'com IVSA abaixo de 20', (x) => x < 20);
-    h += card('11', '#fd9d24', 'Calor urbano', 'uvilha', 'sem ilha de calor média positiva', (x) => x <= 0);
+    h += card('6', '#26bde2', 'Tratamento de esgoto', 'sies7', 'que tratam 90% ou mais do esgoto (SINISA)', (x) => x >= 90);
+    h += card('8', '#a21942', 'Trabalho', 'desoc', 'com desocupação abaixo de 5%', (x) => x < 5);
+    h += card('11', '#fd9d24', 'Vulnerabilidade urbana', 'ivsa', 'com IVSA abaixo de 20', (x) => x < 20);
+    h += card('11', '#fd9d24', 'Resíduos', 'iqr', 'com aterro adequado (IQR acima de 7,0)', (x) => x > 7);
     h += card('11', '#fd9d24', 'Arborização das ruas', 'arb', 'com 80% ou mais de moradores em ruas arborizadas', (x) => x >= 80);
+    h += card('13', '#3f7e44', 'Política climática', 'mg_clima', 'com lei ou plano de mudança do clima', (x) => x > 0);
     h += card('13', '#3f7e44', 'Focos de calor', 'amfoc', 'com menos de 1 foco por 100 km² ao ano', (x) => x < 1);
     h += card('15', '#56c02b', 'Vegetação nativa', 'amveg', 'com 20% ou mais de vegetação nativa', (x) => x >= 20);
     h += '</div>';
-    const ids = ['agu', 'esg', 'alf', 'ivse', 'amveg', 'dub'].filter(temInd); const regs = porRegiao(rows, ids);
-    h += `<div class="an-grade">${figura('Indicadores ODS por região intermediária, 2022 a 2025', tabela([{ t: 'Região intermediária' }, ...ids.map((id) => ({ t: `${esc(IND[id].nome)} (${esc(un(IND[id]))}), ${esc(IND[id].ano)}`, num: 1 }))], regs.map((r) => [esc(r.n), ...ids.map((id) => NF(r.v[id], IND[id].casas))])), 'Fontes: IBGE, Censo 2022 e CNEFE 2022; MapBiomas Coleção 11; elaboração própria (IVSA). Média ponderada.')}</div>`;
-    h += '<div class="nota-met"><b>Metodologia.</b> As referências dos cartões são parâmetros de leitura do atlas (por exemplo, a meta de 90% de coleta de esgoto do Marco Legal do Saneamento), não metas oficiais dos ODS para cada município. A correspondência com as metas da Agenda 2030 é aproximada e deve ser lida como apoio ao planejamento.</div>';
+    const ids = ['agu', 'esg', 'tf03', 'idem', 'desoc', 'bfMil', 'ivsa', 'amveg'].filter(temInd);
+    h += `<div class="an-grade">${tabRegiao(rows, ids, 'Indicadores ODS por região intermediária, 2022 a 2026', 'Fontes: IBGE, Censo 2022; INEP; CGU; MapBiomas; elaboração própria (IVSA).')}</div>`;
+    h += met(`As referências dos cartões são parâmetros de leitura do atlas, escolhidos por terem base legal ou programática (Marco Legal do Saneamento, PNE, metas nacionais do IDEB, Código Florestal), e não metas oficiais dos ODS para cada município. A correspondência com as metas da Agenda 2030 é aproximada e deve ser lida como apoio ao planejamento.`, [R.agenda, R.marco, R.pne, R.censo]);
     return h;
   };
   const un = (i) => (i.unidade || '').startsWith('%') ? '%' : i.unidade;
@@ -228,15 +542,18 @@
     const rows = munsRec();
     const recs = recortes();
     let h = `<div class="an-nav" role="navigation" aria-label="Páginas de análise">${A.ANALISES.map((x) => `<button type="button" data-pg="an-${x.id}"${x.id === pg.id ? ' aria-current="page"' : ''}>${esc(x.t)}</button>`).join('')}</div>`;
-    h += `<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end"><div><div class="peq" style="font:600 11px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)">Analisar · ${esc(nomeRec())}</div><h2>${esc(pg.t)}</h2><p class="peq">${esc(pg.s)}.</p></div><div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="campo"><span>Recorte</span><select class="sel" id="anRec">${recs.map((r) => `<option value="${esc(r.id)}"${r.id === estado.rec ? ' selected' : ''}>${esc(r.n)}</option>`).join('')}</select></label><button type="button" class="btn" id="anCsv">CSV da página</button></div></div>`;
+    h += `<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end"><div><div class="peq" style="font:600 11px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)">Analisar · ${esc(nomeRec())}</div><h2>${esc(pg.t)}</h2><p class="peq">${esc(pg.s)}.</p></div><div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="campo"><span>Recorte</span><select class="sel" id="anRec">${recs.map((r) => `<option value="${esc(r.id)}"${r.id === estado.rec ? ' selected' : ''}>${esc(r.n)}</option>`).join('')}</select></label><label class="campo"><span>Rankings de taxas</span><select class="sel" id="anPop"><option value="0"${!estado.popMin ? ' selected' : ''}>Todos os municípios</option><option value="20000"${estado.popMin === 20000 ? ' selected' : ''}>20 mil hab. ou mais</option><option value="50000"${estado.popMin === 50000 ? ' selected' : ''}>50 mil hab. ou mais</option><option value="100000"${estado.popMin === 100000 ? ' selected' : ''}>100 mil hab. ou mais</option></select></label><button type="button" class="btn" id="anCsv">CSV da página</button></div></div>`;
+    ASYNC.length = 0;
     try { h += (PG[pg.id] || PG.sanea)(rows); } catch (e) { console.error(e); h += `<p>Não foi possível montar esta análise (${esc(e.message)}).</p>`; }
     box.innerHTML = h;
     box.querySelectorAll('canvas[data-mapa]').forEach((c) => miniMapa(c, c.dataset.mapa, rows, box.querySelector(`[data-leg="${c.dataset.mapa}"]`)));
     $('#anRec', box).onchange = (e) => { estado.rec = e.target.value; render(pg.id, box, A); };
     const di = $('#anDesigInd', box); if (di) di.onchange = (e) => { estado.desigInd = e.target.value; render(pg.id, box, A); };
     $('#anCsv', box).onclick = () => csvPagina(pg, rows);
+    $('#anPop', box).onchange = (e) => { estado.popMin = +e.target.value; render(pg.id, box, A); };
+    ASYNC.splice(0).forEach(([k, fn]) => { const el = box.querySelector(`[data-async="${k}"]`); if (!el) return; fn().then((x) => { el.innerHTML = x || ''; }).catch((e) => { console.error(e); el.innerHTML = `<p class="peq">Não foi possível carregar os pontos (${esc(e.message)}).</p>`; }); });
   }
-  const IDS_PG = { evolucao: ['p', 'p10', 'var', 'cri', 'ido', 'ppa', 'ind', 'mor'], sanea: ['agu', 'agd', 'esg', 'pre', 'lix', 'ban', 'sies1', 'sies7', 'sadrsai'], saude: ['dub', 'dho', 'dsa', 'sadrsai', 'saresp', 'sadeng', 'saubs', 'saleit'], amb: ['amveg', 'amvvar', 'amfoc', 'amurb', 'ampas', 'amagr', 'amsil', 'cveg', 'ndvi', 'tst', 'uvilha', 'app', 'ina', 'mina', 'ero'], desig: ['rme', 'rmd', 'ppa', 'alf', 'esg', 'agu', 'dub', 'des', 'oni', 'arb', 'ivse'], ods: ['rme', 'sadrsai', 'dub', 'alf', 'agu', 'esg', 'sies7', 'ivse', 'uvilha', 'arb', 'amfoc', 'amveg'] };
+  const IDS_PG = { evolucao: ['p', 'p10', 'var', 'cri', 'ido', 'p017', 'pc03', 'pc45', 'pc614', 'pc1517', 'pc1824', 'ppa', 'ind', 'qui', 'mor', 'purb'], sanea: ['agu', 'agd', 'esg', 'ade', 'fos', 'pre', 'lix', 'ban', 'sies1', 'sies7', 'iqr', 'rsupc', 'sadrsai'], saude: ['dub', 'dho', 'acubs', 'saubs', 'saleit', 'sadrsai', 'saresp', 'sadeng'], educacao: ['tf03', 'tf45', 'tf614', 'tf1517', 'tf1824', 'mtBas', 'mtCre', 'mtCreC', 'mtPre', 'mtEm', 'mtProf', 'mtEja', 'mtEsp', 'idai', 'idaf', 'idem', 'tdiEf', 'tdiEm', 'abEf', 'abEm', 'alf', 'grad', 'gradMil', 'supM', 'supSede'], social: ['bfFam', 'bfMil', 'bfVal', 'bfMed', 'desoc', 'partic', 'rendOc', 'rme', 'rmd', 'ivsa'], emprego: ['rais', 'raisPc', 'rInd', 'rCom', 'rSer', 'rAdm', 'rAgr', 'cag25', 'cag26', 'cag25r', 'desoc', 'partic', 'rendOc', 'ecpib', 'ecpc'], amb: ['amveg', 'amvvar', 'amfoc', 'amurb', 'ampas', 'amagr', 'amsil', 'cveg', 'ndvi', 'tst', 'uvilha', 'app', 'ina', 'erv'], qamb: ['acg', 'acg10', 'acTot', 'acRea', 'acPos', 'acInd', 'iqr', 'rsupc', 'va', 'va24', 'sies7', 'igam'], desas: ['dsT', 'dsT10', 'dsInu', 'dsMm', 'dsSeca', 'dsTemp', 'dsFogo', 'dsObt', 'dsDes10', 'dsPrej', 's2rec', 'rsSet', 'rsPes', 'rsPesP', 'seegB', 'seegPc', 'seegVar', 'mg_clima'], desig: ['rme', 'rmd', 'ppa', 'alf', 'esg', 'agu', 'dub', 'des', 'oni', 'arb', 'ivse', 'ivsa', 'idai', 'tf03', 'bfMil', 'desoc'], ods: ['bfMil', 'rme', 'sadrsai', 'acubs', 'tf03', 'idem', 'alf', 'agu', 'esg', 'sies7', 'desoc', 'ivsa', 'iqr', 'arb', 'mg_clima', 'amfoc', 'amveg'] };
   function csvPagina(pg, rows) {
     const ids = (IDS_PG[pg.id] || []).filter((id) => IND[id] || id === 'p10');
     const cab = ['cod_ibge', 'municipio', 'regiao_intermediaria', 'populacao_2022', ...ids.filter((id) => id !== 'p').map((id) => IND[id] ? `${IND[id].nome} (${IND[id].unidade}), ${IND[id].ano}` : 'populacao_2010')];

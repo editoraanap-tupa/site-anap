@@ -257,10 +257,15 @@
 
   // ---------------------------------------------------------------- Painéis e páginas Analisar
   const ANALISES = [
-    { id: 'evolucao', t: 'Evolução da população', s: 'Censos e estrutura etária' },
-    { id: 'sanea', t: 'Saneamento', s: 'Água, esgoto, lixo e SINISA' },
+    { id: 'evolucao', t: 'População', s: 'Censos, idade, cor ou raça' },
+    { id: 'sanea', t: 'Saneamento', s: 'Água, esgoto, tratamento e lixo' },
     { id: 'saude', t: 'Saúde', s: 'Acesso, internações e dengue' },
-    { id: 'amb', t: 'Meio ambiente', s: 'Vegetação, uso da terra, calor e riscos' },
+    { id: 'educacao', t: 'Educação', s: 'Creche à faculdade, IDEB e fluxo' },
+    { id: 'social', t: 'Proteção social e renda', s: 'Bolsa Família, desocupação e renda' },
+    { id: 'emprego', t: 'Emprego e economia', s: 'RAIS, CAGED e PIB' },
+    { id: 'amb', t: 'Natureza e território', s: 'Vegetação, uso da terra, queimadas e calor' },
+    { id: 'qamb', t: 'Qualidade ambiental', s: 'Rios, ar, áreas contaminadas e resíduos' },
+    { id: 'desas', t: 'Riscos e clima', s: 'Desastres, áreas de risco e emissões' },
     { id: 'desig', t: 'Desigualdades', s: 'Renda, cor ou raça e serviços' },
     { id: 'ods', t: 'Síntese ODS', s: 'Indicadores associados aos ODS' }
   ];
