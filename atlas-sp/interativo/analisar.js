@@ -530,6 +530,7 @@
   async function pdfPagina(pg, box, bt, citaTxt) {
     const rot = bt.textContent; bt.disabled = true; bt.textContent = 'Gerando PDF…';
     const wOld = box.style.width, mOld = box.style.maxWidth;
+    const temaOld = document.documentElement.dataset.tema; delete document.documentElement.dataset.tema; // PDF sempre no tema claro
     try {
       await A.carregaScript(A.VENDOR + 'html2canvas.min.js'); await A.carregaScript(A.VENDOR + 'jspdf.umd.min.js');
       box.style.width = '1000px'; box.style.maxWidth = '1000px'; await new Promise((r) => setTimeout(r, 120));
@@ -560,7 +561,7 @@
       const nome = `atlas-sp_analise_${pg.id}${estado.rec ? '_' + estado.rec.replace(/[^a-z0-9]+/gi, '-') : ''}.pdf`;
       window.baixarArquivo(pdf.output('blob'), nome);
     } catch (e) { console.error(e); alert('Não foi possível gerar o PDF: ' + e.message); }
-    finally { box.style.width = wOld; box.style.maxWidth = mOld; bt.disabled = false; bt.textContent = rot; }
+    finally { if (temaOld) document.documentElement.dataset.tema = temaOld; box.style.width = wOld; box.style.maxWidth = mOld; bt.disabled = false; bt.textContent = rot; }
   }
   const IDS_PG = { evolucao: ['p', 'p10', 'var', 'cri', 'ido', 'p017', 'pc03', 'pc45', 'pc614', 'pc1517', 'pc1824', 'ppa', 'ind', 'qui', 'mor', 'purb'], sanea: ['agu', 'agd', 'esg', 'ade', 'fos', 'pre', 'lix', 'ban', 'sies1', 'sies7', 'iqr', 'rsupc', 'sadrsai'], saude: ['dub', 'dho', 'acubs', 'saubs', 'saleit', 'sadrsai', 'saresp', 'sadeng'], educacao: ['tf03', 'tf45', 'tf614', 'tf1517', 'tf1824', 'mtBas', 'mtCre', 'mtCreC', 'mtPre', 'mtEm', 'mtProf', 'mtEja', 'mtEsp', 'idai', 'idaf', 'idem', 'tdiEf', 'tdiEm', 'abEf', 'abEm', 'alf', 'grad', 'gradMil', 'supM', 'supSede'], social: ['bfFam', 'bfMil', 'bfVal', 'bfMed', 'desoc', 'partic', 'rendOc', 'rme', 'rmd', 'ivsa'], emprego: ['rais', 'raisPc', 'rInd', 'rCom', 'rSer', 'rAdm', 'rAgr', 'cag25', 'cag26', 'cag25r', 'desoc', 'partic', 'rendOc', 'ecpib', 'ecpc'], amb: ['amveg', 'amvvar', 'amfoc', 'amurb', 'ampas', 'amagr', 'amsil', 'cveg', 'ndvi', 'tst', 'uvilha', 'app', 'ina', 'erv'], qamb: ['acg', 'acg10', 'acTot', 'acRea', 'acPos', 'acInd', 'iqr', 'rsupc', 'va', 'va24', 'sies7', 'igam'], desas: ['dsT', 'dsT10', 'dsInu', 'dsMm', 'dsSeca', 'dsTemp', 'dsFogo', 'dsObt', 'dsDes10', 'dsPrej', 's2rec', 'rsSet', 'rsPes', 'rsPesP', 'seegB', 'seegPc', 'seegVar', 'mg_clima'], desig: ['rme', 'rmd', 'ppa', 'alf', 'esg', 'agu', 'dub', 'des', 'oni', 'arb', 'ivse', 'ivsa', 'idai', 'tf03', 'bfMil', 'desoc'], ods: ['bfMil', 'rme', 'sadrsai', 'acubs', 'tf03', 'idem', 'alf', 'agu', 'esg', 'sies7', 'desoc', 'ivsa', 'iqr', 'arb', 'mg_clima', 'amfoc', 'amveg'] };
   function csvPagina(pg, rows) {
