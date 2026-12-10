@@ -106,7 +106,7 @@
   <section class="met" aria-labelledby="met-h">
     <div class="wrap met-grid">
       <nav class="met-toc" aria-label="Nesta página"><b>Nesta página</b>
-        <a href="#m-atlas">1. Os Atlas</a><a href="#m-principios">2. Princípios</a><a href="#m-fontes">3. Fontes</a><a href="#m-ind">4. Indicadores e fórmulas</a><a href="#m-ivsa">5. IVSA</a><a href="#m-setor">6. Camadas por setor e satélite</a><a href="#m-mapas">7. Como os mapas são feitos</a><a href="#m-aud">8. Auditoria de 9/12/2026</a><a href="#m-lim">9. Limitações</a><a href="#m-cred">10. Créditos e citação</a>
+        <a href="#m-atlas">1. Os Atlas</a><a href="#m-principios">2. Princípios</a><a href="#m-fontes">3. Fontes</a><a href="#m-ind">4. Indicadores e fórmulas</a><a href="#m-ivsa">5. IVSA</a><a href="#m-setor">6. Camadas por setor e satélite</a><a href="#m-mapas">7. Como os mapas são feitos</a><a href="#m-aud">8. Auditorias de 9 e 10/12/2026</a><a href="#m-lim">9. Limitações</a><a href="#m-cred">10. Créditos e citação</a>
       </nav>
       <div class="met-body prose">
         <p class="met-lead" id="met-h">Os Atlas do Instituto ANAP usam <b>somente dados oficiais e públicos</b>. Nada é estimado sem que o método esteja descrito aqui. Em 9 de dezembro de 2026 todos os dados publicados foram <b>conferidos de novo contra as fontes primárias</b>, baixadas outra vez naquele dia. O resultado está na seção 8.</p>
@@ -222,7 +222,8 @@
           <li><b>Norte, escala e declinação magnética</b> (WMM-2025) em cada mapa municipal; grade UTM no fuso do município.</li>
         </ul>
 
-        <h2 id="m-aud">8. Auditoria de 9 de dezembro de 2026</h2>
+        <h2 id="m-aud">8. Auditorias de 9 e 10 de dezembro de 2026</h2>
+        <h3>8.1 Primeira auditoria (9/12/2026): Atlas do Brasil, de SP, de Tupã e base do Interativo</h3>
         <p>Todas as fontes abaixo foram <b>baixadas de novo</b> no dia 9/12/2026, direto do órgão de origem. Os valores publicados no site foram recalculados com elas.</p>
         <div class="met-scroll"><table class="met-t met-aud"><thead><tr><th>O que foi conferido</th><th>Como</th><th>Resultado</th></tr></thead><tbody>
           <tr><td>População 2022 dos 5.570 municípios</td><td>SIDRA 4714</td><td class="ok">5.570 de 5.570 idênticos</td></tr>
@@ -243,6 +244,28 @@
         </tbody></table></div>
         <p><b>Valores extremos conferidos.</b> Alguns municípios têm números muito acima dos demais. Todos foram conferidos na fonte e são o que o registro oficial informa: Treze de Maio-SC (3.336 internações por 10 mil hab./ano), Passagem Franca-MA (877 internações por DRSAI por 10 mil), Jaguapitã-PR (18.265 casos de dengue por 100 mil/ano), Jaci-SP (22,7 leitos SUS por mil hab.) e Vinhedo-SP (esgoto tratado = 129% do coletado, valor declarado pelo prestador ao SINISA). Em municípios pequenos, poucos casos mudam muito a taxa.</p>
 
+        <h3 id="m-aud2">8.2 Segunda auditoria (10/12/2026): dados novos do Atlas Interativo</h3>
+        <p>Entre 8 e 10/12/2026 o Atlas Interativo ganhou qualidade da água, do ar, áreas contaminadas, resíduos, VerdeAzul, gestão ambiental (MUNIC), o painel de mudanças climáticas e riscos e o de educação e proteção social. Cada número foi conferido de novo na fonte original. Quando o servidor do órgão bloqueia acessos automáticos, a consulta foi feita pelo navegador da equipe.</p>
+        <div class="met-scroll"><table class="met-t met-aud"><thead><tr><th>O que foi conferido</th><th>Como</th><th>Resultado</th></tr></thead><tbody>
+          <tr><td>Crianças e jovens por idade, frequência escolar, graduação, desocupação e participação (Censo 2022)</td><td>nova consulta às tabelas SIDRA 9514, 10056, 10324 e 10299, 645 municípios</td><td class="ok">idênticos</td></tr>
+          <tr><td>IDEB 2023, distorção idade-série e abandono 2024 (rede pública)</td><td>arquivos municipais do INEP</td><td class="ok">idênticos (643, 626 e 607 municípios com IDEB)</td></tr>
+          <tr><td>Bolsa Família, outubro de 2026</td><td>Portal da Transparência (CGU), consulta por município</td><td class="ok">igual (capital: R$ 480.000.032,00 nos dois)</td></tr>
+          <tr><td>Qualidade do aterro (IQR 2025) e lixo por habitante</td><td>anexo do Inventário de Resíduos Sólidos 2025 da CETESB, 28 municípios sorteados</td><td class="ok">idênticos; 613 adequados, 25 inadequados e 7 fora do estado, como no relatório</td></tr>
+          <tr><td>Áreas contaminadas</td><td>cadastro da CETESB (SIGAM) e relatório anual 2025</td><td class="ok">7.374 áreas no cadastro (7.330 em dez./2025, segundo o relatório); 4.680 ainda em gerenciamento</td></tr>
+          <tr><td>Qualidade do ar (66 estações)</td><td>Apêndice 4 do relatório de qualidade do ar 2025 da CETESB</td><td class="ok">médias anuais e classes conferidas (Decreto estadual 59.113/2013)</td></tr>
+          <tr><td>Qualidade da água (IQA)</td><td>série oficial 2018–2023 da CETESB</td><td class="ok">98% dos pontos a até 3 pontos do IQA oficial de 2023. O IQA de 2024 é calculado pelo atlas com a fórmula da CETESB; a DBO é estimada pelo carbono orgânico (COT), o que está dito na ficha do ponto</td></tr>
+          <tr><td>Programa Município VerdeAzul</td><td>resultados publicados pela Semil</td><td class="ok">ciclo 2025–2026: 117 certificados e 88 qualificados, como a Semil divulgou; ciclo 2024–2025 confere com o ranking oficial</td></tr>
+          <tr><td>Gestão ambiental municipal (MUNIC)</td><td>bases da MUNIC 2020 e do Suplemento de Saneamento 2023 no servidor do IBGE</td><td class="ok">todas as variáveis idênticas</td></tr>
+          <tr><td>Áreas de risco geológico (SGB)</td><td>nova consulta ao serviço WFS do SGB</td><td class="ok">907 setores de risco alto e muito alto em 102 municípios e 482.174 pessoas, idênticos</td></tr>
+          <tr><td>Desastres 1991–2025</td><td>base nacional do Atlas Digital de Desastres (v1.1), lida de novo</td><td class="ok">2.788 registros em SP; 2.781 sem as epidemias; 777 mortes</td></tr>
+          <tr><td>Emissões de gases de efeito estufa (SEEG 14.0)</td><td>planilha municipal do SEEG</td><td class="ok">conferidas. Em 6 municípios com grandes aterros o SEEG lança valores negativos na disposição de resíduos, e o total do município fica negativo; isso está explicado na ficha</td></tr>
+          <tr><td>Rendimento médio dos ocupados</td><td>SIDRA 10289 e 10299</td><td class="fix"><b>Erro encontrado e corrigido.</b> O atlas usava o rendimento de todas as fontes (aposentadoria, aluguel etc.), mas o rótulo dizia "de todos os trabalhos". Agora usa o rendimento de todos os trabalhos (SIDRA 10289): R$ 3.460 no estado, em vez de R$ 3.639</td></tr>
+          <tr><td>Ano da RAIS</td><td>total nacional do arquivo comparado com as publicações do MTE</td><td class="fix"><b>Corrigido.</b> O arquivo soma 55.316.614 vínculos, o estoque de 31/12/2023 que o MTE usa como base na RAIS 2024. O atlas dizia 2024; agora diz 2023</td></tr>
+          <tr><td>Saldo do emprego formal 2025 (CAGED)</td><td>comparação com o anúncio do MTE de jan./2026</td><td class="fix"><b>Nota acrescentada.</b> Os microdados de dez./2026 já incluem declarações entregues fora do prazo e exclusões: +300.261 no estado, contra +311.228 anunciados em janeiro</td></tr>
+          <tr><td>Danos e prejuízos dos desastres</td><td>arquivo do Atlas Digital</td><td class="fix"><b>Corrigido.</b> Os valores vêm corrigidos pela inflação (IGP-DI, dez./2022), não são nominais, como dizia o atlas</td></tr>
+          <tr><td>Dados mais recentes disponíveis</td><td>consulta aos sites do INEP e do IBGE</td><td class="fix"><b>Atualizado.</b> IDEB 2025 (divulgado em 05/08/2026), distorção idade-série e abandono 2025 e MUNIC 2025 (conselho, fundo, pagamento por serviços ambientais e lei sobre clima) já estavam publicados e entraram no lugar de IDEB 2023, fluxo 2024 e MUNIC 2020. O IDEB do estado passou a ser o oficial do INEP (6,5 nos anos iniciais e 5,2 nos finais)</td></tr>
+        </tbody></table></div>
+
         <h2 id="m-lim">9. Limitações conhecidas</h2>
         <ul>
           <li><b>Vegetação nativa (MapBiomas)</b>: o produto municipal de vegetação secundária aplica filtros próprios. Em SP ele fica cerca de 3% abaixo da estatística estadual de cobertura. No Brasil a diferença é de 0,7%.</li>
@@ -252,8 +275,11 @@
           <li><b>Hospital/UPA mais próximo</b> (fora de Tupã): identificado pelo nome no CNEFE, inclui serviços privados e pode repetir o mesmo hospital.</li>
           <li><b>Entorno dos domicílios</b>: só existe nos setores pesquisados pelo IBGE, em geral urbanos.</li>
           <li><b>SINISA</b>: só os municípios com prestador informado têm dado (2.749 no Brasil). Os indicadores não equivalem ao ICTEM da CETESB, que não pôde ser obtido.</li>
-          <li><b>Dados sem acesso automático</b>, ainda não incorporados: UGRHI, IQA e ICTEM (CETESB), cobertura completa por município da Coleção 11 do MapBiomas (cana, soja, pastagem) e cavernas (CECAV).</li>
+          <li><b>Dados sem acesso automático</b>, ainda não incorporados: UGRHI e ICTEM (CETESB), cobertura completa por município da Coleção 11 do MapBiomas (cana, soja, pastagem) e cavernas (CECAV).</li>
           <li><b>2026</b>: dados de saúde e focos de 2026 são parciais e não entram nas médias.</li>
+          <li><b>Áreas de risco (SGB)</b>: só 102 municípios paulistas foram setorizados pelo Serviço Geológico do Brasil. Os demais ficam sem dado, o que não quer dizer que não tenham risco (muitos foram mapeados pelo IPT ou pela Defesa Civil estadual).</li>
+          <li><b>Desastres</b>: contam só o que cada município notificou ao governo federal.</li>
+          <li><b>RAIS</b>: o atlas usa a RAIS 2023; a RAIS 2024 ainda não foi incorporada.</li>
         </ul>
 
         <h2 id="m-cred">10. Créditos e como citar</h2>
