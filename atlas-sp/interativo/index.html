@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="tema-escuro.css">
+<script>try{if(localStorage.getItem('atlasSP.tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
 </head>
 <body>
 <a class="sr" href="#corpo">Ir para o mapa</a>
@@ -57,7 +59,7 @@
       </div>
     </div>
     <div class="nav-dir">
-      <button type="button" class="chip-cb" id="btCb" aria-pressed="false" title="Alterna as cores do mapa para uma paleta segura para daltonismo">Paleta para daltonismo</button>
+      <button type="button" class="chip-tema" id="btTema" aria-pressed="false" title="Mudar para o tema escuro"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Claro</span></button>
     </div>
   </div>
 </nav>

@@ -2,7 +2,7 @@
    Motor do mapa em canvas (sem Leaflet/OpenLayers), seguindo o modelo do Atlas Interativo de Mato Grosso:
    vista estadual por município, setores censitários sob demanda (pacotes ../mun/), legenda com ano, seta de norte NG/NM
    com declinação WMM-2025, escala dinâmica, coordenadas GMS e UTM, quintis/intervalos iguais, "sem dado" ≠ "oculto pelo IBGE",
-   ficha, comparativo com média ponderada, painéis temáticos, link no hash, paleta para daltonismo, PNG/PDF A4 300 dpi e CSV. */
+   ficha, comparativo com média ponderada, painéis temáticos, link no hash, tema claro/escuro, PNG/PDF A4 300 dpi e CSV. */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
@@ -22,7 +22,7 @@
   // ---------------------------------------------------------------- Estado
   const st = {
     painel: null, ind: null, mun: null, rec: null, foco: null, urb: false, classe: 'qui', vis: 'estado',
-    cb: localStorage.getItem('atlasSP.cb') === '1', view: null, sel: null, cmpModo: 'dist', ord: { col: 'v', dir: -1 },
+    cb: false, view: null, sel: null, cmpModo: 'dist', ord: { col: 'v', dir: -1 },
     cam: {}, opa: {}, medir: null, loc: true, ferr: null, pins: [], fundo: 'neutro'
   };
   const A = (window.ATLAS = { st });
@@ -328,7 +328,6 @@
     A.valMun = valMun; A.nomeCurto = nomeCurto; A.pacoteLeve = pacoteLeve; A.BB_SP = BB_SP; A.gms = gms; A.norm = norm; A.dataBR = dataBR; A.aneis = aneis; A.bbPolys = bbPolys; A.dentro = dentro; A.isNum = isNum; A.PAINEIS = PAINEIS;
     A.EST = (ctx.est.features || []).map((f) => { const pl = aneis(f.geometry); return { s: f.properties.s, n: f.properties.n, pl, bb: bbPolys(pl) }; });
     montaKPIs(); montaPortal(); montaMenuAnalisar(); montaFontes();
-    $('#btCb').setAttribute('aria-pressed', st.cb);
     ligaEventos();
     addEventListener('hashchange', leHash);
     await leHash();
@@ -1315,7 +1314,7 @@
   function syncControles() {
     $('#aTudo').setAttribute('aria-pressed', !st.urb); $('#aUrb').setAttribute('aria-pressed', st.urb);
     $('#cQui').setAttribute('aria-pressed', st.classe === 'qui'); $('#cIgu').setAttribute('aria-pressed', st.classe === 'igu');
-    $('#fVisao').value = st.vis; $('#btCb').setAttribute('aria-pressed', st.cb);
+    $('#fVisao').value = st.vis;
   }
 
   // ---------------------------------------------------------------- Exportação: PNG e PDF (A4 paisagem, 300 dpi)
@@ -1502,7 +1501,11 @@
       if (!e.target.closest('.busca-rec')) $('#acLista').hidden = true;
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fechaMenus(); $('#acLista').hidden = true; if (st.medir) paraMedir(); if (st.ferr) modoFerr(null); } });
-    $('#btCb').onclick = () => { st.cb = !st.cb; localStorage.setItem('atlasSP.cb', st.cb ? '1' : '0'); $('#btCb').setAttribute('aria-pressed', st.cb); agenda(true); };
+    // tema claro/escuro (só na tela; PNG, PDF e impressão saem sempre claros)
+    const SOL = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', LUA = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+    const poeTema = (esc) => { const b = $('#btTema'); if (esc) document.documentElement.dataset.tema = 'escuro'; else delete document.documentElement.dataset.tema; b.setAttribute('aria-pressed', esc); $('svg', b).innerHTML = esc ? LUA : SOL; $('span', b).textContent = esc ? 'Escuro' : 'Claro'; b.title = esc ? 'Tema escuro ativo. Clique para voltar ao claro' : 'Tema claro ativo. Clique para mudar para o escuro'; };
+    poeTema(document.documentElement.dataset.tema === 'escuro');
+    $('#btTema').onclick = () => { const esc = document.documentElement.dataset.tema !== 'escuro'; poeTema(esc); try { localStorage.setItem('atlasSP.tema', esc ? 'escuro' : 'claro'); } catch (e) { } };
     // lista e camadas
     const alterna = (bt, set, k) => { const ab = bt.getAttribute('aria-expanded') !== 'true'; bt.setAttribute('aria-expanded', ab); bt.nextElementSibling.hidden = !ab; if (ab) set.add(k); else set.delete(k); };
     const vaiAba = (e) => { const b = e.target.closest('[data-aba]'); if (!b) return false; aba(b.dataset.aba === 'ind'); return true; };
