@@ -24,8 +24,9 @@
 
   // ---------------------------------------------------------------- componentes
   function kpi(rot, val, nota, cor) { return `<div class="an-kpi" style="--c:${cor || '#17603f'}"><div class="rot">${rot}</div><div class="val${String(val).length > 11 ? ' longo' : ''}">${val}</div><div class="nota">${nota || ''}</div></div>`; }
-  function kpiInd(id, rows, cor, nota) { const i = IND[id]; if (!i) return ''; return kpi(`${i.nome}, ${i.ano}`, fmtV(i, A.wavg(rows, id)), nota || `média ponderada · ${esc(String(i.fonte || '').split(/[(;]/)[0].replace(/,\s*Agregados.*$/, '').trim())}`, cor); }
-  function figura(t, corpo, fonte, id) { return `<figure class="cartao"${id ? ` id="${id}"` : ''}><figcaption>${t}</figcaption><div class="chart">${corpo}</div>${fonte ? `<div class="fig-f">${fonte}</div>` : ''}</figure>`; }
+  function kpiInd(id, rows, cor, nota) { const i = IND[id]; if (!i) return ''; const tot = A.MUN && rows.length === A.MUN.length; const E = A.CAT && A.CAT.estado; const of = tot && E && typeof E[id] === 'number'; const soma = i.pond === 'soma' || i.peso === 'soma'; const val = of ? E[id] : A.wavg(rows, id); const como = of ? 'valor do estado' : soma ? 'soma dos municípios' : 'média ponderada'; return kpi(`${i.nome}${String(i.nome).includes(i.ano) ? '' : ', ' + i.ano}`, SEMUN_K.test(i.unidade || '') ? NF(val, i.casas) : fmtV(i, val), nota || `${como} · ${esc(String(i.fonte || '').split(/[(;,]/)[0].trim())}`, cor); }
+  const SEMUN_K = /^(nota|pontos|índice|instrumentos)/;
+  function figura(t, corpo, fonte, id, cls) { return `<figure class="cartao${cls ? ' ' + cls : ''}"${id ? ` id="${id}"` : ''}><figcaption>${t}</figcaption><div class="chart">${corpo}</div>${fonte ? `<div class="fig-f">${fonte}</div>` : ''}</figure>`; }
 
   function barrasH(dados, o = {}) {
     const W = 620, lh = o.lh || 22, pad = 190, H = dados.length * lh + 28; const max = o.max != null ? o.max : Math.max(...dados.map((d) => d.v), 0) || 1; const min = Math.min(0, ...dados.map((d) => d.v));
@@ -132,18 +133,19 @@
   // quadro estatístico
   function quadro(rows, ids, tit) {
     ids = ids.filter(temInd); if (!ids.length) return '';
-    const lin = ids.map((id) => { const s = est(rows, id); const i = IND[id]; if (!s) return null; return [`${esc(i.nome)}<br><span class="peq">${esc(i.unidade || '')} · ${esc(i.ano)}</span>`, `<b>${fxs(id, ehSoma(id) ? s.soma : s.rec)}</b>${ehSoma(id) ? '<br><span class="peq">total</span>' : ''}`, fxs(id, s.med), `${fxs(id, s.p10)} – ${fxs(id, s.p90)}`, `${fxs(id, s.lo.x)}<br><span class="peq">${nomeM(s.lo, s.nlo)}</span>`, `${fxs(id, s.hi.x)}<br><span class="peq">${nomeM(s.hi, s.nhi)}</span>`, s.cv != null ? NF(s.cv, 0) + '%' : '—', `${s.n}/${s.nt}`]; }).filter(Boolean);
-    return figura(tit || `Quadro estatístico (${esc(nomeRec())})`, tabela([{ t: 'Indicador' }, { t: todoEstado(rows) ? 'Estado' : 'Recorte', num: 1 }, { t: 'Mediana dos municípios', num: 1 }, { t: 'P10 – P90', num: 1 }, { t: 'Mínimo', num: 1 }, { t: 'Máximo', num: 1 }, { t: 'Coef. de variação', num: 1 }, { t: 'Municípios com dado', num: 1 }], lin, { h: 560 }), `Estado: valor oficial da fonte ou calculado com numerador e denominador estaduais. Recortes: média ponderada (população, domicílios ou área, conforme o indicador) ou soma. Mediana, percentis (P10 = valor abaixo do qual estão 10% dos municípios) e coeficiente de variação (desvio-padrão ÷ média) tratam cada município como uma unidade, sem ponderação.`);
+    const lin = ids.map((id) => { const s = est(rows, id); const i = IND[id]; if (!s) return null; return [`${esc(i.nome)}<br><span class="peq">${esc(i.unidade || '')} · ${esc(i.ano)}${s.n < s.nt * 0.6 ? ` · estatísticas só dos ${s.n} municípios com dado${i.semDado ? ` (os demais: ${esc(i.semDado)})` : ''}` : ''}</span>`, `<b>${fxs(id, ehSoma(id) && !todoEstado(rows) ? s.soma : s.rec)}</b>${ehSoma(id) ? `<br><span class="peq">total${todoEstado(rows) && isNum(s.rec) && Math.abs(s.rec - s.soma) > Math.abs(s.soma) * 0.001 ? `; soma dos municípios: ${fxs(id, s.soma)}` : ''}</span>` : ''}`, fxs(id, s.med), `${fxs(id, s.p10)} – ${fxs(id, s.p90)}`, `${fxs(id, s.lo.x)}<br><span class="peq">${nomeM(s.lo, s.nlo)}</span>`, `${fxs(id, s.hi.x)}<br><span class="peq">${nomeM(s.hi, s.nhi)}</span>`, s.cv != null ? NF(s.cv, 0) + '%' : '—', `${s.n}/${s.nt}`]; }).filter(Boolean);
+    return figura(tit || `Quadro estatístico (${esc(nomeRec())})`, tabela([{ t: 'Indicador' }, { t: todoEstado(rows) ? 'Estado' : 'Recorte', num: 1 }, { t: 'Mediana dos municípios', num: 1 }, { t: 'P10 – P90', num: 1 }, { t: 'Mínimo', num: 1 }, { t: 'Máximo', num: 1 }, { t: 'Coef. de variação', num: 1 }, { t: 'Municípios com dado', num: 1 }], lin, { h: 99999 }), `Estado: valor oficial da fonte ou calculado com numerador e denominador estaduais. Recortes: média ponderada (população, domicílios ou área, conforme o indicador) ou soma. Mediana, percentis (P10 = valor abaixo do qual estão 10% dos municípios) e coeficiente de variação (desvio-padrão ÷ média) tratam cada município como uma unidade, sem ponderação.`, null, 'largo');
   }
   // ranking com posição no estado
   function ranking(rows, id, n, tit) {
     const i = IND[id]; if (!i) return ''; n = n || 10; const pm = ehSoma(id) ? 0 : estado.popMin || 0; const ok = rows.filter((m) => v(m, id) != null && (m.d.p || 0) >= pm); if (ok.length < 4) return '';
     const desc = ok.slice().sort((a, b) => v(b, id) - v(a, id)); const pior = i.sentido === 'melhor_maior' ? desc.slice().reverse() : desc;
-    const linha = (m) => { const p = posEstado(m, id); return [esc(m.n), esc(m.d.nm_rgint || ''), fx(id, v(m, id)), NF(m.d.p, 0), p ? `${p[0]}º de ${p[1]}` : '—']; };
-    const cols = [{ t: 'Município' }, { t: 'Região intermediária' }, { t: esc(i.unidade || 'valor'), num: 1 }, { t: 'População 2022', num: 1 }, { t: 'Posição no estado (1º = maior)', num: 1 }];
+    const linha = (m) => { const p = posEstado(m, id); return [esc(m.n), esc(m.d.nm_rgint || ''), fxc(id, v(m, id)), NF(m.d.p, 0), p ? `${p[0]}º de ${p[1]}` : '—']; };
+    const cols = [{ t: 'Município' }, { t: 'Região intermediária' }, { t: `Valor<br><span class="peq">${esc(i.unidade || '')}</span>`, num: 1 }, { t: 'População 2022', num: 1 }, { t: 'Posição no estado (1º = maior)', num: 1 }];
     const rotA = i.sentido === 'neutro' ? 'Maiores valores' : 'Situação mais crítica', rotB = i.sentido === 'neutro' ? 'Menores valores' : 'Melhor situação';
     const a = pior.slice(0, n), b = pior.slice(-n).reverse();
-    return figura((tit || `${esc(i.nome)}, ${esc(i.ano)}: extremos (${esc(nomeRec())})`) + (pm ? ` · só municípios com ${NF(pm, 0)} hab. ou mais` : ''), `<div class="an-dupla"><div><h4>${rotA}</h4>${tabela(cols, a.map(linha), { h: 999 })}</div><div><h4>${rotB}</h4>${tabela(cols, b.map(linha), { h: 999 })}</div></div>`, `${esc(i.fonte)}.`);
+    if (ehSoma(id)) { const top = desc.slice(0, 15); return figura((tit || `${esc(i.nome)}, ${esc(i.ano)}: os 15 maiores (${esc(nomeRec())})`) + '', tabela(cols, top.map(linha), { h: 99999 }), `${esc(i.fonte)}. ${ok.length} municípios com dado; os 15 maiores somam ${NF((100 * top.reduce((x, m) => x + v(m, id), 0)) / (ok.reduce((x, m) => x + v(m, id), 0) || 1), 1)}% do total do recorte.`, null, 'largo'); }
+    return figura((tit || `${esc(i.nome)}, ${esc(i.ano)}: extremos (${esc(nomeRec())})`) + (pm ? ` · só municípios com ${NF(pm, 0)} hab. ou mais` : ''), `<div class="an-dupla"><div><h4>${rotA}</h4>${tabela(cols, a.map(linha), { h: 999 })}</div><div><h4>${rotB}</h4>${tabela(cols, b.map(linha), { h: 999 })}</div></div>`, `${esc(i.fonte)}.`, null, 'largo');
   }
   // correlação (Pearson ponderada pela população e Spearman sem ponderação)
   function correl(pts) {
@@ -165,11 +167,12 @@
   function tabRegiao(rows, ids, tit, fonte) {
     ids = ids.filter(temInd); const regs = porRegiao(rows, ids); if (regs.length < 2) return '';
     const ext = Object.fromEntries(ids.map((id) => { const xs = regs.map((r) => r.v[id]).filter(isNum); return [id, [Math.min(...xs), Math.max(...xs)]]; }));
-    const cel = (id, x) => { if (!isNum(x)) return '—'; const s = NF(x, IND[id].casas); return x === ext[id][1] ? `<b class="an-max">${s}</b>` : x === ext[id][0] ? `<b class="an-min">${s}</b>` : s; };
+    const cel = (id, x) => { if (!isNum(x)) return '—'; const s = NF(x, IND[id].casas); const se = IND[id].sentido; const [bom, ruim] = se === 'pior_maior' ? [ext[id][0], ext[id][1]] : se === 'melhor_maior' ? [ext[id][1], ext[id][0]] : [null, null]; if (bom == null) return x === ext[id][1] ? `<b>${s}</b>` : s; return x === bom ? `<b class="an-max">${s}</b>` : x === ruim ? `<b class="an-min">${s}</b>` : s; };
     const lin = regs.map((r) => [esc(r.n), NF(r.pop, 0), ...ids.map((id) => cel(id, r.v[id]))]);
     const tot = [`<b>${esc(nomeRec())}</b>`, `<b>${NF(popT(rows), 0)}</b>`, ...ids.map((id) => `<b>${NF(recVal(rows, id), IND[id].casas)}</b>`)]; tot._cls = 'tot'; lin.push(tot);
-    return figura(tit || `Por região intermediária (${esc(nomeRec())})`, tabela([{ t: 'Região intermediária' }, { t: 'População 2022', num: 1 }, ...ids.map((id) => ({ t: `${esc(IND[id].nome)}<br><span class="peq">${esc(un(IND[id]))}, ${esc(IND[id].ano)}</span>`, num: 1 }))], lin), (fonte || '') + ' Em verde, o maior valor da coluna; em vermelho, o menor. Regiões: média ponderada (ou soma, nos totais) dos municípios; última linha: valor do recorte.');
+    return figura(tit || `Por região intermediária (${esc(nomeRec())})`, tabela([{ t: 'Região intermediária' }, { t: 'População 2022', num: 1 }, ...ids.map((id) => ({ t: `${esc(nomeCurtoA(id))}<br><span class="peq">${esc(un(IND[id]))}, ${esc(IND[id].ano)}</span>`, num: 1 }))], lin, { h: 99999 }), (fonte || '') + ' Em verde, a melhor situação da coluna; em vermelho, a pior; em negrito, o maior valor dos indicadores neutros. Regiões: média ponderada (ou soma, nos totais) dos municípios; última linha: valor do recorte.', null, 'largo');
   }
+  const nomeCurtoA = (id) => (A.nomeCurto ? A.nomeCurto(IND[id]) : IND[id].nome);
   function refs(lista) { return `<div class="an-refs"><h3>Referências</h3><ul>${lista.map((r) => `<li>${r}</li>`).join('')}</ul></div>`; }
   // municípios e população que cumprem uma condição
   function conta(rows, id, f) { const ms = rows.filter((m) => v(m, id) != null && f(v(m, id))); return { n: ms.length, pop: ms.reduce((a, m) => a + (m.d.p || 0), 0), ms }; }
@@ -422,7 +425,7 @@
       temInd('dsObt') ? (() => { const o = est(rows, 'dsObt'); return o ? `Os registros somam ${NF(o.soma, 0)} mortes. O maior número é o de ${esc(o.hi.m.n)} (${NF(o.hi.x, 0)}); os 5 municípios com mais mortes somam ${NF(o.top5, 1)}% do total, e ${o.zeros} de ${o.n} municípios não registraram nenhuma.` : ''; })() : '',
       temInd('rsPes') ? `O Serviço Geológico do Brasil setorizou ${NF(S('rsSet'), 0)} áreas de risco geológico alto ou muito alto em ${sgb.n} municípios do recorte, onde vivem cerca de ${NF(S('rsPes'), 0)} pessoas. Municípios não setorizados, como a capital, aparecem sem dado: isso não significa ausência de risco.` : '',
       frase(rows, 's2rec'),
-      temInd('seegB') ? `Emissões brutas de gases de efeito estufa em 2025: ${NF(S('seegB') / 1e3, 1)} milhões de t CO2e (SEEG), ${fx('seegPc', recVal(rows, 'seegPc'))}. ${(() => { const ng = rows.filter((m) => (v(m, 'seegB') || 0) < 0); return ng.length ? `Em ${ng.length} município${ng.length > 1 ? 's' : ''} (${ng.map((m) => esc(m.n)).join(', ')}) o total sai negativo porque o SEEG registra valores negativos na disposição final de resíduos em aterros sanitários, o que abate as demais emissões do município.` : ''; })()} ${frase(rows, 'seegPc')}` : '',
+      temInd('seegB') ? `Emissões brutas de gases de efeito estufa em 2025: ${todoEstado(rows) ? `${NF(recVal(rows, 'seegB') / 1e3, 1)} milhões de t CO2e no estado (SEEG), ${fx('seegPc', recVal(rows, 'seegPc'))}; desse total, ${NF(S('seegB') / 1e3, 1)} milhões são atribuídos a municípios e o restante (transporte aéreo e hidroviário, parte da energia e dos processos industriais) o SEEG só aloca ao estado` : `${NF(S('seegB') / 1e3, 1)} milhões de t CO2e atribuídos aos municípios do recorte, ${fx('seegPc', recVal(rows, 'seegPc'))}`}. ${(() => { const ng = rows.filter((m) => (v(m, 'seegB') || 0) < 0); return ng.length ? `Em ${ng.length} município${ng.length > 1 ? 's' : ''} (${ng.map((m) => esc(m.n)).join(', ')}) o total sai negativo porque o SEEG registra valores negativos na disposição final de resíduos em aterros sanitários, o que abate as demais emissões do município.` : ''; })()} ${frase(rows, 'seegPc')}` : '',
       temInd('mg_clima') ? (() => { const c = conta(rows, 'mg_clima', (x) => x > 0); return `${c.n} de ${rows.length} municípios declararam ter lei ou plano sobre mudança do clima (MUNIC 2020/2023), cobrindo ${pctPop(rows, c)} da população.`; })() : '']);
     h += `<div class="an-grade">${blocoMapa('dsInu')}${blocoMapa(temInd('rsPesP') ? 'rsPesP' : 'dsMm')}`;
     if (tipos.length) h += figura(`Desastres registrados por tipo, 1991–2025 (${esc(nomeRec())})`, barrasH(tipos.map(([k, n]) => ({ n, v: S(k), t: NF(S(k), 0) })), { cor: '#0b6e99', casas: 0 }), 'Atlas Digital de Desastres no Brasil v1.1 (MIDR/SEDEC e UFSC/Ceped), a partir do S2iD. Exclui epidemias.');
@@ -505,16 +508,57 @@
     const rows = munsRec();
     const recs = recortes();
     let h = `<div class="an-nav" role="navigation" aria-label="Páginas de análise">${A.ANALISES.map((x) => `<button type="button" data-pg="an-${x.id}"${x.id === pg.id ? ' aria-current="page"' : ''}>${esc(x.t)}</button>`).join('')}</div>`;
-    h += `<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end"><div><div class="peq" style="font:600 11px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)">Analisar · ${esc(nomeRec())}</div><h2>${esc(pg.t)}</h2><p class="peq">${esc(pg.s)}.</p></div><div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="campo"><span>Recorte</span><select class="sel" id="anRec">${recs.map((r) => `<option value="${esc(r.id)}"${r.id === estado.rec ? ' selected' : ''}>${esc(r.n)}</option>`).join('')}</select></label><label class="campo"><span>Rankings de taxas</span><select class="sel" id="anPop"><option value="0"${!estado.popMin ? ' selected' : ''}>Todos os municípios</option><option value="20000"${estado.popMin === 20000 ? ' selected' : ''}>20 mil hab. ou mais</option><option value="50000"${estado.popMin === 50000 ? ' selected' : ''}>50 mil hab. ou mais</option><option value="100000"${estado.popMin === 100000 ? ' selected' : ''}>100 mil hab. ou mais</option></select></label><button type="button" class="btn" id="anCsv">CSV da página</button></div></div>`;
+    h += `<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end"><div><div class="peq" style="font:600 11px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)">Analisar · ${esc(nomeRec())}</div><h2>${esc(pg.t)}</h2><p class="peq">${esc(pg.s)}.</p></div><div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="campo"><span>Recorte</span><select class="sel" id="anRec">${recs.map((r) => `<option value="${esc(r.id)}"${r.id === estado.rec ? ' selected' : ''}>${esc(r.n)}</option>`).join('')}</select></label><label class="campo"><span>Rankings de taxas</span><select class="sel" id="anPop"><option value="0"${!estado.popMin ? ' selected' : ''}>Todos os municípios</option><option value="20000"${estado.popMin === 20000 ? ' selected' : ''}>20 mil hab. ou mais</option><option value="50000"${estado.popMin === 50000 ? ' selected' : ''}>50 mil hab. ou mais</option><option value="100000"${estado.popMin === 100000 ? ' selected' : ''}>100 mil hab. ou mais</option></select></label><button type="button" class="btn" id="anCsv">CSV da página</button><button type="button" class="btn" id="anPdf">Baixar PDF (A4)</button><button type="button" class="btn" id="anPrint">Imprimir</button></div></div>`;
     ASYNC.length = 0;
     try { h += (PG[pg.id] || PG.sanea)(rows); } catch (e) { console.error(e); h += `<p>Não foi possível montar esta análise (${esc(e.message)}).</p>`; }
+    let citaTxt = ''; try { citaTxt = window.ABNT.texto(A.citaItem(`Análise: ${pg.t}`, nomeRec())).replace(/^\s*Como citar:\s*/i, ''); } catch (e) { citaTxt = ''; }
+    h += `<div class="an-cite"><b>Como citar esta análise</b><p>${esc(citaTxt)}</p><p class="peq">Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Instituto ANAP, Tupã-SP.</p></div>`;
     box.innerHTML = h;
     box.querySelectorAll('canvas[data-mapa]').forEach((c) => miniMapa(c, c.dataset.mapa, rows, box.querySelector(`[data-leg="${c.dataset.mapa}"]`)));
     $('#anRec', box).onchange = (e) => { estado.rec = e.target.value; render(pg.id, box, A); };
     const di = $('#anDesigInd', box); if (di) di.onchange = (e) => { estado.desigInd = e.target.value; render(pg.id, box, A); };
     $('#anCsv', box).onclick = () => csvPagina(pg, rows);
+    $('#anPrint', box).onclick = () => { document.body.classList.add('imp-an'); const sai = () => { document.body.classList.remove('imp-an'); removeEventListener('afterprint', sai); }; addEventListener('afterprint', sai); window.print(); };
+    $('#anPdf', box).onclick = (e) => pdfPagina(pg, box, e.currentTarget, citaTxt);
     $('#anPop', box).onchange = (e) => { estado.popMin = +e.target.value; render(pg.id, box, A); };
     ASYNC.splice(0).forEach(([k, fn]) => { const el = box.querySelector(`[data-async="${k}"]`); if (!el) return; fn().then((x) => { el.innerHTML = x || ''; }).catch((e) => { console.error(e); el.innerHTML = `<p class="peq">Não foi possível carregar os pontos (${esc(e.message)}).</p>`; }); });
+  }
+
+  // PDF A4 retrato da página de análise: blocos inteiros por página (não corta gráfico nem tabela), cabeçalho, rodapé e "Como citar"
+  async function pdfPagina(pg, box, bt, citaTxt) {
+    const rot = bt.textContent; bt.disabled = true; bt.textContent = 'Gerando PDF…';
+    const wOld = box.style.width, mOld = box.style.maxWidth;
+    try {
+      await A.carregaScript(A.VENDOR + 'html2canvas.min.js'); await A.carregaScript(A.VENDOR + 'jspdf.umd.min.js');
+      box.style.width = '1000px'; box.style.maxWidth = '1000px'; await new Promise((r) => setTimeout(r, 120));
+      const tit = box.querySelector('h2') ? box.querySelector('h2').parentElement : null;
+      const els = [tit, ...box.querySelectorAll('.an-kpis, .an-const, figure.cartao, .ods-grade, .nota-met, .an-refs')].filter(Boolean).filter((e, i, arr) => !arr.some((o) => o !== e && o.contains(e)));
+      const { jsPDF } = window.jspdf; const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+      const M = 10, W = 190, TOP = M + 10, BASE = 297 - M - 8, PX = W / 1000; let y = TOP, x = M, linhaH = 0, pag = 1;
+      const cab = `Atlas Interativo de São Paulo · Analisar: ${pg.t} · ${nomeRec()}`;
+      const moldura = () => { pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5); pdf.setTextColor(13, 43, 62); pdf.text(cab, M, M + 4); pdf.setDrawColor(168, 120, 28); pdf.setLineWidth(0.4); pdf.line(M, M + 6.5, 210 - M, M + 6.5); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(90, 100, 95); pdf.text('Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos · Instituto ANAP, Tupã-SP', M, 297 - M - 2); };
+      const novaPag = () => { pdf.addPage(); pag++; moldura(); y = TOP; x = M; linhaH = 0; };
+      moldura();
+      for (const el of els) {
+        const cv = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+        const wmm = Math.min(W, (cv.width / 2) * PX), hmm = (cv.height / 2) * PX; const meia = wmm < W * 0.6;
+        if (meia && x > M && x + wmm <= M + W + 0.5) { /* ao lado do anterior */ } else { y += linhaH ? linhaH + 3 : 0; x = M; linhaH = 0; }
+        if (y + Math.min(hmm, BASE - TOP) > BASE) { novaPag(); }
+        if (hmm <= BASE - y) { pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', x, y, wmm, hmm); linhaH = Math.max(linhaH, hmm); x += wmm + 3; if (!meia) { y += hmm + 3; x = M; linhaH = 0; } continue; }
+        // bloco maior que a página: fatia
+        let ini = 0; const pxPorMm = cv.height / hmm;
+        while (ini < cv.height - 1) { const cabe = (BASE - y) * pxPorMm; const alt = Math.min(cabe, cv.height - ini); const pc = document.createElement('canvas'); pc.width = cv.width; pc.height = Math.round(alt); pc.getContext('2d').drawImage(cv, 0, -Math.round(ini)); pdf.addImage(pc.toDataURL('image/jpeg', 0.92), 'JPEG', M, y, wmm, alt / pxPorMm); ini += alt; y += alt / pxPorMm + 3; if (ini < cv.height - 1) novaPag(); }
+        x = M; linhaH = 0;
+      }
+      y += linhaH ? linhaH + 4 : 4; if (y > BASE - 40) novaPag();
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10.5); pdf.setTextColor(13, 43, 62); pdf.text('Como citar', M, y + 4);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(30, 40, 35); const lin = pdf.splitTextToSize(citaTxt || '', W); pdf.text(lin, M, y + 10);
+      pdf.setFontSize(8); pdf.setTextColor(90, 100, 95); pdf.text(pdf.splitTextToSize('Os textos de "O que os dados mostram" são gerados a partir dos dados do recorte escolhido. Fontes, fórmulas e limitações de cada indicador: https://amigosdanatureza.org/atlas-sp/interativo/#fontes', W), M, y + 12 + lin.length * 4.2);
+      const tot = pdf.getNumberOfPages(); for (let k = 1; k <= tot; k++) { pdf.setPage(k); pdf.setFontSize(7.5); pdf.setTextColor(90, 100, 95); pdf.text(`${k}/${tot}`, 210 - M, 297 - M - 2, { align: 'right' }); }
+      const nome = `atlas-sp_analise_${pg.id}${estado.rec ? '_' + estado.rec.replace(/[^a-z0-9]+/gi, '-') : ''}.pdf`;
+      window.baixarArquivo(pdf.output('blob'), nome);
+    } catch (e) { console.error(e); alert('Não foi possível gerar o PDF: ' + e.message); }
+    finally { box.style.width = wOld; box.style.maxWidth = mOld; bt.disabled = false; bt.textContent = rot; }
   }
   const IDS_PG = { evolucao: ['p', 'p10', 'var', 'cri', 'ido', 'p017', 'pc03', 'pc45', 'pc614', 'pc1517', 'pc1824', 'ppa', 'ind', 'qui', 'mor', 'purb'], sanea: ['agu', 'agd', 'esg', 'ade', 'fos', 'pre', 'lix', 'ban', 'sies1', 'sies7', 'iqr', 'rsupc', 'sadrsai'], saude: ['dub', 'dho', 'acubs', 'saubs', 'saleit', 'sadrsai', 'saresp', 'sadeng'], educacao: ['tf03', 'tf45', 'tf614', 'tf1517', 'tf1824', 'mtBas', 'mtCre', 'mtCreC', 'mtPre', 'mtEm', 'mtProf', 'mtEja', 'mtEsp', 'idai', 'idaf', 'idem', 'tdiEf', 'tdiEm', 'abEf', 'abEm', 'alf', 'grad', 'gradMil', 'supM', 'supSede'], social: ['bfFam', 'bfMil', 'bfVal', 'bfMed', 'desoc', 'partic', 'rendOc', 'rme', 'rmd', 'ivsa'], emprego: ['rais', 'raisPc', 'rInd', 'rCom', 'rSer', 'rAdm', 'rAgr', 'cag25', 'cag26', 'cag25r', 'desoc', 'partic', 'rendOc', 'ecpib', 'ecpc'], amb: ['amveg', 'amvvar', 'amfoc', 'amurb', 'ampas', 'amagr', 'amsil', 'cveg', 'ndvi', 'tst', 'uvilha', 'app', 'ina', 'erv'], qamb: ['acg', 'acg10', 'acTot', 'acRea', 'acPos', 'acInd', 'iqr', 'rsupc', 'va', 'va24', 'sies7', 'igam'], desas: ['dsT', 'dsT10', 'dsInu', 'dsMm', 'dsSeca', 'dsTemp', 'dsFogo', 'dsObt', 'dsDes10', 'dsPrej', 's2rec', 'rsSet', 'rsPes', 'rsPesP', 'seegB', 'seegPc', 'seegVar', 'mg_clima'], desig: ['rme', 'rmd', 'ppa', 'alf', 'esg', 'agu', 'dub', 'des', 'oni', 'arb', 'ivse', 'ivsa', 'idai', 'tf03', 'bfMil', 'desoc'], ods: ['bfMil', 'rme', 'sadrsai', 'acubs', 'tf03', 'idem', 'alf', 'agu', 'esg', 'sies7', 'desoc', 'ivsa', 'iqr', 'arb', 'mg_clima', 'amfoc', 'amveg'] };
   function csvPagina(pg, rows) {
