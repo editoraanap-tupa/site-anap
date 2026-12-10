@@ -133,6 +133,113 @@
    "detalhe_municipal": "PNG ndvi do pacote municipal (≈ 70–100 m)"
   },
   {
+   "id": "bRisco",
+   "grupo": "Riscos e desastres",
+   "nome": "Áreas de risco geológico (SGB): setores",
+   "fonte": "Serviço Geológico do Brasil (SGB), Setorização de Áreas de Risco Geológico, setores de risco alto e muito alto (WFS geoservicos.sgb.gov.br, camada gestao-territorial:risco_geologico, filtro UF = SP, consulta de 09/12/2026)",
+   "ano": "mapeamentos de 2012 a 2026",
+   "escala": "setores delimitados em campo (escala de detalhe); ponto no centro do setor",
+   "tipo": "ponto",
+   "arquivo": "camadas/bRisco.json",
+   "ficha": "risco",
+   "estilo": {
+    "por": "t",
+    "classes": {
+     "Movimento de massa": {
+      "cor": "#8c510a",
+      "raio": 5
+     },
+     "Inundação, enchente ou alagamento": {
+      "cor": "#2166ac",
+      "raio": 5
+     },
+     "Enxurrada": {
+      "cor": "#35978f",
+      "raio": 5
+     },
+     "Erosão": {
+      "cor": "#d95f02",
+      "raio": 5
+     }
+    }
+   },
+   "legenda": [
+    {
+     "classe": "Movimento de massa (deslizamento, queda, rastejo)",
+     "cor": "#8c510a",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Inundação, enchente ou alagamento",
+     "cor": "#2166ac",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Enxurrada",
+     "cor": "#35978f",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Erosão",
+     "cor": "#d95f02",
+     "forma": "ponto"
+    }
+   ],
+   "nota": "907 setores de risco alto (730) e muito alto (177) em 102 municípios setorizados pelo SGB, com cerca de 482 mil pessoas. A cor indica a tipologia principal do setor. Municípios sem setor podem não ter sido mapeados pelo SGB (há mapeamentos do IPT e da Defesa Civil estadual não incluídos). Clique no ponto para ver a ficha do setor.",
+   "propriedades": {
+    "n": "código do setor",
+    "m": "município",
+    "cm": "código IBGE",
+    "t": "tipologia principal",
+    "gr": "grau de risco",
+    "gv": "grau de vulnerabilidade",
+    "tp": "tipologias",
+    "l": "local",
+    "d": "data do mapeamento",
+    "ed": "edificações",
+    "dm": "domicílios",
+    "ps": "pessoas",
+    "ds": "descrição (resumida)",
+    "iv": "intervenções sugeridas (resumidas)"
+   }
+  },
+  {
+   "id": "bRiscoA",
+   "grupo": "Riscos e desastres",
+   "nome": "Áreas de risco geológico (SGB): polígonos",
+   "fonte": "Serviço Geológico do Brasil (SGB), Setorização de Áreas de Risco Geológico, setores de risco alto e muito alto (WFS geoservicos.sgb.gov.br, camada gestao-territorial:risco_geologico, filtro UF = SP, consulta de 09/12/2026)",
+   "ano": "mapeamentos de 2012 a 2026",
+   "escala": "setores delimitados em campo; visíveis ao aproximar o mapa de um município",
+   "tipo": "poligono",
+   "arquivo": "camadas/bRiscoA.json",
+   "estilo": {
+    "por": "gr",
+    "classes": {
+     "Alto": {
+      "preenchimento": "#fd8d3c",
+      "cor": "#e6550d",
+      "opacidade": 0.6
+     },
+     "Muito alto": {
+      "preenchimento": "#bd0026",
+      "cor": "#800026",
+      "opacidade": 0.65
+     }
+    }
+   },
+   "legenda": [
+    {
+     "classe": "Risco alto",
+     "cor": "#fd8d3c"
+    },
+    {
+     "classe": "Risco muito alto",
+     "cor": "#bd0026"
+    }
+   ],
+   "nota": "Contorno dos 907 setores de risco do SGB, pelo grau de risco."
+  },
+  {
    "id": "bVeg",
    "grupo": "Vegetação e uso",
    "nome": "Vegetação mapeada (IBGE)",

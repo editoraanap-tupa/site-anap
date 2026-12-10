@@ -109,3 +109,17 @@ Nulos municipais por indicador: 0% em todos, exceto `sies1` 4,2% (27 municípios
 
 ## Áreas contaminadas (09/12/2026)
 - **acg** – áreas contaminadas em gerenciamento no município (todas as do cadastro, menos as reabilitadas para o uso declarado) e **acg10** – por 10 mil habitantes (Censo 2022). Fonte: CETESB / Semil, Cadastro de Áreas Contaminadas e Reabilitadas (SIGAM), 09/12/2026. Áreas casadas ao município pelo código do cadastro. Estado: 7.374 áreas cadastradas − 2.694 reabilitadas = 4.680 em gerenciamento; 1,05 por 10 mil hab. O número reflete também a fiscalização e o licenciamento (municípios mais industrializados e com mais postos têm mais áreas cadastradas), não só a contaminação.
+
+## Mudanças climáticas e riscos (09/12/2026) – painel novo "clima"
+- **rsPes, rsPesP, rsSet** – pessoas, % da população (Censo 2022) e setores em áreas de risco alto e muito alto do SGB. Só 102 municípios setorizados pelo SGB; os demais ficam "não setorizado pelo SGB" (não quer dizer sem risco; a capital, por exemplo, tem mapeamento próprio). Estado: 907 setores, 482.174 pessoas.
+- **dsT, dsT10, dsInu, dsMm, dsSeca, dsTemp, dsFogo, dsObt, dsDes10, dsPrej** – Atlas Digital de Desastres no Brasil v1.1 (06/08/2026), registros de 1991 a 2025. Recorte de SP refeito a partir da base nacional (BD_Atlas_1991_2025_v1.1_2026.08.06_Consolidado.csv) com leitura que respeita aspas: 2.788 registros, 790 óbitos; excluídas as 7 epidemias (doenças infecciosas) → 2.781 registros e 777 óbitos. Grupos pela descricao_tipologia. Prejuízos = DM_total_danos_materiais + PE_PLePR, valores nominais. Desabrigados + desalojados ÷ população 2022 × 10.000. Conferido com o resumo por município gerado no computador da pessoa: só diferem os 7 municípios com registros de epidemia.
+- **s2rec** – S2iD, portarias de reconhecimento de SE/ECP 2013–2025 (exportação anual consolidada, 508 linhas); excluídas as de doenças infecciosas (199, quase todas COVID-19) → 309.
+- **seegB, seegPc, seegVar, seegEne, seegAgro, seegMut, seegRes** – SEEG coleção 14.0, dados municipais, CO2e GWP-AR5. Emissões brutas = linhas "Emissão" (sem "Remoção" e sem "NCI"), ano 2025. Total do estado inclui a linha "NA (SP)": 155,5 Mt CO2e (energia 55,6 %, agropecuária 22,0 %, resíduos 11,6 %, mudança de uso da terra 8,1 %, processos industriais 2,7 %). Per capita com a população de 2022.
+
+## Educação básica (09/12/2026)
+- **idai, idaf, idem** – INEP, IDEB 2023 por município, rede "Pública" (planilhas divulgacao_*_municipios_2023). Estado/regiões: média ponderada pela população (aproximação; não é o IDEB oficial do estado).
+- **tdiEf, tdiEm** – INEP, Taxa de Distorção Idade-Série 2024 (TDI_MUNICIPIOS_2024), localização Total, dependência Pública.
+- **abEf, abEm** – INEP, Taxas de Rendimento 2024 (tx_rend_municipios_2024), taxa de abandono, Total, Pública.
+
+## Painéis (09/12/2026)
+- "Meio ambiente e clima" dividido a pedido da pessoa: **amb** = Natureza e território; **qamb** = Qualidade ambiental (água, ar, áreas contaminadas, resíduos, VerdeAzul, MUNIC); **clima** = Mudanças climáticas e riscos.
