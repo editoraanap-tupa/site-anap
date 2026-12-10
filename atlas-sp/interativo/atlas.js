@@ -75,7 +75,11 @@
   const areaEsf = (pts) => { if (pts.length < 3) return 0; const r = Math.PI / 180; let s = 0; for (let i = 0; i < pts.length; i++) { const p1 = pts[i], p2 = pts[(i + 1) % pts.length]; s += (p2[0] - p1[0]) * r * (2 + Math.sin(p1[1] * r) + Math.sin(p2[1] * r)); } return Math.abs(s * R_TERRA * R_TERRA / 2); };
 
   // ---------------------------------------------------------------- Utilidades de dados
-  async function jget(u) { try { const r = await fetch(u); if (!r.ok) return null; return await r.json(); } catch (e) { return null; } }
+  // versão do atlas (do ?v= deste script): vai também nos JSON, para o navegador não usar dados antigos do cache depois de uma publicação
+  const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=(\w+)/)) || [])[1] || '';
+  const comVer = (u) => (VER && !/^(https?:)?\/\//.test(u) && !u.includes('?')) ? u + '?v=' + VER : u;
+  window.ATLAS_VER = VER; window.ATLAS_COMVER = comVer;
+  async function jget(u) { try { const r = await fetch(comVer(u)); if (!r.ok) return null; return await r.json(); } catch (e) { return null; } }
   function carregaScript(src) { return new Promise((ok, err) => { if ($(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = err; document.head.appendChild(s); }); }
 
   let CAT, IND = {}, PAINEIS, MUN = [], MUNI = {}, UFS = [], REG = null, RECORTES = [], SERIES = null, EXTRA = null, MANI = {};
@@ -447,13 +451,13 @@
   }
   async function abreFichaMun(cod) {
     const box = $('#pgFicha');
-    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210j'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
+    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210k'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
     const c = MUNI[cod] ? cod : st.mun || (st.sel && st.sel.tipo === 'mun' ? st.sel.f.c : null) || '3555000';
     window.FICHA_MUN.render(box, A, c);
   }
   async function abreAnalise(id) {
     const box = $('#pgAnalisar');
-    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210j'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
+    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210k'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
     window.ANALISAR.render(id, box, A);
   }
   function fechaMenus() { $$('.nav-g').forEach((g) => { g.classList.remove('aberto'); $('.nav-t', g).setAttribute('aria-expanded', 'false'); }); }
