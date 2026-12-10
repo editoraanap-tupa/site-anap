@@ -1,5 +1,8 @@
 /* "O que mostra": descrição simples de cada camada do Atlas Interativo (indicadores: campo "oque" do catalogo.json). */
 window.OQUE_CAM = {
+  bIdeAI: 'Cada ponto é uma escola estadual, colorida pela nota do IDEB 2025 nos anos iniciais (1º ao 5º ano). O IDEB vai de 0 a 10 e junta aprovação e aprendizagem: verde = nota alta, vermelho = nota baixa.',
+  bIdeAF: 'Cada ponto é uma escola estadual, colorida pela nota do IDEB 2025 nos anos finais (6º ao 9º ano). O IDEB vai de 0 a 10 e junta aprovação e aprendizagem: verde = nota alta, vermelho = nota baixa.',
+  bIdeEM: 'Cada ponto é uma escola estadual, colorida pela nota do IDEB 2025 no ensino médio. O IDEB vai de 0 a 10 e junta aprovação e aprendizagem: verde = nota alta, vermelho = nota baixa.',
  "bNdvi": "Mostra quanto verde existe em cada lugar, visto por satélite na época seca: tons verdes fortes = vegetação densa; claros = pouca vegetação, asfalto ou solo exposto.",
  "bRisco": "Pontos onde o Serviço Geológico do Brasil mapeou, em campo, áreas com risco alto ou muito alto de deslizamento, inundação, enxurrada ou erosão, com moradias ameaçadas.",
  "bRiscoA": "Contorno das áreas de risco alto ou muito alto mapeadas pelo Serviço Geológico do Brasil. Aparece ao aproximar o mapa de um município.",

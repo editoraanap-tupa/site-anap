@@ -55,6 +55,10 @@
   {
    "nome": "Referência e entorno",
    "cor": "#969696"
+  },
+  {
+   "nome": "Educação",
+   "cor": "#6a1b9a"
   }
  ],
  "camadas": [
@@ -3414,6 +3418,201 @@
    },
    "nota": "Municípios de outras UFs que fazem divisa com SP: só limites e nomes, sem dados (regra 18).",
    "bytes": 54890
+  },
+  {
+   "id": "bIdeAI",
+   "grupo": "Educação",
+   "nome": "IDEB 2025 das escolas estaduais: anos iniciais (1º–5º ano)",
+   "fonte": "INEP, IDEB 2025 por escola (divulgacao_*_escolas_2025, resultados de 2023 e 2025); localização: Secretaria da Educação do Estado de São Paulo, Endereços de Escolas 2026 (dados.educacao.sp.gov.br, ENDERECO_ESCOLAS_082026)",
+   "url": "https://download.inep.gov.br/ideb/resultados/",
+   "ano": "2025 (e 2023)",
+   "escala": "escolas da rede estadual (coordenadas da Seduc-SP)",
+   "tipo": "ponto",
+   "arquivo": "camadas/bIdeAI.json",
+   "ficha": "esc",
+   "estilo": {
+    "por": "t",
+    "classes": {
+     "6,0 ou mais": {
+      "cor": "#1a9850",
+      "raio": 4.5
+     },
+     "5,0 a 5,9": {
+      "cor": "#a6d96a",
+      "raio": 4.5
+     },
+     "4,0 a 4,9": {
+      "cor": "#fdae61",
+      "raio": 4.5
+     },
+     "abaixo de 4,0": {
+      "cor": "#d73027",
+      "raio": 4.5
+     },
+     "Sem IDEB em 2025 (tinha em 2023)": {
+      "cor": "#9e9e9e",
+      "raio": 3
+     }
+    }
+   },
+   "legenda": [
+    {
+     "classe": "IDEB 6,0 ou mais",
+     "cor": "#1a9850",
+     "forma": "ponto"
+    },
+    {
+     "classe": "IDEB 5,0 a 5,9",
+     "cor": "#a6d96a",
+     "forma": "ponto"
+    },
+    {
+     "classe": "IDEB 4,0 a 4,9",
+     "cor": "#fdae61",
+     "forma": "ponto"
+    },
+    {
+     "classe": "IDEB abaixo de 4,0",
+     "cor": "#d73027",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Sem IDEB em 2025 (tinha em 2023)",
+     "cor": "#9e9e9e",
+     "forma": "ponto"
+    }
+   ],
+   "nota": "1298 escolas estaduais com IDEB de anos iniciais do ensino fundamental (1º ao 5º ano) em 2025 ou 2023. Só a rede estadual: a Secretaria da Educação publica as coordenadas apenas das suas escolas; as escolas municipais aparecem no IDEB por município. O IDEB vai de 0 a 10 e combina a aprovação (fluxo) com as notas do Saeb. A meta nacional de 6,0 refere-se aos anos iniciais. Escolas sem nota em 2025 não tiveram participação suficiente no Saeb."
+  },
+  {
+   "id": "bIdeAF",
+   "grupo": "Educação",
+   "nome": "IDEB 2025 das escolas estaduais: anos finais (6º–9º ano)",
+   "fonte": "INEP, IDEB 2025 por escola (divulgacao_*_escolas_2025, resultados de 2023 e 2025); localização: Secretaria da Educação do Estado de São Paulo, Endereços de Escolas 2026 (dados.educacao.sp.gov.br, ENDERECO_ESCOLAS_082026)",
+   "url": "https://download.inep.gov.br/ideb/resultados/",
+   "ano": "2025 (e 2023)",
+   "escala": "escolas da rede estadual (coordenadas da Seduc-SP)",
+   "tipo": "ponto",
+   "arquivo": "camadas/bIdeAF.json",
+   "ficha": "esc",
+   "estilo": {
+    "por": "t",
+    "classes": {
+     "6,0 ou mais": {
+      "cor": "#1a9850",
+      "raio": 4.5
+     },
+     "5,0 a 5,9": {
+      "cor": "#a6d96a",
+      "raio": 4.5
+     },
+     "4,0 a 4,9": {
+      "cor": "#fdae61",
+      "raio": 4.5
+     },
+     "abaixo de 4,0": {
+      "cor": "#d73027",
+      "raio": 4.5
+     },
+     "Sem IDEB em 2025 (tinha em 2023)": {
+      "cor": "#9e9e9e",
+      "raio": 3
+     }
+    }
+   },
+   "legenda": [
+    {
+     "classe": "IDEB 6,0 ou mais",
+     "cor": "#1a9850",
+     "forma": "ponto"
+    },
+    {
+     "classe": "IDEB 5,0 a 5,9",
+     "cor": "#a6d96a",
+     "forma": "ponto"
+    },
+    {
+     "classe": "IDEB 4,0 a 4,9",
+     "cor": "#fdae61",
+     "forma": "ponto"
+    },
+    {
+     "classe": "IDEB abaixo de 4,0",
+     "cor": "#d73027",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Sem IDEB em 2025 (tinha em 2023)",
+     "cor": "#9e9e9e",
+     "forma": "ponto"
+    }
+   ],
+   "nota": "3670 escolas estaduais com IDEB de anos finais do ensino fundamental (6º ao 9º ano) em 2025 ou 2023. Só a rede estadual: a Secretaria da Educação publica as coordenadas apenas das suas escolas; as escolas municipais aparecem no IDEB por município. O IDEB vai de 0 a 10 e combina a aprovação (fluxo) com as notas do Saeb. A meta nacional de 6,0 refere-se aos anos iniciais. Escolas sem nota em 2025 não tiveram participação suficiente no Saeb."
+  },
+  {
+   "id": "bIdeEM",
+   "grupo": "Educação",
+   "nome": "IDEB 2025 das escolas estaduais: ensino médio",
+   "fonte": "INEP, IDEB 2025 por escola (divulgacao_*_escolas_2025, resultados de 2023 e 2025); localização: Secretaria da Educação do Estado de São Paulo, Endereços de Escolas 2026 (dados.educacao.sp.gov.br, ENDERECO_ESCOLAS_082026)",
+   "url": "https://download.inep.gov.br/ideb/resultados/",
+   "ano": "2025 (e 2023)",
+   "escala": "escolas da rede estadual (coordenadas da Seduc-SP)",
+   "tipo": "ponto",
+   "arquivo": "camadas/bIdeEM.json",
+   "ficha": "esc",
+   "estilo": {
+    "por": "t",
+    "classes": {
+     "6,0 ou mais": {
+      "cor": "#1a9850",
+      "raio": 4.5
+     },
+     "5,0 a 5,9": {
+      "cor": "#a6d96a",
+      "raio": 4.5
+     },
+     "4,0 a 4,9": {
+      "cor": "#fdae61",
+      "raio": 4.5
+     },
+     "abaixo de 4,0": {
+      "cor": "#d73027",
+      "raio": 4.5
+     },
+     "Sem IDEB em 2025 (tinha em 2023)": {
+      "cor": "#9e9e9e",
+      "raio": 3
+     }
+    }
+   },
+   "legenda": [
+    {
+     "classe": "IDEB 6,0 ou mais",
+     "cor": "#1a9850",
+     "forma": "ponto"
+    },
+    {
+     "classe": "IDEB 5,0 a 5,9",
+     "cor": "#a6d96a",
+     "forma": "ponto"
+    },
+    {
+     "classe": "IDEB 4,0 a 4,9",
+     "cor": "#fdae61",
+     "forma": "ponto"
+    },
+    {
+     "classe": "IDEB abaixo de 4,0",
+     "cor": "#d73027",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Sem IDEB em 2025 (tinha em 2023)",
+     "cor": "#9e9e9e",
+     "forma": "ponto"
+    }
+   ],
+   "nota": "3452 escolas estaduais com IDEB de ensino médio em 2025 ou 2023. Só a rede estadual: a Secretaria da Educação publica as coordenadas apenas das suas escolas; as escolas municipais aparecem no IDEB por município. O IDEB vai de 0 a 10 e combina a aprovação (fluxo) com as notas do Saeb. A meta nacional de 6,0 refere-se aos anos iniciais. Escolas sem nota em 2025 não tiveram participação suficiente no Saeb."
   }
  ],
  "nao_construidas": [
