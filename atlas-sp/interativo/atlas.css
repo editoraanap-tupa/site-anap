@@ -491,3 +491,10 @@ details.fp h4{font:700 13px var(--f-b);color:var(--navy);margin:14px 0 4px}
 .an-dupla td,.an-dupla th{white-space:normal!important;overflow-wrap:anywhere;padding:5px 6px!important}
 .an-dupla th:nth-child(1),.an-dupla td:nth-child(1){width:28%}
 .an-dupla th:nth-child(2),.an-dupla td:nth-child(2){width:22%}
+/* "O que mostra" na legenda (linguagem simples) */
+.legp .lp-oque{background:#f3f7f4;border-left:4px solid var(--g);border-radius:0 8px 8px 0;padding:9px 13px;margin:0 0 14px;font-size:.9rem;line-height:1.45;color:var(--ink)}
+.legp .lp-oque p{margin:0}.legp .lp-oque b{color:var(--navy)}
+.legp .lp-oque .lp-oq-c{margin-top:8px;font-size:.84rem}
+.legp .lp-oque ul{margin:3px 0 0;padding-left:18px;font-size:.84rem;color:var(--mut)}
+.legp .lp-oque li{margin:2px 0}.legp .lp-oque li b{color:var(--ink)}
+.legp .lp-oque .lp-oq-t{font:700 .7rem/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin-bottom:4px}
