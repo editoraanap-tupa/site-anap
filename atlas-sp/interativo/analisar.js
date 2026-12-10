@@ -205,44 +205,7 @@
   }
 
   // ---------------------------------------------------------------- referências (ABNT NBR 6023:2018)
-  const AC = 'Acesso em: 9 dez. 2026.';
-  const R = {
-    censo: `IBGE. <i>Censo Demográfico 2022</i>: agregados por setores censitários e resultados do universo. Rio de Janeiro: IBGE, 2023-2025. Disponível em: https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html. ${AC}`,
-    sidra: (t) => `IBGE. <i>Sistema IBGE de Recuperação Automática – SIDRA</i>: Censo Demográfico 2022, tabela${t.includes(',') ? 's' : ''} ${t}. Rio de Janeiro: IBGE, 2025. Disponível em: https://sidra.ibge.gov.br. ${AC}`,
-    cnefe: `IBGE. <i>Cadastro Nacional de Endereços para Fins Estatísticos – CNEFE</i>: Censo 2022. Rio de Janeiro: IBGE, 2024. Disponível em: https://www.ibge.gov.br/estatisticas/sociais/populacao/38734-cadastro-nacional-de-enderecos-para-fins-estatisticos.html. ${AC}`,
-    malha: `IBGE. <i>Malha municipal digital do Brasil 2022</i>. Rio de Janeiro: IBGE, 2023. ${AC}`,
-    sinisa: `BRASIL. Ministério das Cidades. <i>Sistema Nacional de Informações em Saneamento Básico – SINISA</i>: ano de referência 2024. Brasília, DF: MCID, 2025. Disponível em: https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa. ${AC}`,
-    marco: `BRASIL. Lei nº 14.026, de 15 de julho de 2020. Atualiza o marco legal do saneamento básico. <i>Diário Oficial da União</i>: Brasília, DF, 16 jul. 2020.`,
-    plansab: `BRASIL. Ministério das Cidades. <i>Plano Nacional de Saneamento Básico – Plansab</i>. Brasília, DF: MCID, 2013 (revisão de 2019).`,
-    funasa: `FUNDAÇÃO NACIONAL DE SAÚDE (Brasil). <i>Impactos na saúde e no Sistema Único de Saúde decorrentes de agravos relacionados a um saneamento ambiental inadequado</i>. Brasília, DF: Funasa, 2010.`,
-    sih: `BRASIL. Ministério da Saúde. DATASUS. <i>Sistema de Informações Hospitalares do SUS – SIH/SUS</i> (TabNet), 2023-2025. Disponível em: https://datasus.saude.gov.br/informacoes-de-saude-tabnet/. ${AC}`,
-    sinan: `BRASIL. Ministério da Saúde. DATASUS. <i>Sistema de Informação de Agravos de Notificação – SINAN</i>: dengue, 2023-2025 (TabNet). ${AC}`,
-    cnes: `BRASIL. Ministério da Saúde. DATASUS. <i>Cadastro Nacional de Estabelecimentos de Saúde – CNES</i>, competência out. 2026 (TabNet). ${AC}`,
-    iqr: `COMPANHIA AMBIENTAL DO ESTADO DE SÃO PAULO (CETESB). <i>Inventário estadual de resíduos sólidos urbanos 2025</i>. São Paulo: CETESB, 2026. Disponível em: https://cetesb.sp.gov.br/residuossolidos/publicacoes-e-relatorios/. ${AC}`,
-    iqa: `COMPANHIA AMBIENTAL DO ESTADO DE SÃO PAULO (CETESB). <i>Qualidade das águas interiores no estado de São Paulo 2023</i>: Apêndice M – índices de qualidade 2018-2023. São Paulo: CETESB, 2024; e dados de monitoramento da Rede Básica de 2024 (Infoáguas). Disponível em: https://cetesb.sp.gov.br/aguas-interiores/. ${AC}`,
-    ar: `COMPANHIA AMBIENTAL DO ESTADO DE SÃO PAULO (CETESB). <i>Qualidade do ar no estado de São Paulo 2025</i>: Apêndice 4. São Paulo: CETESB, 2026. Disponível em: https://cetesb.sp.gov.br/ar/publicacoes-relatorios/. ${AC}`,
-    dec: `SÃO PAULO (Estado). Decreto nº 59.113, de 23 de abril de 2013. Estabelece novos padrões de qualidade do ar. <i>Diário Oficial do Estado</i>: São Paulo, 24 abr. 2013.`,
-    ac: `COMPANHIA AMBIENTAL DO ESTADO DE SÃO PAULO (CETESB). <i>Cadastro de áreas contaminadas e reabilitadas no estado de São Paulo</i> (SIGAM/Semil). São Paulo: CETESB, 2026. Consulta em 9 dez. 2026.`,
-    va: `SÃO PAULO (Estado). Secretaria de Meio Ambiente, Infraestrutura e Logística. <i>Programa Município VerdeAzul</i>: resultados dos ciclos 2024-2025 e 2025-2026. São Paulo: Semil, 2026. ${AC}`,
-    munic: `IBGE. <i>Pesquisa de Informações Básicas Municipais – MUNIC 2020 e 2023</i>. Rio de Janeiro: IBGE, 2021 e 2024. Disponível em: https://www.ibge.gov.br/estatisticas/sociais/saude/10586-pesquisa-de-informacoes-basicas-municipais.html. ${AC}`,
-    sgb: `SERVIÇO GEOLÓGICO DO BRASIL (SGB). <i>Setorização de áreas de risco geológico</i>: estado de São Paulo, 2012-2026. Brasília, DF: SGB, 2026. Disponível em: https://geoservicos.sgb.gov.br. ${AC}`,
-    atlasd: `BRASIL. Ministério da Integração e do Desenvolvimento Regional; UNIVERSIDADE FEDERAL DE SANTA CATARINA. Centro de Estudos e Pesquisas em Engenharia e Defesa Civil. <i>Atlas Digital de Desastres no Brasil</i>. Versão 1.1. Brasília, DF: MIDR, 2026. Disponível em: https://atlasdigital.mdr.gov.br. ${AC}`,
-    s2id: `BRASIL. Ministério da Integração e do Desenvolvimento Regional. <i>Sistema Integrado de Informações sobre Desastres – S2iD</i>: reconhecimentos federais 2013-2025. Brasília, DF: MIDR, 2026. Disponível em: https://s2id.mi.gov.br. ${AC}`,
-    seeg: `OBSERVATÓRIO DO CLIMA. <i>Sistema de Estimativas de Emissões e Remoções de Gases de Efeito Estufa – SEEG</i>: coleção 14.0, dados municipais. São Paulo: Observatório do Clima, 2026. Disponível em: https://seeg.eco.br. ${AC}`,
-    mapb: `PROJETO MAPBIOMAS. <i>Coleção 11 da série anual de mapas de cobertura e uso da terra do Brasil</i>. 2026. Disponível em: https://brasil.mapbiomas.org. ${AC}`,
-    inpe: `INSTITUTO NACIONAL DE PESQUISAS ESPACIAIS (INPE). <i>Programa Queimadas</i>: focos de queimadas, satélite de referência, 2020-2025. São José dos Campos: INPE, 2026. Disponível em: https://terrabrasilis.dpi.inpe.br/queimadas/. ${AC}`,
-    landsat: `U.S. GEOLOGICAL SURVEY. <i>Landsat 8-9 Collection 2 Level-2 Surface Temperature</i>. Sioux Falls: USGS EROS, 2026. ${AC}`,
-    ideb: `INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). <i>Índice de Desenvolvimento da Educação Básica – IDEB 2023</i>: resultados por município. Brasília, DF: INEP, 2024. ${AC}`,
-    indic: `INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). <i>Indicadores educacionais 2024</i>: taxas de distorção idade-série e de rendimento escolar. Brasília, DF: INEP, 2025. ${AC}`,
-    sinopse: `INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). <i>Sinopse estatística da educação básica 2025</i>. Brasília, DF: INEP, 2026. Disponível em: https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/sinopses-estatisticas. ${AC}`,
-    sup: `INSTITUTO NACIONAL DE ESTUDOS E PESQUISAS EDUCACIONAIS ANÍSIO TEIXEIRA (INEP). <i>Microdados do Censo da Educação Superior 2024</i>. Brasília, DF: INEP, 2025. Disponível em: https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados. ${AC}`,
-    pne: `BRASIL. Lei nº 13.005, de 25 de junho de 2014. Aprova o Plano Nacional de Educação – PNE. <i>Diário Oficial da União</i>: Brasília, DF, 26 jun. 2014.`,
-    bf: `BRASIL. Controladoria-Geral da União. <i>Portal da Transparência</i>: Novo Bolsa Família, pagamentos de outubro de 2026. Brasília, DF: CGU, 2026. Disponível em: https://portaldatransparencia.gov.br/download-de-dados/novo-bolsa-familia. ${AC}`,
-    rais: `BRASIL. Ministério do Trabalho e Emprego. Programa de Disseminação das Estatísticas do Trabalho. <i>Relação Anual de Informações Sociais – RAIS</i>: microdados de estabelecimentos (versão de 18 maio 2026). Brasília, DF: MTE, 2026. ${AC}`,
-    caged: `BRASIL. Ministério do Trabalho e Emprego. Programa de Disseminação das Estatísticas do Trabalho. <i>Novo Cadastro Geral de Empregados e Desempregados – Novo CAGED</i>: microdados de jan. 2025 a out. 2026. Brasília, DF: MTE, 2026. ${AC}`,
-    pib: `IBGE. <i>Produto Interno Bruto dos Municípios 2023</i> (SIDRA, tabela 5938). Rio de Janeiro: IBGE, 2025. ${AC}`,
-    agenda: `ORGANIZAÇÃO DAS NAÇÕES UNIDAS. <i>Transformando nosso mundo</i>: a Agenda 2030 para o Desenvolvimento Sustentável. Nova York: ONU, 2015.`
-  };
+  const R = window.REFS_ATLAS.R;
   const met = (txt, ref) => `<div class="nota-met"><b>Metodologia, limitações e cuidados de leitura.</b> ${txt}</div>${ref ? refs(ref) : ''}`;
   const kpis = (rows, lst) => `<div class="an-kpis">${lst.filter((x) => temInd(x[0])).map(([id, cor, nota]) => kpiInd(id, rows, cor, nota)).join('')}</div>`;
 

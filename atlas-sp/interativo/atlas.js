@@ -412,6 +412,20 @@
     $('#fontesBases').innerHTML = F.bases.map((b) => `<div class="base"><b>${esc(b.t)}.</b> ${b.txt}</div>`).join('');
     $('#fontesNotas').innerHTML = F.notas.map((t) => `<p>${t}</p>`).join('');
     $('#citarData').textContent = window.ABNT.acesso(hoje);
+    montaFontesPaineis();
+  }
+  // fontes e métodos por painel: gerado do catálogo (cada indicador traz fonte, ano, unidade, cálculo e forma de agregação)
+  const AGREG = { pop: 'média ponderada pela população', dom: 'média ponderada pelos domicílios', ent: 'média ponderada pelos moradores do entorno pesquisado', urbpop: 'média ponderada pela população urbana', area: 'média ponderada pela área', soma: 'soma dos municípios', razao: 'razão entre as somas do numerador e do denominador' };
+  function montaFontesPaineis() {
+    const box = $('#fontesPaineis'); const RF = window.REFS_ATLAS; if (!box || !RF) return;
+    const ps = PAINEIS.filter((p) => p.id !== 'tudo' && Array.isArray(p.ind));
+    box.innerHTML = `<nav class="fp-sum" aria-label="Painéis">${ps.map((p) => `<a href="#fontes" data-fp="${p.id}" style="--c:${p.cor || '#17603f'}">${esc(p.t)}</a>`).join('')}</nav>` + ps.map((p) => {
+      const inds = p.ind.map((id) => IND[id]).filter(Boolean); const refs = new Set(); inds.forEach((i) => RF.refsDe(i.fonte || '').forEach((k) => refs.add(k)));
+      const lin = inds.map((i) => `<tr><td><b>${esc(i.nome)}</b><br><span class="peq">${esc(i.unidade || '')}</span></td><td>${esc(i.ano || '')}</td><td>${esc(i.fonte || '')}</td><td>${esc(i.nota || '')}${i.nivel === 'setor' ? ' <i>Disponível por setor censitário.</i>' : ''}</td><td>${esc(AGREG[i.peso] || AGREG.pop)}${CAT.estado && isNum(CAT.estado[i.id]) ? `<br><span class="peq">Estado: ${fmtV(i, CAT.estado[i.id])}</span>` : ''}</td></tr>`).join('');
+      const lac = (p.lacunas || []).map((l) => `<li><b>${esc(l.nome)}</b>: ${esc(l.motivo || '')}</li>`).join('');
+      return `<details class="fp" id="fp-${p.id}" style="--c:${p.cor || '#17603f'}"><summary><b>${esc(p.t)}</b> <span>${inds.length} indicadores · ${esc(p.anos || '')}</span></summary>${(p.met || []).map((t) => `<p>${esc(t)}</p>`).join('')}<div class="rola"><table class="fp-t"><thead><tr><th>Indicador e unidade</th><th>Ano de referência</th><th>Fonte</th><th>Cálculo, cobertura e limitações</th><th>Agregação (regiões e estado)</th></tr></thead><tbody>${lin}</tbody></table></div>${lac ? `<h4>Lacunas</h4><ul>${lac}</ul>` : ''}<h4>Referências (ABNT NBR 6023:2018)</h4><ul class="fp-ref">${[...refs].map((k) => RF.refTexto(k)).filter(Boolean).sort((x, y) => x.localeCompare(y, 'pt')).map((t) => `<li>${t}</li>`).join('')}</ul></details>`;
+    }).join('');
+    box.querySelectorAll('[data-fp]').forEach((x) => x.onclick = (e) => { e.preventDefault(); const d = $('#fp-' + x.dataset.fp); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   }
 
   // ---------------------------------------------------------------- Páginas

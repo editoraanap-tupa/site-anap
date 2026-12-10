@@ -424,3 +424,17 @@ tr.tot td{border-top:2px solid var(--navy);background:#f6f8f7}
 [data-leg] .leg-l .n{margin-left:auto;color:var(--mut);font-size:11px}
 [data-leg] .leg-l .n::before{content:"(";}[data-leg] .leg-l .n::after{content:" munic.)"}
 [data-leg] .peq{font-size:11px;line-height:1.4;color:var(--mut)}
+.fp-regras{max-width:1040px;display:grid;gap:6px;font-size:14px;padding-left:20px}
+.fp-sum{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.fp-sum a{padding:5px 11px;border-radius:20px;border:1px solid var(--line2);border-left:4px solid var(--c);background:#fff;font-size:13px;font-weight:600;color:var(--navy);text-decoration:none}
+details.fp{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;margin:0 0 10px;padding:10px 14px;max-width:1240px}
+details.fp summary{cursor:pointer;font-size:15px;color:var(--navy)}
+details.fp summary span{font:12px var(--f-m);color:var(--mut);margin-left:6px}
+details.fp p{font-size:13.5px;color:#33413a;max-width:1040px}
+details.fp h4{font:700 13px var(--f-b);color:var(--navy);margin:14px 0 4px}
+.fp-t{font-size:12.5px;width:100%}
+.fp-t td{vertical-align:top}
+.fp-t td:nth-child(2){white-space:nowrap}
+.fp-ref{font-size:12px;color:var(--mut);display:grid;gap:4px;padding-left:18px}
+.fp-ref li{overflow-wrap:anywhere}
+.fp .rola{max-height:none!important}
