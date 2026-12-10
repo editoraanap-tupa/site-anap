@@ -145,6 +145,8 @@
     { id: 'bFcum', g: 'Limites e territórios', nome: 'Favelas e comunidades urbanas (detalhe do município)', fonte: 'IBGE, Censo 2022', ano: '2022', esc: 'polígonos do IBGE', on: false, op: 0.9, req: 'mun', cor: '#d81b60', vet: 'fcu' },
     { id: 'bRgi', g: 'Limites e territórios', nome: 'Regiões geográficas imediatas', fonte: 'IBGE, Divisão regional', ano: '2017', esc: 'malha municipal 1:250.000', on: false, op: 1, cor: '#00838f' },
     { id: 'bRgint', g: 'Limites e territórios', nome: 'Regiões geográficas intermediárias', fonte: 'IBGE, Divisão regional', ano: '2017', esc: 'malha municipal 1:250.000', on: false, op: 1, cor: '#8d3b00' },
+    { id: 'bRa', g: 'Limites e territórios', nome: 'Regiões administrativas do Estado (SEADE)', fonte: 'Fundação SEADE, Limites e Regiões', url: 'https://repositorio.seade.gov.br/dataset/limites-e-regioes', ano: '2026', esc: 'união dos municípios', on: false, op: 1, cor: '#ad1457' },
+    { id: 'bRg', g: 'Limites e territórios', nome: 'Regiões de governo do Estado (SEADE)', fonte: 'Fundação SEADE, Limites e Regiões', url: 'https://repositorio.seade.gov.br/dataset/limites-e-regioes', ano: '2026', esc: 'união dos municípios', on: false, op: 1, cor: '#6d4c41' },
     { id: 'bRm', g: 'Limites e territórios', nome: 'Regiões metropolitanas e aglomerações urbanas', fonte: 'Leis complementares estaduais', ano: 'vigente', esc: 'malha municipal', on: false, op: 0.9, cor: '#c2410c', req: 'recortes' },
     { id: 'bHidro', g: 'Água e meio ambiente', nome: 'Rede hídrica oficial', fonte: 'IBGE, BC250', ano: '2025', esc: '1:250.000', on: false, op: 1, cor: '#1f78b4' },
     { id: 'bBac', g: 'Água e meio ambiente', nome: 'Bacias hidrográficas (ottobacias nível 5)', fonte: 'IBGE, BHB250', ano: '2021', esc: '1:250.000', on: false, op: 1, req: 'mun', cor: '#0b5394', vet: 'bacias' },
@@ -167,7 +169,7 @@
 
   // Camadas estaduais (data/camadas/index.json) — carregadas sob demanda
   const CB = {}; // id -> {carregando, feats | tiles}
-  const MANTER = new Set(['tema', 'bDiv', 'bSet', 'bRgi', 'bRgint', 'bHidro', 'bRm', 'cUf', 'bNomes', 'bGrade', 'bUtm', 'bApp', 'bDis', 'bFcum', 'bMdt', 'bTst', 'bSolm']);
+  const MANTER = new Set(['tema', 'bDiv', 'bSet', 'bRgi', 'bRgint', 'bRa', 'bRg', 'bHidro', 'bRm', 'cUf', 'bNomes', 'bGrade', 'bUtm', 'bApp', 'bDis', 'bFcum', 'bMdt', 'bTst', 'bSolm']);
   const RK_B = { bNdvi: 'ndvi', bEro: 'erosao', bHand: 'hand_mds', bTst: 'lst', bSolm: 'solos' };
   function registraCamadasB(lista) {
     const grupos = (lista && lista.grupos) || [];
@@ -317,7 +319,7 @@
     BB_SP = MUN.reduce((b, m) => uneBB(b, m.bb), [Infinity, Infinity, -Infinity, -Infinity]);
     UFS = (ctx.est.features || []).filter((f) => f.properties.s !== 'SP').map((f) => { const pl = aneis(f.geometry); return { s: f.properties.s, n: f.properties.n, pl, bb: bbPolys(pl), path: caminhoPoly(pl, O[0], O[1]) }; }).filter((u) => u.bb[2] > BB_SP[0] - 6 && u.bb[0] < BB_SP[2] + 6 && u.bb[3] > BB_SP[1] - 6 && u.bb[1] < BB_SP[3] + 6);
     const sp = ctx.est.features.find((f) => f.properties.s === 'SP'); if (sp) { const pl = aneis(sp.geometry); UFS.sp = { pl, path: caminhoPoly(pl, O[0], O[1]) }; }
-    if (REG) for (const k of ['rgi', 'rgint']) REG[k].features.forEach((f) => { f.path = caminhoLin(linhas(f.geometry), O[0], O[1]); });
+    if (REG) for (const k of ['rgi', 'rgint', 'ra', 'rg']) if (REG[k]) REG[k].features.forEach((f) => { f.path = caminhoLin(linhas(f.geometry), O[0], O[1]); });
     registraCamadas();
     // opcionais (A e B)
     if (MANI.recortes) { const r = await jget(MANI.recortes); if (r) RECORTES = normalizaRecortes(r); }
@@ -345,7 +347,7 @@
     return out.filter((p) => p.id === 'tudo' || (Array.isArray(p.ind) && p.ind.length) || base[p.id]);
   }
   function normalizaRecortes(r) {
-    const out = []; const TIP = { rm: 'Região metropolitana', rms: 'Região metropolitana', regioes_metropolitanas: 'Região metropolitana', au: 'Aglomeração urbana', aglomeracoes: 'Aglomeração urbana', aglomeracoes_urbanas: 'Aglomeração urbana', ra: 'Região administrativa', regioes_administrativas: 'Região administrativa', ugrhi: 'UGRHI', rgi: 'Região imediata', rgint: 'Região intermediária', drs: 'Departamento Regional de Saúde', conurbacoes: 'Conurbação', ap: 'Arranjo populacional (IBGE)', cu: 'Concentração urbana (IBGE)' };
+    const out = []; const TIP = { rm: 'Região metropolitana', rms: 'Região metropolitana', regioes_metropolitanas: 'Região metropolitana', au: 'Aglomeração urbana', aglomeracoes: 'Aglomeração urbana', aglomeracoes_urbanas: 'Aglomeração urbana', ra: 'Região administrativa', regioes_administrativas: 'Região administrativa', ugrhi: 'UGRHI', rgi: 'Região imediata', rgint: 'Região intermediária', rg: 'Região de governo', drs: 'Departamento Regional de Saúde', conurbacoes: 'Conurbação', ap: 'Arranjo populacional (IBGE)', cu: 'Concentração urbana (IBGE)' };
     const pegaLista = (o) => o.municipios || o.mun || o.codigos || o.membros || o.cods;
     const visita = (k, v) => {
       if (Array.isArray(v)) v.forEach((o, i) => { if (o && typeof o === 'object' && Array.isArray(pegaLista(o))) out.push({ tipo: o.tipo_nome || TIP[o.tipo] || TIP[k] || o.tipo || k, id: String(o.id || o.sigla || o.cod || (k + i)), nome: o.nome || o.n || o.sigla || o.id, lei: o.lei || o.legislacao || (Array.isArray(o.leis) ? o.leis.map((l) => l.lei).filter(Boolean).join('; ') : ''), membros: new Set(pegaLista(o).map(String)), k }); });
@@ -420,9 +422,9 @@
     const ps = PAINEIS.filter((p) => p.id !== 'tudo' && Array.isArray(p.ind));
     box.innerHTML = `<nav class="fp-sum" aria-label="Painéis">${ps.map((p) => `<a href="#fontes" data-fp="${p.id}" style="--c:${p.cor || '#17603f'}">${esc(p.t)}</a>`).join('')}</nav>` + ps.map((p) => {
       const inds = p.ind.map((id) => IND[id]).filter(Boolean); const refs = new Set(); inds.forEach((i) => RF.refsDe(i.fonte || '').forEach((k) => refs.add(k)));
-      const lin = inds.map((i) => `<tr><td><b>${esc(i.nome)}</b><br><span class="peq">${esc(i.unidade || '')}</span></td><td>${esc(i.ano || '')}</td><td>${esc(i.fonte || '')}</td><td>${esc(i.nota || '')}${i.nivel === 'setor' ? ' <i>Disponível por setor censitário.</i>' : ''}</td><td>${esc(AGREG[i.peso] || AGREG.pop)}${CAT.estado && isNum(CAT.estado[i.id]) ? `<br><span class="peq">Estado: ${fmtV(i, CAT.estado[i.id])}</span>` : ''}</td></tr>`).join('');
+      const lin = inds.map((i) => `<tr><td><b>${esc(i.nome)}</b><br><span class="peq">${esc(i.unidade || '')}</span></td><td>${esc(i.ano || '')}</td><td>${esc(i.fonte || '')}${i.url ? `<br><a class="lk-fonte" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}</td><td>${esc(i.nota || '')}${i.nivel === 'setor' ? ' <i>Disponível por setor censitário.</i>' : ''}</td><td>${esc(AGREG[i.peso] || AGREG.pop)}${CAT.estado && isNum(CAT.estado[i.id]) ? `<br><span class="peq">Estado: ${fmtV(i, CAT.estado[i.id])}</span>` : ''}</td></tr>`).join('');
       const lac = (p.lacunas || []).map((l) => `<li><b>${esc(l.nome)}</b>: ${esc(l.motivo || '')}</li>`).join('');
-      return `<details class="fp" id="fp-${p.id}" style="--c:${p.cor || '#17603f'}"><summary><b>${esc(p.t)}</b> <span>${inds.length} indicadores · ${esc(p.anos || '')}</span></summary>${(p.met || []).map((t) => `<p>${esc(t)}</p>`).join('')}<div class="rola"><table class="fp-t"><thead><tr><th>Indicador e unidade</th><th>Ano de referência</th><th>Fonte</th><th>Cálculo, cobertura e limitações</th><th>Agregação (regiões e estado)</th></tr></thead><tbody>${lin}</tbody></table></div>${lac ? `<h4>Lacunas</h4><ul>${lac}</ul>` : ''}<h4>Referências (ABNT NBR 6023:2018)</h4><ul class="fp-ref">${[...refs].map((k) => RF.refTexto(k)).filter(Boolean).sort((x, y) => x.localeCompare(y, 'pt')).map((t) => `<li>${t}</li>`).join('')}</ul></details>`;
+      return `<details class="fp" id="fp-${p.id}" style="--c:${p.cor || '#17603f'}"><summary><b>${esc(p.t)}</b> <span>${inds.length} indicadores · ${esc(p.anos || '')}</span></summary>${(p.met || []).map((t) => `<p>${esc(t)}</p>`).join('')}<div class="rola"><table class="fp-t"><thead><tr><th>Indicador e unidade</th><th>Ano de referência</th><th>Fonte</th><th>Cálculo, cobertura e limitações</th><th>Agregação (regiões e estado)</th></tr></thead><tbody>${lin}</tbody></table></div>${lac ? `<h4>Lacunas</h4><ul>${lac}</ul>` : ''}<h4>Referências (ABNT NBR 6023:2018)</h4><ul class="fp-ref">${[...refs].map((k) => RF.refTexto(k)).filter(Boolean).sort((x, y) => x.localeCompare(y, 'pt')).map((t) => `<li>${t.replace(/Disponível em: (https?:\/\/\S+?)\.(\s|$)/, (m, u, e) => `Disponível em: <a class="lk-fonte" href="${u}" target="_blank" rel="noopener">${u}</a>.${e}`)}</li>`).join('')}</ul></details>`;
     }).join('');
     box.querySelectorAll('[data-fp]').forEach((x) => x.onclick = (e) => { e.preventDefault(); const d = $('#fp-' + x.dataset.fp); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   }
@@ -445,13 +447,13 @@
   }
   async function abreFichaMun(cod) {
     const box = $('#pgFicha');
-    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210c'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
+    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210d'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
     const c = MUNI[cod] ? cod : st.mun || (st.sel && st.sel.tipo === 'mun' ? st.sel.f.c : null) || '3555000';
     window.FICHA_MUN.render(box, A, c);
   }
   async function abreAnalise(id) {
     const box = $('#pgAnalisar');
-    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210c'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
+    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210d'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
     window.ANALISAR.render(id, box, A);
   }
   function fechaMenus() { $$('.nav-g').forEach((g) => { g.classList.remove('aberto'); $('.nav-t', g).setAttribute('aria-expanded', 'false'); }); }
@@ -881,6 +883,8 @@
     else if (!setorial && st.cam.tema) { T(r, O[0], O[1]); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = lw(r, 0.45); for (const m of tema.feats) if (cruza(m.bb, vb)) c.stroke(m.path); }
     // regiões
     if (REG && st.cam.bRgint) { T(r, O[0], O[1]); c.strokeStyle = CAM.bRgint.cor; c.globalAlpha = st.opa.bRgint; c.lineWidth = lw(r, 2.6); REG.rgint.features.forEach((f) => c.stroke(f.path)); c.globalAlpha = 1; }
+    if (REG && REG.ra && st.cam.bRa) { T(r, O[0], O[1]); c.strokeStyle = CAM.bRa.cor; c.globalAlpha = st.opa.bRa; c.lineWidth = lw(r, 2.8); REG.ra.features.forEach((f) => c.stroke(f.path)); c.globalAlpha = 1; }
+    if (REG && REG.rg && st.cam.bRg) { T(r, O[0], O[1]); c.strokeStyle = CAM.bRg.cor; c.globalAlpha = st.opa.bRg; c.lineWidth = lw(r, 1.5); c.setLineDash([lw(r, 2), lw(r, 3)]); REG.rg.features.forEach((f) => c.stroke(f.path)); c.setLineDash([]); c.globalAlpha = 1; }
     if (REG && st.cam.bRgi) { T(r, O[0], O[1]); c.strokeStyle = CAM.bRgi.cor; c.globalAlpha = st.opa.bRgi; c.lineWidth = lw(r, 1.6); c.setLineDash([lw(r, 6), lw(r, 3)]); REG.rgi.features.forEach((f) => c.stroke(f.path)); c.setLineDash([]); c.globalAlpha = 1; }
     // divisa municipal por cima
     if (st.cam.bDiv) { T(r, O[0], O[1]); c.strokeStyle = setorial ? 'rgba(13,43,62,.55)' : 'rgba(13,43,62,.55)'; c.lineWidth = lw(r, setorial ? 1.3 : (v.s > 600 ? 0.9 : 0.6)); for (const m of MUN) if (cruza(m.bb, vb)) c.stroke(m.path); }
@@ -1064,7 +1068,7 @@
     poeOque(ta ? nomeCam(ta) : '', ta ? OQ()[ta.id] || '' : '');
     const ov = camadasSobrepostas();
     $('#legCam').innerHTML = ov.join(''); $('#legCamW').hidden = !ov.length;
-    $('#legFonte').innerHTML = ta ? `Fonte: ${esc(ta.fonte)}${ta.ano && ta.ano !== '—' ? ', ' + esc(ta.ano) : ''}.${ta.esc && ta.esc !== '—' ? ' Escala/resolução: ' + esc(ta.esc) + '.' : ''}${ta.b && ta.b.nota ? ' ' + esc(ta.b.nota) : ''} Base cartográfica: IBGE, malha municipal 2022, SIRGAS 2000.` : '';
+    $('#legFonte').innerHTML = ta ? `Fonte: ${esc(ta.fonte)}${ta.ano && ta.ano !== '—' ? ', ' + esc(ta.ano) : ''}.${ta.url ? ` <a class="lk-fonte" href="${esc(ta.url)}" target="_blank" rel="noopener">Ver na fonte ↗</a>` : ''}${ta.esc && ta.esc !== '—' ? ' Escala/resolução: ' + esc(ta.esc) + '.' : ''}${ta.b && ta.b.nota ? ' ' + esc(ta.b.nota) : ''} Base cartográfica: IBGE, malha municipal 2022, SIRGAS 2000.` : '';
   }
   function legenda(r) {
     const i = IND[st.ind]; if (!i || !r || !r.tema) return; const t = r.tema, q = r.q, p = r.pal; const c = i.casas != null ? i.casas : 1;
@@ -1103,7 +1107,7 @@
     // camadas sobrepostas
     const ov = camadasSobrepostas();
     $('#legCam').innerHTML = ov.join(''); $('#legCamW').hidden = !ov.length;
-    $('#legFonte').innerHTML = `Fonte: ${esc(i.fonte)}, ${esc(i.ano)}.${i.nota ? ' ' + esc(i.nota) : ''}${t.nivel === 'mun' && i.nivel === 'setor' ? ' Valores municipais: média ponderada dos setores (' + ({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: 'soma dos setores' }[i.pond] || 'pela população') + ').' : ''}${i.nivel === 'municipio' && st.mun ? ' Indicador disponível só por município.' : ''} ${r.cat ? 'Classes' : st.classe === 'qui' ? 'Quintis' : 'Intervalos iguais'} · ${NF(r.nFeats, 0)} ${setorial ? 'setores censitários' : 'municípios'}${st.urb || st.vis === 'urb' ? ' urbanos' : ''}${st.mun && setorial ? ' de ' + esc(MUNI[st.mun].n) : ''}. Base cartográfica: IBGE, malha municipal e malha de setores 2022, SIRGAS 2000.`;
+    $('#legFonte').innerHTML = `Fonte: ${esc(i.fonte)}, ${esc(i.ano)}.${i.url ? ` <a class="lk-fonte" href="${esc(i.url)}" target="_blank" rel="noopener">Ver na fonte ↗</a>` : ''}${i.nota ? ' ' + esc(i.nota) : ''}${t.nivel === 'mun' && i.nivel === 'setor' ? ' Valores municipais: média ponderada dos setores (' + ({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: 'soma dos setores' }[i.pond] || 'pela população') + ').' : ''}${i.nivel === 'municipio' && st.mun ? ' Indicador disponível só por município.' : ''} ${r.cat ? 'Classes' : st.classe === 'qui' ? 'Quintis' : 'Intervalos iguais'} · ${NF(r.nFeats, 0)} ${setorial ? 'setores censitários' : 'municípios'}${st.urb || st.vis === 'urb' ? ' urbanos' : ''}${st.mun && setorial ? ' de ' + esc(MUNI[st.mun].n) : ''}. Base cartográfica: IBGE, malha municipal e malha de setores 2022, SIRGAS 2000.`;
   }
   function histograma(v0, q, pal, casas, unid, sv, sn) {
     const v = v0.slice().sort((a, b) => a - b); if (v.length < 3) return '';
@@ -1127,7 +1131,7 @@
     return `<svg viewBox="0 0 30 12" aria-hidden="true"><line x1="1" y1="6" x2="29" y2="6" stroke="${cor}" stroke-width="${w}"${da}/></svg>`;
   }
   function camadasSobrepostas() {
-    const FIX = { bDiv: ['line', '#0d2b3e', 'Divisa municipal'], bRgi: ['dash', null], bRgint: ['thick', null], bRm: ['fill', null], bDis: ['dash', '#6a1b9a'], bFcum: ['fill', '#d81b60'], bBac: ['thick', '#0b5394'], bSub: ['line', '#3d85c6'], bMdt: ['thin', '#6fa8dc'], bApp: ['fill', '#2e7d32'], bUtm: ['thin', '#6d4c41', 'Grade UTM'], bGrade: ['dot', '#5c6f68', 'Grade de coordenadas'], cUf: ['dash', '#5a6862', 'Limites das UFs vizinhas'], bNomes: ['abc', '#24342d', 'Nomes dos municípios'] };
+    const FIX = { bDiv: ['line', '#0d2b3e', 'Divisa municipal'], bRgi: ['dash', null], bRgint: ['thick', null], bRa: ['thick', null], bRg: ['dot', null], bRm: ['fill', null], bDis: ['dash', '#6a1b9a'], bFcum: ['fill', '#d81b60'], bBac: ['thick', '#0b5394'], bSub: ['line', '#3d85c6'], bMdt: ['thin', '#6fa8dc'], bApp: ['fill', '#2e7d32'], bUtm: ['thin', '#6d4c41', 'Grade UTM'], bGrade: ['dot', '#5c6f68', 'Grade de coordenadas'], cUf: ['dash', '#5a6862', 'Limites das UFs vizinhas'], bNomes: ['abc', '#24342d', 'Nomes dos municípios'] };
     const out = []; const item = (tp, cor, nome, tit) => out.push(`<span${tit ? ` title="${esc(tit)}"` : ''}>${simbolo(tp, cor || '#777')}${esc(nome)}</span>`);
     for (const cm of CAMADAS) {
       if (!st.cam[cm.id] || ['tema', 'bSet'].includes(cm.id) || !camDisponivel(cm) || (!st.cam.tema && ehTematico(cm))) continue;
@@ -1383,7 +1387,7 @@
     const ativas = CAMADAS.filter((cm) => st.cam[cm.id] && camDisponivel(cm) && !['tema', 'bSet', 'cUf', 'bNomes'].includes(cm.id) && cm !== TA);
     const FF = fundoAtivo();
     const camF = ativas.filter((cm) => !['bDiv', 'bGrade', 'bUtm'].includes(cm.id)).map((cm) => `${cm.nome}: ${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''}`).join('; ');
-    const txOq = TA ? (OQ()[TA.id] || '') : (i.oque || ''); const txFonte = (txOq ? `O que mostra: ${txOq} ` : '') + (TA ? `Fonte: ${TA.fonte}${TA.ano && TA.ano !== '—' ? ', ' + TA.ano : ''}.${TA.esc && TA.esc !== '—' ? ' Escala/resolução: ' + TA.esc + '.' : ''}${camF ? ' Camadas: ' + camF + '.' : ''}` : `Fonte: ${i.fonte}, ${i.ano}.${i.nota ? ' ' + i.nota : ''}${camF ? ' Camadas: ' + camF + '.' : ''}`);
+    const txOq = TA ? (OQ()[TA.id] || '') : (i.oque || ''); const txFonte = (txOq ? `O que mostra: ${txOq} ` : '') + (TA ? `Fonte: ${TA.fonte}${TA.ano && TA.ano !== '—' ? ', ' + TA.ano : ''}.${TA.esc && TA.esc !== '—' ? ' Escala/resolução: ' + TA.esc + '.' : ''}${camF ? ' Camadas: ' + camF + '.' : ''}` : `Fonte: ${i.fonte}, ${i.ano}.${i.url ? ' Disponível em: ' + i.url + '.' : ''}${i.nota ? ' ' + i.nota : ''}${camF ? ' Camadas: ' + camF + '.' : ''}`);
     const txBase = (sf, nota) => `Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022 (simplificação topológica de 4 a 20 m). Coordenadas geográficas, SIRGAS 2000, com correção de aspecto pela latitude central.${FF && !sf ? ` Mapa de fundo: ${FF.fonte}; ladrilhos Web Mercator reprojetados para as coordenadas do mapa.` : ''}${nota}${TA ? '' : ` Média municipal ponderada ${({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: '(soma)' })[i.pond] || 'pela população'}. "Sem dado" inclui setores sem moradores; "oculto" é o sigilo do IBGE.`}`;
     const txReal = `Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Interativo de São Paulo, ${dataBR}. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-sp/interativo`;
     const lugarCit = st.mun ? `${MUNI[st.mun].n} (SP)${st.foco ? ', ' + st.foco.nome : ''}` : st.rec ? `${st.rec.nome} (SP)` : 'Estado de São Paulo';

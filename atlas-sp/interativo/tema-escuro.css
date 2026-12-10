@@ -134,3 +134,4 @@ html[data-tema=escuro] .an-mapa{--ink:#14231b;--mut:#56645d}
 .chip-tema svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media screen{html[data-tema=escuro] .legp .lp-oque{background:#18301f}html[data-tema=escuro] .legp .lp-oque b{color:var(--hd)}html[data-tema=escuro] .legp .lp-oque li b{color:var(--ink)}}
 @media screen{html[data-tema=escuro] .legp .lp-oque .lp-oq-t{color:var(--gt)}}
+@media screen{html[data-tema=escuro] .lk-fonte{color:#7fd1a4}}

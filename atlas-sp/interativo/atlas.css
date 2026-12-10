@@ -498,3 +498,5 @@ details.fp h4{font:700 13px var(--f-b);color:var(--navy);margin:14px 0 4px}
 .legp .lp-oque ul{margin:3px 0 0;padding-left:18px;font-size:.84rem;color:var(--mut)}
 .legp .lp-oque li{margin:2px 0}.legp .lp-oque li b{color:var(--ink)}
 .legp .lp-oque .lp-oq-t{font:700 .7rem/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin-bottom:4px}
+.lk-fonte{color:#17603f;font-weight:600;text-decoration:underline;word-break:break-all}
+.fp-ref li{word-break:break-word}
