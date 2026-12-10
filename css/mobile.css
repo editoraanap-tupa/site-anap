@@ -1,0 +1,89 @@
+/* ===== Home no celular: revisão 10/12/2026 =====
+   Só vale em telas estreitas. No computador nada muda (os blocos .m-only ficam escondidos). */
+.m-only{display:none}
+
+@media (max-width:760px){
+  .m-only{display:block}
+
+  /* --- Banner: nada mais vaza para fora da tela --- */
+  .slides,.slide,.slide>.wrap,.slide-grid,.slide-text,.sa-paineis{min-width:0}
+  .slide,.slide-grid{grid-template-columns:minmax(0,1fr)!important}
+  .slide>.wrap{width:100%;box-sizing:border-box}
+  .slide{min-height:0!important;padding-block:1.6rem 4.6rem!important}
+  .slide .kicker{font-size:.7rem;letter-spacing:.12em}
+  .slide .kicker .sep{display:none}
+  .slide .st{font-size:clamp(2rem,8.6vw,2.5rem)!important;line-height:1.05;max-width:none}
+  .slide p{font-size:1rem;line-height:1.5}
+  .slide-facts{display:flex;flex-wrap:nowrap;gap:0;margin:1.1rem 0 1.2rem!important;padding:0!important;border:1px solid rgb(255 255 255/.16);border-radius:12px;overflow:hidden;background:rgb(255 255 255/.06)}
+  .slide-facts li{flex:1 1 0;min-width:0;margin:0;padding:.6rem .5rem;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:.72rem;line-height:1.2;border-left:1px solid rgb(255 255 255/.14)}
+  .slide-facts li:first-child{border-left:0}
+  .slide-facts li::before{display:none}
+  .slide-facts b{font-size:1.25rem;line-height:1.1;display:block;color:#f0c45a}
+  .slide-text,.slide-facts,.slide .actions{width:100%;max-width:none!important}
+  .slide .actions{display:grid;grid-template-columns:1fr;gap:.55rem}
+  .slide .actions .btn{width:100%;justify-content:center;min-height:48px;border-radius:12px}
+  .sa-paineis{margin-top:1.4rem}
+  .s-atlas .sa-pt{font-size:.82rem!important;margin-bottom:.6rem}
+  .sa-paineis ul{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter,1rem);gap:.6rem;scrollbar-width:none;padding:0 var(--gutter,1rem) .3rem;margin-inline:calc(var(--gutter,1rem) * -1)}
+  .sa-paineis ul::-webkit-scrollbar{display:none}
+  .sa-paineis li{flex:0 0 40%!important;scroll-snap-align:start;min-width:0}
+  .sa-paineis img{aspect-ratio:16/10}
+  .sa-paineis span{font-size:.74rem}
+  .slider-ui{bottom:1rem}
+
+  /* --- A ANAP em números: cartão com todos os números à vista --- */
+  .impact{background:linear-gradient(160deg,#0d2b3e 0%,#0e4a3a 100%)!important;padding:1.4rem 0 1.5rem}
+  .impact ul{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;overflow:visible}
+  .impact li,.impact li:first-child{padding:.9rem .9rem 1rem!important;border:1px solid rgb(255 255 255/.12)!important;border-radius:12px;background:rgb(255 255 255/.05);display:flex;flex-direction:column;gap:.25rem}
+  .impact li:first-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:.9rem;background:rgb(240 196 90/.12);border-color:rgb(240 196 90/.35)!important}
+  .impact li:first-child span{font-size:.95rem;color:#fff}
+  .impact li:last-child{grid-column:auto}
+  .impact b{font-size:2rem!important;color:#fff!important}
+  .impact li:first-child b{color:#f0c45a!important;font-size:2.4rem!important}
+  .impact li:nth-child(n+2) b{color:#b9e88f!important}
+  .impact span{font-size:.8rem!important;color:#cfe0d8!important;line-height:1.3}
+  .impact li:nth-child(4),.impact li:nth-child(5){}
+
+  /* --- Acesso rápido --- */
+  .m-quick{background:var(--bg,#f5f7f4);padding:1.3rem 0 .4rem}
+  .m-quick-t{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 .7rem}
+  .m-quick ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+  .m-quick a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;min-height:86px;padding:.7rem .3rem;border-radius:14px;background:var(--surface,#fff);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:.8rem;font-weight:600;text-align:center;line-height:1.15;box-shadow:0 6px 16px -12px rgb(0 0 0/.35)}
+  .m-quick a:active{transform:scale(.97)}
+  .m-quick svg{width:38px;height:38px;padding:8px;border-radius:50%;background:var(--c);color:#fff}
+
+  /* --- Próximo evento --- */
+  .hagenda{padding-block:1.6rem 1.8rem!important}
+  .hag-ev{border-radius:14px!important}
+
+  /* --- A ANAP na prática: fotos reais --- */
+  .m-pratica{background:#0e2f24;color:#eef5f1;padding:2.2rem 0 2rem}
+  .m-pratica .eyebrow{color:#f0c45a}
+  .m-pratica h2{font-family:var(--f-display);font-weight:500;font-size:2.2rem;line-height:1.05;margin:.35rem 0 .6rem;color:#fff}
+  .m-pratica h2 em{color:#8cc06f}
+  .m-pratica>.wrap>p{color:#bcd2c8;font-size:.98rem;margin:0 0 1.1rem}
+  .m-pr-row{list-style:none;margin:0 calc(var(--gutter,1rem) * -1);padding:0 var(--gutter,1rem) .4rem;display:flex;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter,1rem);scrollbar-width:none}
+  .m-pr-row::-webkit-scrollbar{display:none}
+  .m-pr-row li{flex:0 0 82%;scroll-snap-align:start}
+  .m-pr-row figure{margin:0;border-radius:14px;overflow:hidden;background:#123b2e;height:100%}
+  .m-pr-row img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  .m-pr-row figcaption{padding:.7rem .85rem .85rem;font-size:.9rem;line-height:1.3;color:#eef5f1}
+  .m-pr-row figcaption small{display:block;font-family:var(--f-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:#f0c45a;margin-bottom:.2rem}
+  .m-pr-go{display:inline-block;margin-top:1.1rem;color:#f0c45a;font-weight:600;text-decoration:none}
+
+
+  /* --- Atlas: os três cartões deslizam para o lado --- */
+  .atl2-grid{display:flex!important;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter,1rem);scrollbar-width:none;margin-inline:calc(var(--gutter,1rem) * -1);padding:0 var(--gutter,1rem) .4rem}
+  .atl2-grid::-webkit-scrollbar{display:none}
+  .atl2-card{flex:0 0 86%;scroll-snap-align:start;min-width:0}
+  .atl2-body>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .atl2-head .btn{width:100%;justify-content:center}
+  .m-swipe-hint{display:block;font-size:.78rem;color:rgb(255 255 255/.7);margin:.2rem 0 .7rem}
+
+  /* --- Rodapé mais curto: links em linhas corridas --- */
+  .foot-grid{grid-template-columns:1fr!important;gap:1.2rem!important}
+  .foot-grid h4{margin:0 0 .45rem}
+  .foot-grid ul{display:flex;flex-wrap:wrap;gap:.35rem .5rem}
+  .foot-grid li{margin:0!important}
+  .foot-grid ul a{display:inline-block;padding:.35rem .7rem;border:1px solid rgb(255 255 255/.16);border-radius:999px;font-size:.82rem}
+}
