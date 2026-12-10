@@ -70,5 +70,7 @@ window.OQUE_CAM = {
  "cBr": "Limite do Brasil, só como referência.",
  "cUf": "Limites e nomes dos estados vizinhos, só como referência.",
  "cMun": "Municípios de outros estados que fazem divisa com SP, só como referência.",
- "bNomes": "Nomes dos municípios escritos no mapa."
+ "bNomes": "Nomes dos municípios escritos no mapa.",
+ "bRa": "As 16 Regiões Administrativas do Estado de São Paulo (como Marília, Presidente Prudente, Campinas), usadas pelo governo estadual para organizar seus serviços e planejar o território.",
+ "bRg": "As 43 Regiões de Governo do Estado de São Paulo, subdivisões das Regiões Administrativas usadas pelo governo estadual."
 };
