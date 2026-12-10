@@ -1,10 +1,17 @@
 /* ===== Home no celular: revisão 10/12/2026 =====
    Só vale em telas estreitas. No computador nada muda (os blocos .m-only ficam escondidos). */
-.m-only{display:none}
+.m-only,.m-show{display:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Evento acontecendo agora (vale em todas as telas) */
+.hag-live .hag-body small{display:inline-flex;align-items:center;gap:.4rem;color:#ff8a7a!important;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.hag-dot{width:.55rem;height:.55rem;border-radius:50%;background:#ff5a47;box-shadow:0 0 0 0 rgb(255 90 71/.6);animation:hagpulse 1.6s infinite}
+@keyframes hagpulse{70%{box-shadow:0 0 0 .5rem rgb(255 90 71/0)}100%{box-shadow:0 0 0 0 rgb(255 90 71/0)}}
+@media (prefers-reduced-motion:reduce){.hag-dot{animation:none}}
 
 @media (max-width:760px){
   .m-only{display:block}
+  .m-hide{display:none}
+  .m-show{display:inline}
 
   /* --- Banner: nada mais vaza para fora da tela --- */
   .slides,.slide,.slide>.wrap,.slide-grid,.slide-text,.sa-paineis{min-width:0}
@@ -86,11 +93,64 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .atl2-head .btn{width:100%;justify-content:center}
   .m-swipe-hint{display:block;font-size:.78rem;color:rgb(255 255 255/.7);margin:.2rem 0 .7rem}
 
+  /* --- Agenda: compacta, com o evento em destaque --- */
+  .hagenda-grid{gap:.8rem!important}
+  .hag-l{display:grid!important;grid-template-columns:1fr auto;align-items:center;column-gap:1rem}
+  .hag-l .eyebrow{grid-column:1;grid-row:1}
+  .hag-l .hag-all{grid-column:2;grid-row:1}
+  .hag-l h2{grid-column:1/-1;grid-row:2}
+  .page .hagenda .hag-l h2{margin:0!important;font-size:1.5rem!important}
+  .hag-all{font-size:.85rem;white-space:nowrap;margin:0!important;padding-bottom:.25rem}
+  .hag-ev{padding:1rem!important;gap:.9rem!important;align-items:center}
+  .hag-ev .hag-date{min-width:78px}
+  .hag-ev strong{font-size:1.15rem!important;line-height:1.2}
+  .hag-ev em{font-size:.86rem!important}
+  .hag-go{display:inline-block!important;grid-column:1/-1;margin-top:.2rem;font-weight:700;color:#f0c45a}
+  .hag-past{padding:.85rem 1rem!important}
+  .hag-past strong{font-size:1rem!important}
+
+  /* --- Notícias no estilo portal --- */
+  .pn-home{padding-block:2rem 2.2rem!important}
+  .pnh-mast{border-left:5px solid #c0392b;padding-left:.8rem}
+  .page .pn-home .pnh-mast h2{font-size:1.75rem!important;line-height:1.05;margin:0}
+  .pn-home .pnh-mast p{font-size:0!important;margin:.3rem 0 0!important}
+  .pn-home .pnh-mast p .pnh-upd{font-size:.78rem;font-weight:600;color:var(--muted)}
+  .pn-home-head{flex-wrap:nowrap!important;gap:.8rem!important;flex-direction:row!important;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+  .pn-home-head .btn{width:auto!important;padding:.55rem .8rem!important;font-size:.8rem!important;min-height:0;white-space:nowrap}
+  .pn-chips{margin-bottom:1rem!important}
+  .pn-chips a{font-size:.8rem;padding:.4rem .75rem}
+  /* manchete */
+  .pnh-man .pn-card.lead{border:0!important;box-shadow:none!important;background:none!important;border-radius:0}
+  .pnh-man .pn-card.lead .pn-ph{margin-inline:calc(var(--gutter,1rem) * -1);border-radius:0;aspect-ratio:16/10}
+  .pnh-man .pn-card.lead .pn-card-b{padding:.8rem 0 0!important}
+  .pnh-man .pn-card.lead h3{font-size:1.5rem!important;line-height:1.15;font-weight:600}
+  .pnh-man .pn-card.lead p{font-size:.93rem!important;-webkit-line-clamp:2!important;margin:.4rem 0}
+  .pnh-man .pn-card.lead .m{font-size:.76rem}
+  /* chamadas e Interior: linha com miniatura, como portal */
+  .pnh-grid{gap:0!important}
+  .pnh-sub{gap:0!important;margin-top:.6rem;border-top:1px solid var(--line)}
+  .pnh-sub .pnh-sm,.pnh-int-g .pnh-sm{display:grid;grid-template-columns:minmax(0,1fr) 108px!important;column-gap:.85rem;row-gap:.2rem;padding:.9rem 0!important;border-bottom:1px solid var(--line);align-items:start}
+  .pnh-sub .pnh-sm .pn-ph,.pnh-int-g .pnh-sm .pn-ph{grid-column:2;grid-row:1/4;aspect-ratio:4/3;margin:0!important;border-radius:6px}
+  .pnh-sub .pnh-sm>:not(.pn-ph),.pnh-int-g .pnh-sm>:not(.pn-ph){grid-column:1}
+  .pnh-sub .pnh-sm h3,.pnh-int-g .pnh-sm h3{font-size:1.04rem!important;line-height:1.25}
+  .pnh-sm .pn-kick{font-size:.64rem!important}
+  .pnh-sm .m{font-size:.72rem!important}
+  .pnh-sm:hover h3,.pnh-ult a:hover b{text-decoration:none!important}
+  /* Últimas */
+  .pnh-ult{margin-top:1.6rem}
+  .pnh-ult h3{font-size:1rem!important;letter-spacing:.14em}
+  .pnh-ult li a{column-gap:.7rem}
+  .pnh-ult b{font-size:.95rem!important;line-height:1.3}
+  .pnh-ult time{font-size:.68rem}
+  .pnh-ult li:nth-child(n+5){display:none}
+  .pnh-int{margin-top:1.8rem}
+  .pnh-int-h h3{font-size:1.35rem!important}
+
   /* --- Títulos das seções em tamanho de celular --- */
   .page h2:not(.st){font-size:clamp(1.55rem,6.6vw,1.85rem)!important;line-height:1.12}
   .pnh-mast h2{font-size:1.9rem!important}
   .m-pratica h2{font-size:1.9rem!important}
-  .lead,.pn-home-head p,.atl2-head p{font-size:.95rem!important}
+  .lead,.atl2-head p{font-size:.95rem!important}
   .pnh-grid h3{font-size:1.25rem!important;line-height:1.2}
   .atl2-body b{font-size:1.25rem!important}
 
