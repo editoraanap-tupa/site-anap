@@ -447,13 +447,13 @@
   }
   async function abreFichaMun(cod) {
     const box = $('#pgFicha');
-    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210g'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
+    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210h'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
     const c = MUNI[cod] ? cod : st.mun || (st.sel && st.sel.tipo === 'mun' ? st.sel.f.c : null) || '3555000';
     window.FICHA_MUN.render(box, A, c);
   }
   async function abreAnalise(id) {
     const box = $('#pgAnalisar');
-    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210g'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
+    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210h'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
     window.ANALISAR.render(id, box, A);
   }
   function fechaMenus() { $$('.nav-g').forEach((g) => { g.classList.remove('aberto'); $('.nav-t', g).setAttribute('aria-expanded', 'false'); }); }
