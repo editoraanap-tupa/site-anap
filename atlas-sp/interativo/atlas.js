@@ -445,13 +445,13 @@
   }
   async function abreFichaMun(cod) {
     const box = $('#pgFicha');
-    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210b'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
+    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210c'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
     const c = MUNI[cod] ? cod : st.mun || (st.sel && st.sel.tipo === 'mun' ? st.sel.f.c : null) || '3555000';
     window.FICHA_MUN.render(box, A, c);
   }
   async function abreAnalise(id) {
     const box = $('#pgAnalisar');
-    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210b'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
+    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210c'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
     window.ANALISAR.render(id, box, A);
   }
   function fechaMenus() { $$('.nav-g').forEach((g) => { g.classList.remove('aberto'); $('.nav-t', g).setAttribute('aria-expanded', 'false'); }); }
@@ -1042,6 +1042,15 @@
   let camPendente = null;
   // camada que só existe por município: clicar leva à busca de município
   document.addEventListener('click', (e) => { const it = e.target.closest('.tm.inativa, .cam.inativa'); if (!it) return; const inp = it.querySelector('input'); const c = inp && CAM[inp.value || inp.dataset.cam]; if (!c || c.req !== 'mun') return; e.preventDefault(); e.stopPropagation(); camPendente = c.id; const b = $('#fBusca'); if (!b) return; b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.focus(); b.classList.add('pisca'); b.placeholder = `Escolha um município para ver “${nomeCam(c)}”`; setTimeout(() => b.classList.remove('pisca'), 2400); }, true);
+  // "O que mostra": descrição em linguagem simples do mapa e das camadas sobrepostas (catalogo.json → oque; oque.js → OQUE_CAM)
+  const OQ = () => window.OQUE_CAM || {};
+  const OQ_FORA = new Set(['tema', 'bSet', 'bDiv', 'bNomes', 'bGrade', 'bUtm', 'cUf', 'cBr', 'cMun']);
+  function poeOque(tit, txt) {
+    const ov = CAMADAS.filter((cm) => st.cam[cm.id] && camDisponivel(cm) && !OQ_FORA.has(cm.id) && OQ()[cm.id] && !(ehTematico(cm) && !st.cam.tema)).map((cm) => `<li><b>${esc(nomeCam(cm))}:</b> ${esc(OQ()[cm.id])}</li>`);
+    const el = $('#legOque'); if (!txt && !ov.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = (txt ? `<p class="lp-oq-t">O que mostra este mapa</p><p>${tit ? `<b>${esc(tit)}.</b> ` : ''}${esc(txt)}</p>` : '') + (ov.length ? `<p class="lp-oq-c"><b>Camadas ligadas:</b></p><ul>${ov.join('')}</ul>` : '');
+  }
   function legendaTematica() {
     const ta = CAM[tematicoAtivo()];
     $('#legp').classList.add('so1'); $('#cmpBox').hidden = true; $('#legHist').innerHTML = '';
@@ -1052,6 +1061,7 @@
       $('#leg').className = 'lp-cl cat'; $('#leg').innerHTML = `<b class="lp-tt">${esc(nomeCam(ta))}</b>` + it.map(([cor, t]) => `<span><i style="background:${cor}"></i>${esc(t)}</span>`).join('');
       $('#legNota').textContent = '';
     }
+    poeOque(ta ? nomeCam(ta) : '', ta ? OQ()[ta.id] || '' : '');
     const ov = camadasSobrepostas();
     $('#legCam').innerHTML = ov.join(''); $('#legCamW').hidden = !ov.length;
     $('#legFonte').innerHTML = ta ? `Fonte: ${esc(ta.fonte)}${ta.ano && ta.ano !== '—' ? ', ' + esc(ta.ano) : ''}.${ta.esc && ta.esc !== '—' ? ' Escala/resolução: ' + esc(ta.esc) + '.' : ''}${ta.b && ta.b.nota ? ' ' + esc(ta.b.nota) : ''} Base cartográfica: IBGE, malha municipal 2022, SIRGAS 2000.` : '';
@@ -1084,6 +1094,7 @@
     else if (ivs) nota = st.cb ? 'Roxo-escuro = mais vulnerável; amarelo-claro = menos vulnerável.' : 'Vermelho = mais vulnerável; amarelo = menos vulnerável.';
     else nota = st.cb ? 'Roxo-escuro = pior condição; amarelo-claro = melhor.' : 'Vermelho = pior condição; amarelo = melhor.';
     $('#legNota').textContent = nota;
+    poeOque(i.nome, i.oque || '');
     // histograma com marcador da unidade selecionada
     let sv = null, sn = '';
     if (st.sel && !r.cat) { const f = st.sel.f; if (setorial && st.sel.tipo === 'setor') { sv = t.val(f); sn = f.p.b || 'Setor ' + f.p.id; } else if (!setorial && st.sel.tipo === 'mun') { sv = valMun(f, i.id); sn = f.n; } }
@@ -1372,7 +1383,7 @@
     const ativas = CAMADAS.filter((cm) => st.cam[cm.id] && camDisponivel(cm) && !['tema', 'bSet', 'cUf', 'bNomes'].includes(cm.id) && cm !== TA);
     const FF = fundoAtivo();
     const camF = ativas.filter((cm) => !['bDiv', 'bGrade', 'bUtm'].includes(cm.id)).map((cm) => `${cm.nome}: ${fonteCurta(cm)}${cm.ano && cm.ano !== '—' ? ', ' + cm.ano : ''}`).join('; ');
-    const txFonte = TA ? `Fonte: ${TA.fonte}${TA.ano && TA.ano !== '—' ? ', ' + TA.ano : ''}.${TA.esc && TA.esc !== '—' ? ' Escala/resolução: ' + TA.esc + '.' : ''}${camF ? ' Camadas: ' + camF + '.' : ''}` : `Fonte: ${i.fonte}, ${i.ano}.${i.nota ? ' ' + i.nota : ''}${camF ? ' Camadas: ' + camF + '.' : ''}`;
+    const txOq = TA ? (OQ()[TA.id] || '') : (i.oque || ''); const txFonte = (txOq ? `O que mostra: ${txOq} ` : '') + (TA ? `Fonte: ${TA.fonte}${TA.ano && TA.ano !== '—' ? ', ' + TA.ano : ''}.${TA.esc && TA.esc !== '—' ? ' Escala/resolução: ' + TA.esc + '.' : ''}${camF ? ' Camadas: ' + camF + '.' : ''}` : `Fonte: ${i.fonte}, ${i.ano}.${i.nota ? ' ' + i.nota : ''}${camF ? ' Camadas: ' + camF + '.' : ''}`);
     const txBase = (sf, nota) => `Base cartográfica: IBGE, malha municipal e malha de setores censitários 2022 (simplificação topológica de 4 a 20 m). Coordenadas geográficas, SIRGAS 2000, com correção de aspecto pela latitude central.${FF && !sf ? ` Mapa de fundo: ${FF.fonte}; ladrilhos Web Mercator reprojetados para as coordenadas do mapa.` : ''}${nota}${TA ? '' : ` Média municipal ponderada ${({ p: 'pela população', dom: 'pelos domicílios', me: 'pelos moradores do entorno', urbpop: 'pela população dos setores urbanos', area: 'pela área', soma: '(soma)' })[i.pond] || 'pela população'}. "Sem dado" inclui setores sem moradores; "oculto" é o sigilo do IBGE.`}`;
     const txReal = `Realização: Instituto ANAP. Elaboração: Profa. Dra. Sandra Medina Benini e Prof. Dr. Ricardo Miranda dos Santos. Atlas Interativo de São Paulo, ${dataBR}. Conteúdo autoral sob licença CC BY 4.0. amigosdanatureza.org/atlas-sp/interativo`;
     const lugarCit = st.mun ? `${MUNI[st.mun].n} (SP)${st.foco ? ', ' + st.foco.nome : ''}` : st.rec ? `${st.rec.nome} (SP)` : 'Estado de São Paulo';
