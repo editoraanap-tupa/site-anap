@@ -447,13 +447,13 @@
   }
   async function abreFichaMun(cod) {
     const box = $('#pgFicha');
-    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210e'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
+    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210f'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
     const c = MUNI[cod] ? cod : st.mun || (st.sel && st.sel.tipo === 'mun' ? st.sel.f.c : null) || '3555000';
     window.FICHA_MUN.render(box, A, c);
   }
   async function abreAnalise(id) {
     const box = $('#pgAnalisar');
-    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210e'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
+    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210f'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
     window.ANALISAR.render(id, box, A);
   }
   function fechaMenus() { $$('.nav-g').forEach((g) => { g.classList.remove('aberto'); $('.nav-t', g).setAttribute('aria-expanded', 'false'); }); }
@@ -521,7 +521,7 @@
     const nD = q ? +($('#lista').dataset.n || 0) : null, nC = q ? contaCamadas(q) : null;
     $('#abaInd').innerHTML = 'Dados' + (q ? ` <span class="n">${nD}</span>` : ''); $('#abaCam').innerHTML = 'Camadas' + (q ? ` <span class="n">${nC}</span>` : '');
   }
-  const FUNDO_IDS = ['neutro', 'osm', 'carto'];
+  const FUNDO_IDS = ['neutro', 'osm'];
   function rotTema() { const i = IND[st.ind]; return st.mun && PK && PK.cod === st.mun && i && i.nivel === 'setor' ? 'Indicador por setor' : 'Indicador por município'; }
   function montaChips() {
     const ch = [];
@@ -742,7 +742,7 @@
   // ---------------------------------------------------------------- Padrão hachurado (oculto pelo IBGE)
   function hachura(c, u) { const t = document.createElement('canvas'); const n = Math.max(4, Math.round(6 * u)); t.width = t.height = n; const g = t.getContext('2d'); g.fillStyle = '#efe6cf'; g.fillRect(0, 0, n, n); g.strokeStyle = '#a89462'; g.lineWidth = Math.max(1, u); g.beginPath(); g.moveTo(-1, n + 1); g.lineTo(n + 1, -1); g.stroke(); return c.createPattern(t, 'repeat'); }
 
-  // ---------------------------------------------------------------- Mapa de fundo em ladrilhos (OpenStreetMap, CARTO)
+  // ---------------------------------------------------------------- Mapa de fundo em ladrilhos (OpenStreetMap)
   // Os ladrilhos vêm em Web Mercator (EPSG:3857); o motor desenha em coordenadas geográficas com correção de aspecto
   // (x linear na longitude, y linear na latitude). A longitude é linear nos dois sistemas; a latitude não. Por isso o
   // mosaico de ladrilhos é redesenhado em faixas horizontais finas, cada uma posicionada pela latitude exata das suas bordas.
@@ -751,11 +751,7 @@
     osm: { nome: 'Mapa de ruas (OpenStreetMap)', curto: 'Mapa de ruas (OSM)', desc: '© colaboradores do OpenStreetMap · ODbL', max: 19, ret: false,
       url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
       atrib: '© colaboradores do OpenStreetMap', atribHtml: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>',
-      fonte: 'OpenStreetMap, ladrilhos padrão (dados © colaboradores do OpenStreetMap, licença ODbL)' },
-    carto: { nome: 'Mapa de ruas claro (CARTO)', curto: 'Mapa de ruas claro (CARTO)', desc: '© CARTO · dados © colaboradores do OpenStreetMap', max: 20, ret: true,
-      url: (z, x, y, r2) => `https://${'abcd'[(x + y) % 4]}.basemaps.cartocdn.com/light_all/${z}/${x}/${y}${r2 ? '@2x' : ''}.png`,
-      atrib: '© colaboradores do OpenStreetMap · © CARTO', atribHtml: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
-      fonte: 'CARTO, estilo Positron (light_all; © CARTO, dados © colaboradores do OpenStreetMap, ODbL)' }
+      fonte: 'OpenStreetMap, ladrilhos padrão (dados © colaboradores do OpenStreetMap, licença ODbL)' }
   };
   const fundoAtivo = () => (st.fundo !== 'neutro' && FUNDOS[st.fundo]) || null;
   const TILES = new Map(); // url -> {img, ok, erro}
@@ -816,6 +812,7 @@
     return Promise.race([Promise.all(urls.map(um)), new Promise((res) => setTimeout(res, ms))]);
   }
   function mudaFundo(k) {
+    if (k === 'carto') k = 'osm'; // links antigos: o fundo CARTO foi retirado em 10/12/2026 (passou a exigir chave)
     const antes = st.fundo; st.fundo = FUNDOS[k] ? k : 'neutro';
     // com mapa de ruas, o indicador fica translúcido para as ruas aparecerem; ao voltar ao fundo neutro, restaura
     if (antes === 'neutro' && st.fundo !== 'neutro' && st.opa.tema > 0.62) { st.opaTemaAntes = st.opa.tema; st.opa.tema = 0.6; }
