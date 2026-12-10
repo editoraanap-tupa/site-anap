@@ -181,7 +181,7 @@
   // blocos assíncronos (camadas de pontos)
   const ASYNC = []; const CACHE = {};
   function bloco(fn) { const k = 'as' + ASYNC.length; ASYNC.push([k, fn]); return `<div data-async="${k}" class="an-async"><p class="peq">Carregando os pontos de monitoramento…</p></div>`; }
-  async function camada(id) { if (!CACHE[id]) CACHE[id] = fetch(`data/camadas/${id}.json`).then((r) => r.json()).then((d) => (d.features || d).map((f) => f.properties || f)); return CACHE[id]; }
+  async function camada(id) { if (!CACHE[id]) CACHE[id] = fetch((window.ATLAS_COMVER || ((u) => u))(`data/camadas/${id}.json`)).then((r) => r.json()).then((d) => (d.features || d).map((f) => f.properties || f)); return CACHE[id]; }
 
   function somaSerie(S, rows, chave) {
     if (!S || !S.m) return null; const todos = rows.length === A.MUN.length;
