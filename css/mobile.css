@@ -1,6 +1,7 @@
 /* ===== Home no celular: revisão 10/12/2026 =====
    Só vale em telas estreitas. No computador nada muda (os blocos .m-only ficam escondidos). */
 .m-only{display:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 @media (max-width:760px){
   .m-only{display:block}
@@ -9,19 +10,22 @@
   .slides,.slide,.slide>.wrap,.slide-grid,.slide-text,.sa-paineis{min-width:0}
   .slide,.slide-grid{grid-template-columns:minmax(0,1fr)!important}
   .slide>.wrap{width:100%;box-sizing:border-box}
-  .slide{min-height:0!important;padding-block:1.6rem 4.6rem!important}
+  .slide{min-height:0!important;padding-block:1.3rem 4.4rem!important}
+  .slide .kicker{margin-bottom:.5rem}
   .slide .kicker{font-size:.7rem;letter-spacing:.12em}
   .slide .kicker .sep{display:none}
-  .slide .st{font-size:clamp(2rem,8.6vw,2.5rem)!important;line-height:1.05;max-width:none}
-  .slide p{font-size:1rem;line-height:1.5}
+  .slide .st{font-size:clamp(1.7rem,7.4vw,2.05rem)!important;line-height:1.08;max-width:none;overflow-wrap:break-word}
+  .slide p{font-size:.95rem;line-height:1.5;max-width:none}
+  .slide p,.slide .sa-pt{overflow-wrap:break-word}
   .slide-facts{display:flex;flex-wrap:nowrap;gap:0;margin:1.1rem 0 1.2rem!important;padding:0!important;border:1px solid rgb(255 255 255/.16);border-radius:12px;overflow:hidden;background:rgb(255 255 255/.06)}
   .slide-facts li{flex:1 1 0;min-width:0;margin:0;padding:.6rem .5rem;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:.72rem;line-height:1.2;border-left:1px solid rgb(255 255 255/.14)}
   .slide-facts li:first-child{border-left:0}
   .slide-facts li::before{display:none}
-  .slide-facts b{font-size:1.25rem;line-height:1.1;display:block;color:#f0c45a}
+  .slide-facts b{font-size:1.1rem;line-height:1.1;display:block;color:#f0c45a}
   .slide-text,.slide-facts,.slide .actions{width:100%;max-width:none!important}
   .slide .actions{display:grid;grid-template-columns:1fr;gap:.55rem}
-  .slide .actions .btn{width:100%;justify-content:center;min-height:48px;border-radius:12px}
+  .slide .actions .btn{width:100%;justify-content:center;min-height:48px;border-radius:12px;font-size:.95rem}
+  .slide .actions .btn+.btn{min-height:42px;font-size:.88rem}
   .sa-paineis{margin-top:1.4rem}
   .s-atlas .sa-pt{font-size:.82rem!important;margin-bottom:.6rem}
   .sa-paineis ul{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter,1rem);gap:.6rem;scrollbar-width:none;padding:0 var(--gutter,1rem) .3rem;margin-inline:calc(var(--gutter,1rem) * -1)}
@@ -29,6 +33,8 @@
   .sa-paineis li{flex:0 0 40%!important;scroll-snap-align:start;min-width:0}
   .sa-paineis img{aspect-ratio:16/10}
   .sa-paineis span{font-size:.74rem}
+  .sa-paineis ul{align-items:flex-start}
+  .sa-paineis a{height:auto}
   .slider-ui{bottom:1rem}
 
   /* --- A ANAP em números: cartão com todos os números à vista --- */
@@ -79,6 +85,14 @@
   .atl2-body>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .atl2-head .btn{width:100%;justify-content:center}
   .m-swipe-hint{display:block;font-size:.78rem;color:rgb(255 255 255/.7);margin:.2rem 0 .7rem}
+
+  /* --- Títulos das seções em tamanho de celular --- */
+  .page h2:not(.st){font-size:clamp(1.55rem,6.6vw,1.85rem)!important;line-height:1.12}
+  .pnh-mast h2{font-size:1.9rem!important}
+  .m-pratica h2{font-size:1.9rem!important}
+  .lead,.pn-home-head p,.atl2-head p{font-size:.95rem!important}
+  .pnh-grid h3{font-size:1.25rem!important;line-height:1.2}
+  .atl2-body b{font-size:1.25rem!important}
 
   /* --- Rodapé mais curto: links em linhas corridas --- */
   .foot-grid{grid-template-columns:1fr!important;gap:1.2rem!important}
