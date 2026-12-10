@@ -183,7 +183,7 @@
       const e = d.estilo || {};
       const cor = e.cor || (typeof e.linha === 'string' ? e.linha : null) || (typeof e.preenchimento === 'string' && /^#/.test(e.preenchimento) ? e.preenchimento : null) || (Array.isArray(d.legenda) && d.legenda[0] && d.legenda[0].cor) || '#455a64';
       const ex = CAM[d.id];
-      const c = { ...(ex || {}), id: d.id, b: d, g: d.grupo || (ex && ex.g) || 'Outras camadas', nome: d.nome || d.id, fonte: d.fonte || '—', ano: d.ano || d.data || '—', esc: d.escala || d.resolucao || '—', on: false, op: e.opacidade != null && /raster|ladrilho/.test(tp) ? e.opacidade : (/raster|ladrilho/.test(tp) ? 0.8 : 1), cor, tipo: tp, legenda: Array.isArray(d.legenda) ? d.legenda : null };
+      const c = { ...(ex || {}), id: d.id, b: d, g: d.grupo || (ex && ex.g) || 'Outras camadas', nome: d.nome || d.id, fonte: d.fonte || '—', url: d.url || (ex && ex.url), ano: d.ano || d.data || '—', esc: d.escala || d.resolucao || '—', on: false, op: e.opacidade != null && /raster|ladrilho/.test(tp) ? e.opacidade : (/raster|ladrilho/.test(tp) ? 0.8 : 1), cor, tipo: tp, legenda: Array.isArray(d.legenda) ? d.legenda : null };
       delete c.req; if (RK_B[d.id]) c.rk = RK_B[d.id];
       const k = CAMADAS.findIndex((x) => x.id === c.id);
       if (k >= 0) CAMADAS[k] = c; else CAMADAS.splice(CAMADAS.findIndex((x) => x.g === 'Referência e entorno'), 0, c);
@@ -447,13 +447,13 @@
   }
   async function abreFichaMun(cod) {
     const box = $('#pgFicha');
-    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210d'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
+    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261210e'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
     const c = MUNI[cod] ? cod : st.mun || (st.sel && st.sel.tipo === 'mun' ? st.sel.f.c : null) || '3555000';
     window.FICHA_MUN.render(box, A, c);
   }
   async function abreAnalise(id) {
     const box = $('#pgAnalisar');
-    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210d'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
+    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261210e'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
     window.ANALISAR.render(id, box, A);
   }
   function fechaMenus() { $$('.nav-g').forEach((g) => { g.classList.remove('aberto'); $('.nav-t', g).setAttribute('aria-expanded', 'false'); }); }
@@ -538,7 +538,7 @@
 
   function camDisponivel(c) { if (c.req === 'mun') return !!st.mun; if (c.req === 'recortes') return RECORTES.length > 0; return true; }
   // ---------------------------------------------------------------- Camadas (aba Camadas): grupos recolhíveis, mapa temático por rádio, fundo
-  const ORDEM_G = ['Mapa temático', 'Riscos e desastres', 'Pressão ambiental', 'Limites e territórios', 'Água e meio ambiente', 'Vegetação e uso', 'Biodiversidade', 'Meio físico', 'Clima', 'Ruas e transporte', 'Infraestrutura e produção', 'Patrimônio', 'Relevo', 'Nomes no mapa', 'Referência e entorno', 'Fundo e imagem'];
+  const ORDEM_G = ['Mapa temático', 'Riscos e desastres', 'Pressão ambiental', 'Limites e territórios', 'Educação', 'Água e meio ambiente', 'Vegetação e uso', 'Biodiversidade', 'Meio físico', 'Clima', 'Ruas e transporte', 'Infraestrutura e produção', 'Patrimônio', 'Relevo', 'Nomes no mapa', 'Referência e entorno', 'Fundo e imagem'];
   const ordG = (g) => { const k = ORDEM_G.indexOf(g); return k < 0 ? ORDEM_G.length - 1.5 : k; };
   const TEMATICOS = new Set(['bNdvi', 'bVeg', 'bEro', 'bDec', 'bHand', 'bTst', 'bSolm', 'bSol', 'bGeo', 'bGeom', 'bBio', 'bIbg', 'bFoc']);
   // mapa temático = imagem ou polígonos que cobrem o território com classes de cor (um por vez, no lugar do indicador)
@@ -1596,11 +1596,13 @@
   const COR_IQA = (v) => v == null ? '#9e9e9e' : v > 79 ? '#2166ac' : v > 51 ? '#1a9641' : v > 36 ? '#f4c20d' : v > 19 ? '#d7301f' : '#4a1486';
   function popPontoB(pb) { const pr = pb.f.pr; if (pb.cm.b.ficha === 'ac') return `<b>${esc(pr.n || 'Área cadastrada')}</b><br><span class="peq">${esc(pr.m || '')}${pr.p ? ' · posto de combustível' : ''}</span><br><span style="color:${pb.f.s.pt}">●</span> ${esc(pr.t)}<br><span class="peq">Clique para ver a ficha da área</span>`;
     if (pb.cm.b.ficha === 'risco') return `<b>Setor de risco ${esc(pr.gr || '').toLowerCase()}</b><br><span class="peq">${esc(pr.m)} · ${esc(pr.l || '')}</span><br><span style="color:${pb.f.s.pt}">●</span> ${esc(pr.t)}${pr.ps != null ? ` · ${pr.ps} pessoas` : ''}<br><span class="peq">Clique para ver a ficha do setor</span>`;
+    if (pb.cm.b.ficha === 'esc') return `<b>${esc(pr.n)}</b><br><span class="peq">Escola estadual · ${esc(pr.m)}</span><br><span style="color:${pb.f.s.pt}">●</span> ${esc(pr.et)}: ${pr.v != null ? 'IDEB 2025 <b>' + String(pr.v).replace('.', ',') + '</b>' : 'sem IDEB em 2025'}${pr.v23 != null ? ' (2023: ' + String(pr.v23).replace('.', ',') + ')' : ''}<br><span class="peq">Clique para ver a ficha da escola</span>`;
     if (pb.cm.b.ficha === 'ar') return `<b>Estação ${esc(pr.n)}</b><br><span class="peq">Qualidade do ar (CETESB) · ${esc(pr.m)}</span><br><span style="color:${pb.f.s.pt}">●</span> 2025: ${esc(pr.t)}${pr.o3 != null ? `<br>Ozônio: ${pr.o3} dia(s) acima do padrão em 2025` : ''}<br><span class="peq">Clique para ver a ficha da estação</span>`; return `<b>${esc(pr.r)}</b><br><span class="peq">Ponto ${esc(pr.c)} · ${esc(pr.m)}</span><br>IQA 2024: <b>${pr.q != null ? pr.q + ' (' + esc(pr.t) + ')' : 'sem média anual'}</b><br><span class="peq">Clique para ver a ficha do ponto</span>`; }
   const LINHAS_AC = (pr) => [['Atividade', pr.a], ['Endereço', [pr.e, pr.m].filter(Boolean).join(', ')], ['Situação', pr.t + (pr.d ? ' (desde ' + pr.d + ')' : '')], ['Contaminantes', pr.g], ['Meios impactados', pr.mi], ['Fonte da contaminação', pr.fo], ['Medidas de remediação', pr.re], ['UGRHI', pr.u]].filter((x) => x[1]);
   const FPB = {
     ac: { tit: (pr) => pr.n || 'Área cadastrada', sub: (pr) => 'Cadastro de áreas contaminadas e reabilitadas (CETESB)' + (pr.p ? ' · posto de combustível' : ''), sit: (pr) => pr.t + (pr.d ? ' (desde ' + pr.d + ')' : ''), linhas: (pr) => LINHAS_AC(pr).filter((x) => x[0] !== 'Situação'), fonte: 'Fonte: CETESB / Semil, Cadastro de Áreas Contaminadas e Reabilitadas do Estado de São Paulo (SIGAM), atualização de 09/12/2026.' },
     risco: { tit: (pr) => 'Setor de risco ' + pr.n, sub: (pr) => `Serviço Geológico do Brasil · ${pr.m}${pr.d ? ' · mapeado em ' + pr.d : ''}`, sit: (pr) => `Risco ${String(pr.gr || '').toLowerCase()} · ${pr.t}`, linhas: (pr) => [['Tipologia', pr.tp], ['Local', pr.l], ['Edificações, domicílios e pessoas', [pr.ed, pr.dm, pr.ps].map((x) => x == null ? '—' : x).join(' · ')], ['Vulnerabilidade', pr.gv], ['Descrição', pr.ds], ['Intervenções sugeridas', pr.iv]].filter((x) => x[1]), fonte: 'Fonte: Serviço Geológico do Brasil (SGB), Setorização de Áreas de Risco Geológico (geoservicos.sgb.gov.br, consulta de 09/12/2026). Descrição e intervenções resumidas.' },
+    esc: { tit: (pr) => pr.n, sub: (pr) => `Escola estadual · ${pr.m} · código INEP ${pr.id}`, sit: (pr) => pr.v != null ? `IDEB 2025 (${pr.et.toLowerCase()}): ${String(pr.v).replace('.', ',')}` : `${pr.et}: sem IDEB em 2025`, linhas: (pr) => (pr.L || []).map(([k, v]) => ['IDEB ' + k.toLowerCase(), v]), fonte: 'Fonte: INEP, IDEB 2025 por escola (resultados de 2023 e 2025), https://download.inep.gov.br/ideb/resultados/. Localização: Secretaria da Educação do Estado de São Paulo, Endereços de Escolas 2026 (dados.educacao.sp.gov.br). O IDEB vai de 0 a 10 e combina aprovação e notas do Saeb.' },
     ar: { tit: (pr) => 'Estação ' + pr.n, sub: (pr) => `Qualidade do ar (CETESB) · rede ${pr.r} · ${pr.m}`, sit: (pr) => 'Médias anuais de 2025: ' + pr.t.charAt(0).toLowerCase() + pr.t.slice(1), linhas: (pr) => pr.L || [], fonte: 'Fonte: CETESB, Qualidade do Ar no Estado de São Paulo 2025 (Apêndice 4). Médias anuais comparadas aos valores do Decreto Estadual nº 59.113/2013, como faz o relatório: MI2 = padrão vigente desde 2022; MI3 = meta intermediária seguinte; PF = padrão final. "Dados insuficientes" = não atingiu a representatividade anual da CETESB.' },
   };
   function fichaPontoB(pb) {
