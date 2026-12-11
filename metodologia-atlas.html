@@ -116,7 +116,7 @@
           <tr><td><a href="atlas/index.html">Atlas Socioambiental de Tupã</a></td><td>setor censitário (161 setores), distritos</td><td>Município de Tupã-SP</td><td>Censo 2022, saneamento, entorno, satélite, APP, inundação, erosão, saúde, acesso a serviços, índices de prioridade</td></tr>
           <tr><td><a href="atlas-sp/index.html">Atlas do Estado de São Paulo</a></td><td>município (645)</td><td>Estado de SP</td><td>18 indicadores sociais, de saneamento, cidade, ambiente e saúde</td></tr>
           <tr><td><a href="atlas-sp/municipio.html">Atlas por setor censitário de SP</a></td><td>setor censitário (103.319)</td><td>cada um dos 645 municípios</td><td>o mesmo conjunto do Atlas de Tupã, para todo o estado</td></tr>
-          <tr><td><a href="atlas-sp/interativo/index.html">Atlas Interativo de São Paulo</a></td><td>município e setor</td><td>Estado de SP, regiões metropolitanas e regiões do IBGE</td><td>217 indicadores em 13 painéis, além de camadas estaduais (qualidade da água e do ar, áreas contaminadas, áreas de risco, clima, relevo, áreas protegidas e outras)</td></tr>
+          <tr><td><a href="atlas-sp/interativo/index.html">Atlas Interativo de São Paulo</a></td><td>município e setor</td><td>Estado de SP, regiões metropolitanas e regiões do IBGE</td><td>222 indicadores em 13 painéis, além de camadas estaduais (qualidade da água e do ar, áreas contaminadas, áreas de risco, clima, relevo, áreas protegidas e outras)</td></tr>
           <tr><td><a href="atlas-brasil/index.html">Atlas do Brasil</a></td><td>município (5.570)</td><td>Brasil, com recorte por estado</td><td>20 indicadores municipais</td></tr>
         </tbody></table>
         <p>Todos os Atlas partem da mesma base de dados municipal. Um mesmo município tem o mesmo valor em qualquer Atlas. Isso foi conferido para os 645 municípios paulistas (seção 8).</p>
@@ -287,6 +287,15 @@
           <tr><td>Cobertura vegetal NDVI ≥ 0,45, recalculada</td><td>comparação setor a setor com o indicador publicado em 2026</td><td class="ok">94.001 setores comparados; diferença mediana de 0,28 ponto percentual (média 0,58), 94,3% dos setores a até 2 pontos, correlação de 0,999. No estado, 17,4% contra 17,4% publicados</td></tr>
           <tr><td>Setores sem dado</td><td>contagem</td><td class="ok">20 setores urbanos muito pequenos não têm nenhum pixel válido e ficam sem valor</td></tr>
           <tr><td>Resultados no estado</td><td>média dos setores urbanos ponderada pela população</td><td class="ok">vegetação com NDVI ≥ 0,4: 20,5%; impermeabilização estimada: 53,4%</td></tr>
+        </tbody></table></div>
+
+        <h3 id="m-aud5">8.5 Quinta auditoria (11/12/2026): praças, unidades de saúde, Atenção Primária e mortalidade materna</h3>
+        <p>Dados obtidos em 11/12/2026, parte deles pelo navegador do computador da equipe, porque os servidores bloqueiam o acesso a partir da nuvem. Cada conjunto foi conferido antes de entrar no atlas.</p>
+        <div class="met-scroll"><table class="met-t met-aud"><thead><tr><th>O que foi conferido</th><th>Como</th><th>Resultado</th></tr></thead><tbody>
+          <tr><td>Cobertura potencial da APS (set./2026)</td><td>capacidade das equipes ÷ população recalculada para cada município e para o estado</td><td class="ok">645 municípios, todos iguais ao valor publicado pela SAPS; estado 70,5%, como no relatório oficial. 404 municípios passam de 100% e aparecem como 100%</td></tr>
+          <tr><td>Mortalidade materna (SIM/SINASC 2022–2024)</td><td>óbitos maternos contados em duas tabulações diferentes do TabNet (por município e por região de saúde)</td><td class="ok">620 óbitos nas duas; 1.487.301 nascidos vivos; 41,7 por 100 mil no estado. 644 municípios ligados à região de saúde pelo nome e 1 (São Luiz do Paraitinga) pela grafia</td></tr>
+          <tr><td>Unidades de saúde do CNES</td><td>códigos repetidos, coordenadas dentro do estado e município do cadastro</td><td class="ok">13.461 registros sem código repetido; 7.330 ativos com atendimento SUS e coordenada dentro de SP, todos ligados ao município</td></tr>
+          <tr><td>Praças e parques (OpenStreetMap)</td><td>60 quadrículas sem erro na extração, remoção de repetidos entre quadrículas e conferência de parques conhecidos</td><td class="ok">41.209 objetos, 35.244 áreas válidas (Ibirapuera, Villa-Lobos e Praça da Sé presentes). Estado: 4,2 m² por habitante urbano e 436 m de distância média; 11 municípios sem nenhuma praça mapeada, o que indica falta de mapeamento e não ausência de praças</td></tr>
         </tbody></table></div>
 
         <h2 id="m-lim">9. Limitações conhecidas</h2>

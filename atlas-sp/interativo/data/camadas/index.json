@@ -59,6 +59,10 @@
   {
    "nome": "Educação",
    "cor": "#6a1b9a"
+  },
+  {
+   "nome": "Saúde",
+   "cor": "#c62828"
   }
  ],
  "camadas": [
@@ -3613,6 +3617,71 @@
     }
    ],
    "nota": "3452 escolas estaduais com IDEB de ensino médio em 2025 ou 2023. Só a rede estadual: a Secretaria da Educação publica as coordenadas apenas das suas escolas; as escolas municipais aparecem no IDEB por município. O IDEB vai de 0 a 10 e combina a aprovação (fluxo) com as notas do Saeb. A meta nacional de 6,0 refere-se aos anos iniciais. Escolas sem nota em 2025 não tiveram participação suficiente no Saeb."
+  },
+  {
+   "id": "bCnes",
+   "grupo": "Saúde",
+   "nome": "Unidades de saúde do SUS (CNES)",
+   "fonte": "Ministério da Saúde, CNES, API de Dados Abertos (apidadosabertos.saude.gov.br/cnes/estabelecimentos), consulta de 11/12/2026",
+   "url": "https://apidadosabertos.saude.gov.br/cnes/estabelecimentos",
+   "ano": "2026",
+   "escala": "endereço do estabelecimento (coordenadas declaradas no CNES)",
+   "tipo": "ponto",
+   "arquivo": "camadas/bCnes.json",
+   "ficha": "cnes",
+   "estilo": {
+    "por": "t",
+    "classes": {
+     "UBS e postos de saúde": {
+      "cor": "#1b9e77",
+      "raio": 3.5
+     },
+     "Pronto-socorro e UPA": {
+      "cor": "#e7298a",
+      "raio": 5
+     },
+     "Hospitais": {
+      "cor": "#d95f02",
+      "raio": 5
+     },
+     "CAPS (saúde mental)": {
+      "cor": "#e6ab02",
+      "raio": 4.5
+     },
+     "Policlínicas e ambulatórios": {
+      "cor": "#7570b3",
+      "raio": 3.5
+     }
+    }
+   },
+   "legenda": [
+    {
+     "classe": "UBS e postos de saúde (5.292)",
+     "cor": "#1b9e77",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Pronto-socorro e UPA (456)",
+     "cor": "#e7298a",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Hospitais (611)",
+     "cor": "#d95f02",
+     "forma": "ponto"
+    },
+    {
+     "classe": "CAPS (saúde mental) (502)",
+     "cor": "#e6ab02",
+     "forma": "ponto"
+    },
+    {
+     "classe": "Policlínicas e ambulatórios (469)",
+     "cor": "#7570b3",
+     "forma": "ponto"
+    }
+   ],
+   "nota": "7.330 estabelecimentos ativos que atendem pelo SUS no ambulatório: UBS, postos, policlínicas, hospitais, pronto-socorros, UPAs e CAPS. Ficaram de fora 2.089 desativados e 4.042 sem atendimento ambulatorial pelo SUS (em geral clínicas e hospitais privados). A posição é a informada pelo estabelecimento ao CNES e pode ter erro."
   }
  ],
  "nao_construidas": [
