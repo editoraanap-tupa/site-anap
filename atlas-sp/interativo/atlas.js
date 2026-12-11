@@ -451,13 +451,13 @@
   }
   async function abreFichaMun(cod) {
     const box = $('#pgFicha');
-    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261211a'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
+    if (!window.FICHA_MUN) { box.innerHTML = '<p class="peq">Carregando a ficha do município…</p>'; try { await carregaScript('ficha.js?v=20261211b'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a ficha.</p>'; return; } }
     const c = MUNI[cod] ? cod : st.mun || (st.sel && st.sel.tipo === 'mun' ? st.sel.f.c : null) || '3555000';
     window.FICHA_MUN.render(box, A, c);
   }
   async function abreAnalise(id) {
     const box = $('#pgAnalisar');
-    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261211a'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
+    if (!window.ANALISAR) { box.innerHTML = '<p class="peq">Carregando a análise…</p>'; try { await carregaScript('analisar.js?v=20261211b'); } catch (e) { box.innerHTML = '<p>Não foi possível carregar a página.</p>'; return; } }
     window.ANALISAR.render(id, box, A);
   }
   function fechaMenus() { $$('.nav-g').forEach((g) => { g.classList.remove('aberto'); $('.nav-t', g).setAttribute('aria-expanded', 'false'); }); }
@@ -542,7 +542,7 @@
 
   function camDisponivel(c) { if (c.req === 'mun') return !!st.mun; if (c.req === 'recortes') return RECORTES.length > 0; return true; }
   // ---------------------------------------------------------------- Camadas (aba Camadas): grupos recolhíveis, mapa temático por rádio, fundo
-  const ORDEM_G = ['Mapa temático', 'Riscos e desastres', 'Pressão ambiental', 'Limites e territórios', 'Educação', 'Água e meio ambiente', 'Vegetação e uso', 'Biodiversidade', 'Meio físico', 'Clima', 'Ruas e transporte', 'Infraestrutura e produção', 'Patrimônio', 'Relevo', 'Nomes no mapa', 'Referência e entorno', 'Fundo e imagem'];
+  const ORDEM_G = ['Mapa temático', 'Riscos e desastres', 'Pressão ambiental', 'Limites e territórios', 'Saúde', 'Educação', 'Água e meio ambiente', 'Vegetação e uso', 'Biodiversidade', 'Meio físico', 'Clima', 'Ruas e transporte', 'Infraestrutura e produção', 'Patrimônio', 'Relevo', 'Nomes no mapa', 'Referência e entorno', 'Fundo e imagem'];
   const ordG = (g) => { const k = ORDEM_G.indexOf(g); return k < 0 ? ORDEM_G.length - 1.5 : k; };
   const TEMATICOS = new Set(['bNdvi', 'bVeg', 'bEro', 'bDec', 'bHand', 'bTst', 'bSolm', 'bSol', 'bGeo', 'bGeom', 'bBio', 'bIbg', 'bFoc']);
   // mapa temático = imagem ou polígonos que cobrem o território com classes de cor (um por vez, no lugar do indicador)
@@ -1604,6 +1604,7 @@
     ac: { tit: (pr) => pr.n || 'Área cadastrada', sub: (pr) => 'Cadastro de áreas contaminadas e reabilitadas (CETESB)' + (pr.p ? ' · posto de combustível' : ''), sit: (pr) => pr.t + (pr.d ? ' (desde ' + pr.d + ')' : ''), linhas: (pr) => LINHAS_AC(pr).filter((x) => x[0] !== 'Situação'), fonte: 'Fonte: CETESB / Semil, Cadastro de Áreas Contaminadas e Reabilitadas do Estado de São Paulo (SIGAM), atualização de 09/12/2026.' },
     risco: { tit: (pr) => 'Setor de risco ' + pr.n, sub: (pr) => `Serviço Geológico do Brasil · ${pr.m}${pr.d ? ' · mapeado em ' + pr.d : ''}`, sit: (pr) => `Risco ${String(pr.gr || '').toLowerCase()} · ${pr.t}`, linhas: (pr) => [['Tipologia', pr.tp], ['Local', pr.l], ['Edificações, domicílios e pessoas', [pr.ed, pr.dm, pr.ps].map((x) => x == null ? '—' : x).join(' · ')], ['Vulnerabilidade', pr.gv], ['Descrição', pr.ds], ['Intervenções sugeridas', pr.iv]].filter((x) => x[1]), fonte: 'Fonte: Serviço Geológico do Brasil (SGB), Setorização de Áreas de Risco Geológico (geoservicos.sgb.gov.br, consulta de 09/12/2026). Descrição e intervenções resumidas.' },
     esc: { tit: (pr) => pr.n, sub: (pr) => `Escola estadual · ${pr.m} · código INEP ${pr.id}`, sit: (pr) => pr.v != null ? `IDEB 2025 (${pr.et.toLowerCase()}): ${String(pr.v).replace('.', ',')}` : `${pr.et}: sem IDEB em 2025`, linhas: (pr) => (pr.L || []).map(([k, v]) => ['IDEB ' + k.toLowerCase(), v]), fonte: 'Fonte: INEP, IDEB 2025 por escola (resultados de 2023 e 2025), https://download.inep.gov.br/ideb/resultados/. Localização: Secretaria da Educação do Estado de São Paulo, Endereços de Escolas 2026 (dados.educacao.sp.gov.br). O IDEB vai de 0 a 10 e combina aprovação e notas do Saeb.' },
+    cnes: { tit: (pr) => pr.n, sub: (pr) => `${pr.tp} · ${pr.m} · CNES ${pr.id}`, sit: (pr) => pr.t, linhas: (pr) => (pr.L || []).filter((x) => x[0] !== 'Tipo no CNES'), fonte: 'Fonte: Ministério da Saúde, Cadastro Nacional de Estabelecimentos de Saúde (CNES), API de Dados Abertos, https://apidadosabertos.saude.gov.br/cnes/estabelecimentos (consulta de 11/12/2026). Estabelecimentos ativos que atendem pelo SUS; a posição é a informada ao CNES.' },
     ar: { tit: (pr) => 'Estação ' + pr.n, sub: (pr) => `Qualidade do ar (CETESB) · rede ${pr.r} · ${pr.m}`, sit: (pr) => 'Médias anuais de 2025: ' + pr.t.charAt(0).toLowerCase() + pr.t.slice(1), linhas: (pr) => pr.L || [], fonte: 'Fonte: CETESB, Qualidade do Ar no Estado de São Paulo 2025 (Apêndice 4). Médias anuais comparadas aos valores do Decreto Estadual nº 59.113/2013, como faz o relatório: MI2 = padrão vigente desde 2022; MI3 = meta intermediária seguinte; PF = padrão final. "Dados insuficientes" = não atingiu a representatividade anual da CETESB.' },
   };
   function fichaPontoB(pb) {

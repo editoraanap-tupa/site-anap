@@ -1,5 +1,6 @@
 /* "O que mostra": descrição simples de cada camada do Atlas Interativo (indicadores: campo "oque" do catalogo.json). */
 window.OQUE_CAM = {
+  bCnes: 'Cada ponto é uma unidade de saúde que atende pelo SUS: UBS e postos, pronto-socorros e UPAs, hospitais, CAPS (saúde mental) e policlínicas. Clique num ponto para ver o nome e os dados do cadastro.',
   bIdeAI: 'Cada ponto é uma escola estadual, colorida pela nota do IDEB 2025 nos anos iniciais (1º ao 5º ano). O IDEB vai de 0 a 10 e junta aprovação e aprendizagem: verde = nota alta, vermelho = nota baixa.',
   bIdeAF: 'Cada ponto é uma escola estadual, colorida pela nota do IDEB 2025 nos anos finais (6º ao 9º ano). O IDEB vai de 0 a 10 e junta aprovação e aprendizagem: verde = nota alta, vermelho = nota baixa.',
   bIdeEM: 'Cada ponto é uma escola estadual, colorida pela nota do IDEB 2025 no ensino médio. O IDEB vai de 0 a 10 e junta aprovação e aprendizagem: verde = nota alta, vermelho = nota baixa.',
