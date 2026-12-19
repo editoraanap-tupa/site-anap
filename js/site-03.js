@@ -5,7 +5,7 @@
    serie: clads | sbau | forum | clima | outros
    status: "aberto" (inscrições abertas) ou "realizado". */
 var EVENTOS = [
-  { titulo: "IV Simpósio Brasileiro de Águas Urbanas", serie: "sbau", ano: 2026, inicio: "2026-12-09", fim: "2026-12-11", status: "aberto", formato: "Online", nota: "Inscrição de ouvintes até 9/12", resumo: "Drenagem, saneamento, rios urbanos e cidades resilientes", link: "https://www.even3.com.br/iv-simposio-brasileiro-de-aguas-urbanas-744462/" },
+  { titulo: "IV Simpósio Brasileiro de Águas Urbanas", serie: "sbau", ano: 2026, inicio: "2026-12-09", fim: "2026-12-11", status: "realizado", formato: "Online", resumo: "Drenagem, saneamento, rios urbanos e cidades resilientes", link: "https://www.even3.com.br/iv-simposio-brasileiro-de-aguas-urbanas-744462/" },
   { titulo: "V Congresso Latino-americano de Desenvolvimento Sustentável", serie: "clads", ano: 2026, inicio: "2026-10-28", fim: "2026-10-30", status: "realizado", formato: "Online", link: "https://www.even3.com.br/v-congresso-latino-americano-de-desenvolvimento-sustentavel-744461/" },
   { titulo: "III Congresso Brasileiro Mudanças Climáticas e a Resiliência Urbana", serie: "clima", ano: 2026, inicio: "2026-09-23", fim: "2026-09-25", status: "realizado", formato: "Online", link: "https://www.even3.com.br/iii-congresso-brasileiro-mudancas-climaticas-e-a-resiliencia-urbana-741291/" },
   { titulo: "City, Architecture and Sustainability 2026", serie: "outros", ano: 2026, inicio: "2026-08-26", fim: "2026-08-28", status: "realizado", formato: "Online", link: "https://www.even3.com.br/city-architecture-and-sustainability-2026-715004/" },
@@ -129,8 +129,9 @@ try{(function () {
       var open = EVENTOS.filter(function (e) { return e.status === "aberto"; });
       var upcoming = dated.filter(function (e) { return d(e.fim || e.inicio) >= now && e.status !== "aberto"; });
       var inMonth = dated.filter(function (e) { var a = d(e.inicio), b = d(e.fim || e.inicio); return a.getFullYear() * 12 + a.getMonth() <= view.getFullYear() * 12 + view.getMonth() && b.getFullYear() * 12 + b.getMonth() >= view.getFullYear() * 12 + view.getMonth(); });
-      html += "<h4>Inscrições abertas</h4>" + open.map(item).join("");
+      if (open.length) html += "<h4>Inscrições abertas</h4>" + open.map(item).join("");
       if (upcoming.length) html += "<h4>Próximos eventos</h4>" + upcoming.map(item).join("");
+      if (!open.length && !upcoming.length) html += '<p class="ag-empty">Os eventos de ' + now.getFullYear() + ' já foram realizados. Veja abaixo o histórico, com anais e páginas de cada evento.</p>';
       html += "<h4>Em " + MESES[view.getMonth()] + " de " + view.getFullYear() + "</h4>";
       html += inMonth.length ? inMonth.map(item).join("") : '<p class="ag-empty">Nenhum evento com data marcada neste mês. Use as setas para navegar ou veja o histórico abaixo.</p>';
     }
