@@ -513,6 +513,624 @@ var PN_EDITORIAS = {"clima": {"nome": "Clima", "cor": "#b4572e", "desc": "Aqueci
 var PN_FOTOS = {"piracema-2026-2027-fiscalizacao-nos-rios-da-regiao": {"src": "img/noticias/s.jpg", "leg": "Dourado (Salminus brasiliensis), um dos peixes que sobem os rios na piracema", "cred": "David Morimoto / Wikimedia Commons (CC BY-SA 2.0)"}, "poluicao-do-tiete-cai-e-agua-melhora-a-caminho-do-interior": {"src": "img/noticias/t.jpg", "leg": "Rio Tietê em Barra Bonita (SP), com a usina ao fundo", "cred": "José Reynaldo da Fonseca / Wikimedia Commons (CC BY 2.5)"}, "exposicao-revela-biodiversidade-do-pontal-do-paranapanema": {"src": "img/noticias/u.jpg", "leg": "Mico-leão-preto, espécie símbolo do Pontal do Paranapanema", "cred": "Alan Hill / Wikimedia Commons (CC BY-SA 2.0)"}, "escolas-do-interior-usam-ia-e-horta-para-cuidar-do-ambiente": {"src": "img/noticias/v.jpg", "leg": "Horta comunitária (imagem ilustrativa)", "cred": "Dornicke / Wikimedia Commons (CC BY-SA 4.0)"}, "cobranca-pela-agua-do-paranapanema-fica-para-2027": {"src": "img/noticias/w.jpg", "leg": "Rio Paranapanema entre Bernardino de Campos e Timburi (SP)", "cred": "José Reynaldo da Fonseca / Wikimedia Commons (CC BY-SA 3.0)"}, "amazonia-pior-novembro-de-queimadas-em-22-anos": {"src": "img/noticias/a.jpg", "leg": "Queimada em Rio Branco (AC), agosto de 2020", "cred": "Sérgio Vale/Amazônia Real / Wikimedia Commons (CC BY 2.0)"}, "planeta-passa-de-2-graus-pela-primeira-vez-em-um-mes": {"src": "img/noticias/b.jpg", "leg": "Termômetro de rua marca 39 °C durante onda de calor", "cred": "Radosław Drożdżewski / Wikimedia Commons (CC BY-SA 4.0)"}, "el-nino-mais-forte-desde-1950-deve-durar-ate-marco": {"src": "img/noticias/c.jpg", "leg": "Seca na Amazônia em outubro de 2023", "cred": "Judison Godinho de Sousa / Wikimedia Commons (CC BY 4.0)"}, "cop31-termina-sem-consenso-sobre-texto-final": {"src": "img/noticias/d.jpg", "leg": "Plenária da COP31, em Antalya (Turquia), novembro de 2026", "cred": "Press Information Department / Wikimedia Commons (Domínio público)"}, "2026-deve-empatar-com-2024-como-ano-mais-quente": {"src": "img/noticias/e.jpg", "leg": "Solo rachado pela seca", "cred": "CSIRO / Wikimedia Commons (CC BY 3.0)"}, "desmatamento-na-amazonia-e-no-cerrado-cai-ao-menor-nivel": {"src": "img/noticias/f.jpg", "leg": "Vista aérea da Floresta Amazônica", "cred": "lubasi / Wikimedia Commons (CC BY-SA 2.0)"}, "mapbiomas-desmatamento-no-brasil-fica-abaixo-de-1-milhao-de-hectares": {"src": "img/noticias/g.jpg", "leg": "Área desmatada e queimada na Amazônia, 2020", "cred": "Amazônia Real / Wikimedia Commons (CC BY 2.0)"}, "desmatamento-em-unidades-de-conservacao-cai-17-por-cento": {"src": "img/noticias/h.jpg", "leg": "Floresta Nacional do Tapajós (PA)", "cred": "Mariana Cenedesi / Wikimedia Commons (CC BY-SA 4.0)"}, "estudo-na-nature-liga-emissoes-da-amazonia-a-acao-humana": {"src": "img/noticias/i.jpg", "leg": "Torre ATTO, observatório de clima no meio da Floresta Amazônica", "cred": "MCTI / Wikimedia Commons (CC BY 2.0)"}, "fundo-florestas-tropicais-para-sempre-abaixo-da-meta": {"src": "img/noticias/j.jpg", "leg": "Rio cercado de floresta na Amazônia", "cred": "Neil Palmer/CIAT / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-aprova-roteiro-para-zerar-desmatamento-ate-2030": {"src": "img/noticias/k.jpg", "leg": "Fiscais do Ibama em operação contra garimpo ilegal na Terra Indígena Tenharim do Igarapé Preto (AM)", "cred": "Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "eua-arrendam-area-do-pacifico-para-mineracao-em-mar-profundo": {"src": "img/noticias/l.jpg", "leg": "Nódulos de manganês no fundo do Pacífico, a mais de 4 mil metros", "cred": "ROV Kiel 6000/GEOMAR / Wikimedia Commons (CC BY 4.0)"}, "tratado-global-contra-o-plastico-segue-sem-acordo": {"src": "img/noticias/m.jpg", "leg": "Lixo plástico em praia de Acra, Gana", "cred": "Muntaka Chasant / Wikimedia Commons (CC BY-SA 4.0)"}, "combustiveis-fosseis-ficam-com-70-por-cento-dos-subsidios": {"src": "img/noticias/n.jpg", "leg": "Plataforma de petróleo P-51 na Bacia de Campos", "cred": "Divulgação Petrobras/Agência Brasil / Wikimedia Commons (CC BY 3.0 BR)"}, "dezembro-deve-ter-calor-acima-da-media": {"src": "img/noticias/o.jpg", "leg": "Praia de Ipanema lotada em dia de calor, no Rio de Janeiro", "cred": "DiegoL569 / Wikimedia Commons (CC BY-SA 4.0)"}, "oncas-pintadas-do-pantanal-sao-mais-sociaveis": {"src": "img/noticias/p.jpg", "leg": "Onça-pintada no Parque Estadual Encontro das Águas, no Pantanal (MT)", "cred": "Thomas Fuhrmann / Wikimedia Commons (CC BY-SA 4.0)"}, "guterres-nao-se-pode-construir-a-paz-num-planeta-em-chamas": {"src": "img/noticias/q.jpg", "leg": "António Guterres na COP31, em Antalya", "cred": "Xuthoria / Wikimedia Commons (CC BY-SA 4.0)"}, "o-que-a-ciencia-mostrou-manguezais-sargaco-areas-protegidas": {"src": "img/noticias/r.jpg", "leg": "Ilhota de manguezal", "cred": "Armusaofficial / Wikimedia Commons (CC BY-SA 4.0)"}};
 var PN_ARTIGOS = [
 {
+"slug": "manchas-de-oleo-atingem-praias-do-nordeste",
+"ed": "oceanos",
+"regiao": "brasil",
+"data": "2026-12-18",
+"titulo": "Manchas de óleo chegam a nove cidades do Nordeste e governo fará reuniões diárias",
+"linha": "Paraíba, Pernambuco e Rio Grande do Norte registram óleo nas praias. Origem ainda é investigada, e Pitimbu (PB) já recolheu cerca de 5 toneladas de resíduos.",
+"num": "5 t",
+"numTxt": "de resíduos oleosos recolhidos em Pitimbu (PB) entre 14 e 18 de dezembro",
+"corpo": [
+"O governo federal ampliou o monitoramento das manchas de óleo que apareceram no litoral de Paraíba, Pernambuco e Rio Grande do Norte. Até sexta-feira (18), havia registro de óleo em nove municípios dos três estados, segundo o Ministério do Meio Ambiente e Mudança do Clima (MMA).",
+"Pitimbu, no litoral sul da Paraíba, é a cidade mais atingida. A prefeitura estima ter recolhido cerca de cinco toneladas de resíduos entre 14 e 18 de dezembro: três toneladas de óleo e duas de óleo misturado com areia. Também houve registros na Praia do Forte, em Natal, e na Praia de Santa Rita, em Extremoz (RN).",
+[
+"h",
+"Origem ainda é desconhecida"
+],
+"O Ibama cruza imagens de satélite, dados de rastreamento de navios e modelagem para descobrir de onde veio o óleo. Imagens de 4 de dezembro mostraram uma mancha suspeita de cerca de 4,5 km, e duas manchas menores foram vistas no dia 16. Cerca de 30 embarcações, entre petroleiros e navios mercantes, passaram perto da área. A Marinha inspecionou dois petroleiros e coletou amostras, que serão analisadas para confirmar se o material é petróleo e se tem a mesma origem nos diferentes pontos.",
+"O grupo formado por Ibama, Marinha e Agência Nacional do Petróleo (ANP) vai se reunir diariamente nos dias 19, 20 e 21 de dezembro. Por enquanto, o grupo avaliou que o caso não exige o acionamento do Plano Nacional de Contingência, mas a decisão pode ser revista. Segundo o ministro João Paulo Capobianco, até agora não há indício de contaminação do pescado.",
+"O ministro afirmou que o episódio parece ter dimensão muito menor que o de 2019, quando o óleo atingiu cerca de 130 municípios de 11 estados. A orientação é não tocar no material, fotografá-lo de longe e avisar o Ibama pelo sistema Siema."
+],
+"entenda": [
+"Óleo derramado no mar pode viajar centenas de quilômetros levado pelas correntes até chegar às praias.",
+"Satélites ajudam a localizar manchas, e o cruzamento com a rota dos navios permite apontar possíveis responsáveis.",
+"O Plano Nacional de Contingência é acionado em incidentes de grande porte e coordena a resposta de vários órgãos federais."
+],
+"numeros": [
+[
+"9",
+"municípios com registro de óleo"
+],
+[
+"3",
+"estados atingidos (PB, PE e RN)"
+],
+[
+"~30",
+"navios passaram perto da mancha"
+],
+[
+"4,5 km",
+"mancha suspeita vista por satélite"
+]
+],
+"importa": "O vazamento de 2019 mostrou que o óleo afeta a pesca, o turismo e a saúde de quem mora no litoral. Identificar a origem rápido é o que permite responsabilizar quem poluiu e conter o dano.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima",
+"autor": "Assessoria Especial de Comunicação Social do MMA",
+"titulo": "Governo Federal intensifica monitoramento de manchas de óleo no Nordeste e terá reuniões diárias para avaliar resposta",
+"data": "2026-12-18",
+"link": "https://www.gov.br/mma/pt-br/noticias/governo-federal-intensifica-monitoramento-de-manchas-de-oleo-no-nordeste-e-tera-reunioes-diarias-para-avaliar-resposta"
+},
+"dados": "MMA, Ibama, Marinha do Brasil, ANP e Prefeitura de Pitimbu"
+},
+{
+"slug": "livro-vermelho-60-por-cento-da-flora-avaliada-ameacada",
+"ed": "bio",
+"regiao": "brasil",
+"data": "2026-12-17",
+"titulo": "Seis em cada dez plantas avaliadas na Caatinga, no Pampa e no Pantanal estão ameaçadas",
+"linha": "Novo Livro Vermelho da Flora avaliou 1.180 espécies e classificou 702 como ameaçadas. Governo também lançou catálogo com quase 190 mil espécies do país.",
+"num": "59,5%",
+"numTxt": "das plantas avaliadas nos três biomas estão ameaçadas de extinção",
+"corpo": [
+"Das 1.180 espécies, subespécies e variedades de plantas avaliadas na Caatinga, no Pampa e no Pantanal, 702 estão ameaçadas de extinção, o equivalente a 59,5%. O dado está no novo Livro Vermelho da Flora do Brasil, apresentado pelo Ministério do Meio Ambiente e Mudança do Clima (MMA) e pelo Jardim Botânico do Rio de Janeiro.",
+"Entre as ameaçadas, 130 estão criticamente em perigo, 369 em perigo e 203 na categoria vulnerável. O Pampa tem a maior proporção: 103 das 134 espécies avaliadas (76,9%). No Pantanal são 35 de 55 (63,6%) e, na Caatinga, 564 de 991 (56,9%). A obra reuniu mais de 100 pesquisadores e colaboradores.",
+"Um ponto de atenção: 270 das plantas ameaçadas, 38,5% do total, não têm registro conhecido em unidades de conservação ou terras indígenas analisadas.",
+[
+"h",
+"Catálogo reúne quase 190 mil espécies"
+],
+"No dia 17, o MMA e o Jardim Botânico lançaram o Catálogo da Vida do Brasil, com 189.898 espécies, entre animais, plantas, fungos, algas, bactérias, arqueias e fósseis. Só a Mata Atlântica soma mais de 41 mil espécies conhecidas. O governo também apresentou um novo mapa de áreas prioritárias para conservação da flora nos seis biomas, que atualiza o mapeamento de 2014.",
+"Na mesma semana, a Comissão Nacional de Biodiversidade (Conabio) recomendou por unanimidade a atualização da lista oficial da fauna ameaçada de extinção. Segundo o 7º Relatório Nacional à Convenção sobre Diversidade Biológica, o Brasil avançou nas 25 metas nacionais de biodiversidade, mas só 11 estão no ritmo para serem cumpridas até 2030."
+],
+"entenda": [
+"Os livros e listas vermelhas classificam o risco de extinção das espécies com critérios da União Internacional para a Conservação da Natureza (IUCN).",
+"As categorias vão de vulnerável a criticamente em perigo, o nível mais grave antes da extinção na natureza.",
+"Essas listas orientam licenciamento, fiscalização e a criação de áreas protegidas."
+],
+"numeros": [
+[
+"702",
+"plantas ameaçadas"
+],
+[
+"130",
+"criticamente em perigo"
+],
+[
+"76,9%",
+"das espécies avaliadas no Pampa estão ameaçadas"
+],
+[
+"189.898",
+"espécies no Catálogo da Vida do Brasil"
+]
+],
+"importa": "Saber quais espécies correm risco e onde elas estão é o primeiro passo para protegê-las. O fato de quase 40% das plantas ameaçadas estarem fora de áreas protegidas mostra onde estão as lacunas.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima",
+"autor": "Assessoria Especial de Comunicação Social do MMA",
+"titulo": "MMA e Jardim Botânico lançam catálogo com 190 mil espécies da biodiversidade brasileira e novo Livro Vermelho da flora",
+"data": "2026-12-17",
+"link": "https://www.gov.br/mma/pt-br/noticias/mma-e-jardim-botanico-lancam-catalogo-com-190-mil-especies-da-biodiversidade-brasileira-e-novo-livro-vermelho-da-flora"
+},
+"dados": "Livro Vermelho da Flora do Brasil: Caatinga, Pampa e Pantanal (JBRJ/CNCFlora); Catálogo da Vida do Brasil; MMA e Conabio"
+},
+{
+"slug": "vazamento-de-produto-toxico-em-lajinha-ameaca-bacia-do-rio-doce",
+"ed": "poluicao",
+"regiao": "brasil",
+"data": "2026-12-17",
+"titulo": "Vazamento de produto tóxico em Lajinha (MG) mata peixes e ameaça bacia do Rio Doce",
+"linha": "Acidente com caminhão espalhou entre 4 mil e 5 mil litros de preservativo de madeira com arsênio. Ibama acompanha a limpeza.",
+"num": "até 5 mil L",
+"numTxt": "de produto químico tóxico vazaram após acidente em rodovia",
+"corpo": [
+"Um acidente rodoviário em Lajinha (MG) provocou o vazamento de 4 mil a 5 mil litros de um preservativo de madeira considerado altamente tóxico. O caso ocorreu em 15 de dezembro e é acompanhado pelo Ibama, segundo o Ministério do Meio Ambiente e Mudança do Clima (MMA).",
+"O produto, OSMOSE K33 C60, é à base de arseniato de cobre cromatado (CCA). Segundo o MMA, a substância persiste no ambiente e tende a se acumular nos peixes.",
+[
+"h",
+"Risco para o Rio Doce"
+],
+"Parte do líquido atingiu o solo e outra parte chegou a um curso d'água próximo, com risco de a contaminação se espalhar pela bacia do Rio Doce. Houve mortandade de peixes na região, e técnicos alertam que outros animais que bebem água no córrego também podem ser expostos. O produto ainda se espalhou por trechos da rodovia e ruas residenciais.",
+"O Ibama enviou equipes de Minas Gerais e do Espírito Santo, com apoio técnico de Brasília. A limpeza é feita por empresas contratadas pela transportadora e pela fabricante. O órgão atua com a Agência Nacional de Águas e Saneamento Básico (ANA) e os órgãos ambientais dos dois estados."
+],
+"entenda": [
+"O CCA é usado para proteger madeira contra fungos e insetos.",
+"Arsênio e cromo são metais tóxicos que podem permanecer por muito tempo no solo e na água.",
+"A bacia do Rio Doce atravessa Minas Gerais e o Espírito Santo, por isso os órgãos ambientais dos dois estados acompanham o caso."
+],
+"numeros": [
+[
+"15/12",
+"data do acidente"
+],
+[
+"4 a 5 mil L",
+"volume estimado do vazamento"
+],
+[
+"2",
+"estados com órgãos ambientais envolvidos (MG e ES)"
+]
+],
+"importa": "O transporte de produtos perigosos por rodovias passa perto de rios e nascentes em todo o país. Um vazamento pequeno em volume pode contaminar a água e matar peixes por longos trechos.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima",
+"autor": "Assessoria Especial de Comunicação Social do MMA",
+"titulo": "Governo Federal mobiliza equipes para monitorar impactos de vazamento de produto químico em Minas Gerais",
+"data": "2026-12-17",
+"link": "https://www.gov.br/mma/pt-br/noticias/governo-federal-mobiliza-equipes-para-monitorar-impactos-de-vazamento-de-produto-quimico-em-minas-gerais"
+},
+"dados": "Ibama e MMA"
+},
+{
+"slug": "brasil-tem-8-3-milhoes-de-hectares-em-recuperacao",
+"ed": "biomas",
+"regiao": "brasil",
+"data": "2026-12-11",
+"titulo": "Brasil tem 8,3 milhões de hectares de vegetação nativa em recuperação, 69% da meta para 2030",
+"linha": "Balanço do governo soma áreas em regeneração em propriedades rurais e terras públicas. Novo sistema do Inpe permite acompanhar os dados por município.",
+"num": "8,3 mi ha",
+"numTxt": "de vegetação nativa em processo de recuperação no país",
+"corpo": [
+"O Brasil tem 8,3 milhões de hectares de vegetação nativa em processo de recuperação, segundo balanço divulgado pelo Ministério do Meio Ambiente e Mudança do Clima (MMA). A área equivale a 69% da meta de 12 milhões de hectares até 2030 prevista no Plano Nacional de Recuperação da Vegetação Nativa (Planaveg), que integra o compromisso climático do país no Acordo de Paris.",
+"Outros 513 mil hectares aguardam verificação antes de entrar na conta oficial. O cálculo combina vegetação secundária identificada por sensoriamento remoto e projetos formais de recuperação, retirando sobreposições para que cada área seja contada uma vez só.",
+[
+"h",
+"Onde está a recuperação"
+],
+"A maior parte está em imóveis rurais inscritos no Cadastro Ambiental Rural (CAR): 4,5 milhões de hectares em Reservas Legais e 1,2 milhão em Áreas de Preservação Permanente, como margens de rios e nascentes, somando 5,8 milhões de hectares. Em terras públicas, há 1,4 milhão de hectares em unidades de conservação, 991,6 mil em terras indígenas e 16,6 mil em manguezais.",
+"Os dados podem ser consultados no Sinaveg, sistema de monitoramento lançado em primeira versão na plataforma TerraBrasilis, do Inpe, com filtros por bioma, estado e município. O governo também assinou protocolo para tornar permanente o TerraClass, programa que mapeia o uso e a cobertura da terra em todos os biomas, com atualização anual prevista a partir de 2028."
+],
+"entenda": [
+"Vegetação secundária é a mata que volta a crescer em áreas antes desmatadas.",
+"Reserva Legal é a parte de cada imóvel rural que deve manter vegetação nativa, e as APPs protegem áreas sensíveis, como beiras de rio.",
+"A recuperação da vegetação retira carbono da atmosfera e ajuda a proteger a água e o solo."
+],
+"numeros": [
+[
+"12 mi ha",
+"meta do Planaveg até 2030"
+],
+[
+"69%",
+"da meta já alcançada"
+],
+[
+"513 mil ha",
+"aguardam verificação"
+],
+[
+"5,8 mi ha",
+"em imóveis rurais do CAR"
+]
+],
+"importa": "Grande parte da recuperação acontece dentro de propriedades rurais, em Reservas Legais e beiras de rio. No interior paulista, onde restam poucos fragmentos de mata, a regeneração dessas áreas é decisiva para proteger nascentes e mananciais.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima",
+"autor": "Assessoria Especial de Comunicação Social do MMA",
+"titulo": "Brasil tem 8,3 milhões de hectares em processo de recuperação da vegetação nativa",
+"data": "2026-12-11",
+"link": "https://www.gov.br/mma/pt-br/noticias/brasil-tem-8-3-milhoes-de-hectares-em-processo-de-recuperacao-da-vegetacao-nativa"
+},
+"dados": "MMA/Planaveg, Sinaveg e TerraBrasilis (Inpe)"
+},
+{
+"slug": "brasil-ganha-primeiro-mapa-dos-habitats-do-fundo-do-mar",
+"ed": "oceanos",
+"regiao": "brasil",
+"data": "2026-12-10",
+"titulo": "Brasil ganha primeiro sistema nacional para mapear os habitats do fundo do mar",
+"linha": "Mapeamento inicial identifica 22 tipos de ambiente na margem continental brasileira. Programa prevê R$ 17 milhões e 100 dias de expedições no Maranhão e no Rio Grande do Sul.",
+"num": "22",
+"numTxt": "classes de ambientes do fundo marinho identificadas",
+"corpo": [
+"O Ministério do Meio Ambiente e Mudança do Clima (MMA) apresentou o primeiro sistema nacional de classificação e mapeamento dos habitats do fundo marinho do Brasil. O lançamento ocorreu na terça-feira (8), em Itajaí (SC), e faz parte do novo ciclo do programa Revimar, voltado à avaliação e ao uso sustentável dos recursos do mar.",
+"O primeiro mapa nacional tem resolução de 1 quilômetro e organiza o fundo do mar em três níveis: províncias geomorfológicas, zonas biológicas e tipos de substrato. Ao todo, foram identificadas 22 classes de ambientes ao longo da margem continental brasileira.",
+[
+"h",
+"Expedições em duas áreas-piloto"
+],
+"O programa conta com R$ 17 milhões para três anos, recursos do portfólio Fundo Marinho do Funbio. O valor inclui 100 dias de expedições oceanográficas em duas áreas-piloto, Maranhão e Rio Grande do Sul, com 50 dias em cada uma.",
+"A metodologia foi construída em cerca de um ano e meio, em quatro oficinas com pesquisadores e órgãos públicos como ICMBio, Ibama e Ministério da Pesca e Aquicultura. O sistema será detalhado em três escalas: mega-habitats, usados no Planejamento Espacial Marinho; meso-habitats, para unidades de conservação; e macro-habitats, para o licenciamento de projetos de energia eólica no mar e de petróleo e gás. Novas versões devem sair a cada um ou dois anos.",
+"Uma consulta pública foi aberta para receber contribuições de cientistas e da sociedade. Também foram apresentadas uma minuta de portaria para institucionalizar o Revimar no MMA e uma carta de intenções com o Instituto Nacional de Pesquisas Oceânicas (INPO)."
+],
+"entenda": [
+"O fundo do mar não é uniforme: há recifes, bancos de algas, lama, areia e cânions, cada um com espécies diferentes.",
+"Saber onde está cada tipo de habitat ajuda a decidir onde proteger, onde pescar e onde instalar estruturas como turbinas eólicas e plataformas.",
+"O Planejamento Espacial Marinho organiza os usos do mar para reduzir conflitos entre atividades econômicas e conservação."
+],
+"numeros": [
+[
+"22",
+"classes de ambientes mapeadas"
+],
+[
+"1 km",
+"resolução do primeiro mapa"
+],
+[
+"R$ 17 mi",
+"em três anos"
+],
+[
+"100 dias",
+"de expedições oceanográficas"
+]
+],
+"importa": "Grande parte do fundo do mar brasileiro ainda é pouco conhecida, o que dificulta proteger áreas sensíveis e avaliar os impactos de petróleo, gás e eólicas no mar. Um mapa nacional dá base técnica para essas decisões, que avançam com a expansão da energia offshore.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "MMA apresenta sistema inédito de classificação e mapeamento dos habitats do fundo marinho brasileiro",
+"data": "2026-12-10",
+"link": "https://www.gov.br/mma/pt-br/noticias/mma-apresenta-sistema-inedito-de-classificacao-e-mapeamento-dos-habitats-do-fundo-marinho-brasileiro"
+},
+"dados": "MMA, programa Revimar, com recursos do Fundo Marinho/Funbio"
+},
+{
+"slug": "conama-aprova-novas-regras-para-solo-nascentes-e-poluentes",
+"ed": "poluicao",
+"regiao": "brasil",
+"data": "2026-12-09",
+"titulo": "Conama aprova novas regras para solo contaminado, nascentes e emissão de poluentes",
+"linha": "Conselho aprovou seis resoluções na última reunião do ano, entre elas um registro público de emissões de poluentes e limites para máquinas agrícolas. Em 2026, foram 16.",
+"num": "16",
+"numTxt": "resoluções aprovadas pelo Conama em 2026",
+"corpo": [
+"O Conselho Nacional do Meio Ambiente (Conama) aprovou seis resoluções em sua 152ª reunião ordinária, realizada nos dias 2 e 3 de dezembro, na sede do Ibama, em Brasília. Com elas, o conselho fechou 2026 com 16 resoluções aprovadas, segundo balanço divulgado pelo Ministério do Meio Ambiente e Mudança do Clima (MMA) na quarta-feira (9).",
+"Uma das resoluções revisa a norma de 2009 sobre qualidade do solo. O texto atualiza os critérios e valores orientadores para substâncias químicas no solo e as diretrizes para o gerenciamento de áreas contaminadas. Outra revisa a regra de 2002 sobre Áreas de Preservação Permanente (APPs) para alinhá-la ao Código Florestal e ao entendimento do Supremo Tribunal Federal sobre nascentes e olhos d'água, inclusive os intermitentes.",
+[
+"h",
+"Registro público de poluentes"
+],
+"O conselho criou o Registro de Emissões e Transferência de Poluentes (RETP), sistema para coletar, processar e divulgar ao público dados sobre emissões e transferências de poluentes. Também aprovou uma nova fase do Proconve, o programa de controle da poluição do ar por veículos: a MAR-II estabelece limites de emissão para máquinas agrícolas e rodoviárias novas e controle de ruído para as rodoviárias.",
+"As outras duas resoluções tratam de resíduos sólidos: uma traz diretrizes para a fiscalização pelos órgãos ambientais e outra define critérios básicos para que os municípios regulamentem os grandes geradores de resíduos.",
+"Desde a recomposição do conselho, em maio de 2023, o Conama fez 13 consultas públicas e 17 análises de impacto regulatório, segundo o MMA."
+],
+"entenda": [
+"O Conama é o órgão colegiado que define normas e padrões ambientais nacionais, com representantes do governo, de estados, municípios, empresas e sociedade civil.",
+"Áreas contaminadas são terrenos com substâncias tóxicas no solo ou na água subterrânea, como antigos postos de combustível, lixões e indústrias.",
+"As Áreas de Preservação Permanente protegem margens de rios e nascentes e são essenciais para a quantidade e a qualidade da água."
+],
+"numeros": [
+[
+"6",
+"resoluções na última reunião do ano"
+],
+[
+"16",
+"resoluções aprovadas em 2026"
+],
+[
+"13",
+"consultas públicas desde 2023"
+],
+[
+"17",
+"análises de impacto regulatório"
+]
+],
+"importa": "As novas regras afetam a recuperação de terrenos contaminados, a proteção de nascentes e a poluição de tratores e colheitadeiras, máquinas presentes em toda a zona rural. No interior paulista, onde agricultura e nascentes convivem, as mudanças sobre APPs e máquinas agrícolas têm efeito direto.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "Conama encerra 2026 com avanços na proteção ambiental e 16 resoluções aprovadas no ano",
+"data": "2026-12-09",
+"link": "https://www.gov.br/mma/pt-br/noticias/conama-encerra-2026-com-avancos-na-protecao-ambiental-e-16-resolucoes-aprovadas-no-ano"
+},
+"dados": "Conselho Nacional do Meio Ambiente (Conama) / MMA"
+},
+{
+"slug": "mma-reconhece-onze-rppns-e-mosaico-dos-veadeiros",
+"ed": "bio",
+"regiao": "brasil",
+"data": "2026-12-09",
+"titulo": "Governo reconhece 11 reservas particulares, cinco em SP, e mosaico na Chapada dos Veadeiros",
+"linha": "Novas RPPNs ficam em Goiás, Minas, Mato Grosso, Santa Catarina e São Paulo. Mosaico Veadeiros-Paranã reúne 51 áreas protegidas e mais de 1 milhão de hectares.",
+"num": "830",
+"numTxt": "reservas particulares federais no Brasil",
+"corpo": [
+"O Ministério do Meio Ambiente e Mudança do Clima (MMA) reconheceu 11 Reservas Particulares do Patrimônio Natural (RPPNs) na quarta-feira (9), em cerimônia em Pirenópolis (GO). Os documentos foram assinados pelo ministro João Paulo Capobianco e pelos presidentes do ICMBio, Mauro Pires, e do Ibama, Jair Schmitt.",
+"Dez reservas são novas: Tapeti (Aragoiânia/GO), Fazenda Chapada (Jequitaí/MG), Castanheira (Novo Mundo/MT), Chácara dos Horizontes (Cavalcante/GO), Arroio Espraiado (Urubici/SC) e cinco glebas da Reserva do Pinhal, em Piracaia (SP). A RPPN Fazenda Macedônia, em Ipaba (MG), foi ampliada. Com isso, o país soma 830 RPPNs federais, que cobrem 546,3 mil hectares, e outros 241 pedidos de reconhecimento estão em análise.",
+[
+"h",
+"Mosaico une 51 áreas protegidas"
+],
+"Na mesma cerimônia, o ministério reconheceu o Mosaico Veadeiros-Paranã, entre a Chapada dos Veadeiros e o Vale do Paranã, em Goiás. Ele reúne 51 áreas protegidas — 3 federais, 5 estaduais, 4 municipais e 39 RPPNs — que somam mais de 1 milhão de hectares. Entre as unidades federais estão o Parque Nacional da Chapada dos Veadeiros e a Floresta Nacional de Mata Grande.",
+"ICMBio e Ibama também assinaram um protocolo de intenções para estudar formas de incentivar a criação e a proteção de RPPNs, como o uso de compensação ambiental e a conversão de multas em serviços de conservação. Segundo Schmitt, o Ibama reativou o programa de conversão de multas e pretende incluir as reservas particulares em futuros editais."
+],
+"entenda": [
+"A RPPN é uma unidade de conservação criada em terra privada por vontade do próprio dono, em caráter perpétuo.",
+"É a categoria de unidade de conservação mais numerosa do Brasil.",
+"Um mosaico é um conjunto de áreas protegidas próximas que passam a ser geridas de forma integrada, o que facilita o combate ao fogo e a conexão entre habitats."
+],
+"numeros": [
+[
+"11",
+"RPPNs reconhecidas"
+],
+[
+"830",
+"RPPNs federais no país"
+],
+[
+"546,3 mil ha",
+"protegidos por RPPNs federais"
+],
+[
+"51",
+"áreas no Mosaico Veadeiros-Paranã"
+]
+],
+"importa": "As reservas particulares mostram que proprietários rurais podem contribuir diretamente para a conservação, inclusive no estado de São Paulo, onde resta pouca vegetação nativa. A ideia de usar multas e compensações para financiar RPPNs pode abrir caminho para novas reservas em fazendas do interior.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "Em Pirenópolis, MMA reconhece onze RPPNs e o Mosaico dos Veadeiros-Paranã",
+"data": "2026-12-09",
+"link": "https://www.gov.br/mma/pt-br/noticias/em-pirenopolis-mma-reconhece-onze-rppns-e-o-mosaico-dos-veadeiros-parana"
+},
+"dados": "MMA, ICMBio e Ibama"
+},
+{
+"slug": "enfraquecimento-de-corrente-do-atlantico-nao-deve-esfriar-a-europa",
+"ed": "oceanos",
+"regiao": "mundo",
+"data": "2026-12-09",
+"titulo": "Enfraquecimento de corrente do Atlântico não deve esfriar a maior parte da Europa, diz estudo",
+"linha": "Estudo na Nature com 72 simulações indica que, até 2100, o aquecimento global deve superar o efeito de resfriamento da corrente na maior parte do continente. Irlanda e Reino Unido são a exceção possível.",
+"num": "35–50%",
+"numTxt": "de enfraquecimento da corrente já bastariam para resfriar a Irlanda e a Grã-Bretanha",
+"corpo": [
+"O enfraquecimento da Circulação Meridional de Revolvimento do Atlântico (AMOC), sistema de correntes que leva calor dos trópicos ao Atlântico Norte, provavelmente não vai deixar a maior parte da Europa mais fria do que era antes da Revolução Industrial até o fim do século. A conclusão é de um estudo publicado em 9 de dezembro na revista científica Nature.",
+"Os autores, Eduardo Alastrué de Asenjo e Felix Schaumann, rodaram 72 novas simulações com um modelo do sistema terrestre do Instituto Max Planck, combinando diferentes cenários de emissões com diferentes graus de enfraquecimento da corrente. O efeito do enfraquecimento sobre as temperaturas europeias se mostrou quase linear e independente do cenário, o que permitiu calcular quanto a AMOC precisaria enfraquecer para esfriar cada região.",
+[
+"h",
+"Ilhas Britânicas são mais vulneráveis"
+],
+"A exceção mais provável está nas Ilhas Britânicas: Irlanda e Grã-Bretanha poderiam ficar abaixo das temperaturas pré-industriais já com um enfraquecimento moderado da corrente, de 35% a 50%. Já em grande parte da Europa, um resfriamento líquido só ocorreria em cenários de baixas emissões combinados com um enfraquecimento forte, além do que projetam os modelos climáticos do CMIP6.",
+"O estudo trata de médias de temperatura no fim do século e não avalia eventos extremos, como ondas de frio e tempestades, que também podem ser afetados por mudanças na circulação oceânica."
+],
+"entenda": [
+"A AMOC funciona como uma esteira: leva águas quentes da superfície para o norte e devolve águas frias e profundas para o sul.",
+"Modelos climáticos indicam que o derretimento de gelo e o aquecimento tendem a enfraquecer esse sistema ao longo do século.",
+"Mudanças na AMOC afetam também o Atlântico Sul, com reflexos possíveis no regime de chuvas da América do Sul."
+],
+"numeros": [
+[
+"72",
+"simulações do clima no estudo"
+],
+[
+"35–50%",
+"de enfraquecimento que já esfriaria as Ilhas Britânicas"
+],
+[
+"2100",
+"horizonte das projeções"
+]
+],
+"importa": "A AMOC é um dos grandes sistemas de circulação do planeta, e alterações nela podem mudar padrões de chuva e temperatura também no Atlântico Sul e na América do Sul. Entender seus efeitos ajuda a separar riscos reais de cenários exagerados.",
+"fonte": {
+"veiculo": "Nature",
+"autor": "Eduardo Alastrué de Asenjo e Felix Schaumann",
+"titulo": "AMOC weakening unlikely to cool large parts of Europe in a warming climate",
+"data": "2026-12-09",
+"link": "https://www.nature.com/articles/s41586-026-11361-2"
+},
+"dados": "Estudo publicado na Nature (DOI 10.1038/s41586-026-11361-2)"
+},
+{
+"slug": "governo-dobra-efetivo-contra-incendios-no-para",
+"ed": "biomas",
+"regiao": "brasil",
+"data": "2026-12-08",
+"titulo": "Governo dobra efetivo federal no combate aos incêndios no Pará",
+"linha": "Cerca de 1.400 agentes federais atuam agora na região de Santarém, ao lado de forças estaduais e brigadistas voluntários. 108 municípios do estado estão em emergência.",
+"num": "1.400",
+"numTxt": "agentes federais no combate ao fogo no Pará",
+"corpo": [
+"O governo federal dobrou o número de agentes que atuam no combate aos incêndios florestais no Pará. Segundo o Ministério do Meio Ambiente e Mudança do Clima (MMA), o efetivo federal passou de cerca de 700 pessoas, no início de dezembro, para 1.400 na terça-feira (8), quando os ministros João Paulo Capobianco (Meio Ambiente) e Waldez Góes (Integração e Desenvolvimento Regional) estiveram em Santarém, no oeste do estado.",
+"Os agentes federais trabalham ao lado de 516 integrantes de forças estaduais, como Corpo de Bombeiros e polícias Civil e Militar, e de 1.048 brigadistas voluntários apoiados pela Defesa Civil. Somados, são quase 3 mil profissionais, de acordo com o ministro do Meio Ambiente. O Ministério da Defesa instalou na região um comando conjunto das três Forças Armadas, com cerca de 120 militares a mais.",
+[
+"h",
+"Aviões lançaram milhões de litros de água"
+],
+"As Forças Armadas já despejaram 996 mil litros de água na região de Santarém e 2,348 milhões de litros no Amazonas e no Pará, com dois aviões KC-390 e um helicóptero do Exército. O programa Respad, do Ministério da Justiça, enviou mais de 150 bombeiros militares e cerca de 30 viaturas de dez unidades da federação. Segundo Capobianco, a operação reduziu a área queimada e os focos de calor.",
+"A seca e o fogo levaram 108 dos 144 municípios paraenses a ter decretos de emergência reconhecidos pela União. O governo aprovou mais de R$ 70 milhões em ajuda humanitária, e 96 mil cestas básicas foram destinadas ao Pará. A Força Nacional do SUS atende 11 aldeias indígenas afetadas.",
+"A Polícia Federal informou que trabalha para identificar e responsabilizar os autores dos incêndios e bloquear seus bens. Em balanço anterior, o MMA havia relacionado a crise à estiagem no Baixo Tapajós e a atividades ilegais, como grilagem de terras."
+],
+"entenda": [
+"Na Amazônia, o fogo raramente começa sozinho: ele costuma ser usado para limpar áreas desmatadas ou pastos e escapa do controle.",
+"Em anos de seca forte, a floresta fica mais seca e as chamas se espalham com mais facilidade, inclusive em mata em pé.",
+"O reconhecimento federal de situação de emergência permite que os municípios recebam recursos e ajuda humanitária da União."
+],
+"numeros": [
+[
+"1.400",
+"agentes federais em campo"
+],
+[
+"quase 3 mil",
+"profissionais no total"
+],
+[
+"108 de 144",
+"municípios do Pará em emergência"
+],
+[
+"R$ 70 mi",
+"em ajuda humanitária aprovada"
+]
+],
+"importa": "Os incêndios no Pará ocorrem depois do pior novembro de queimadas na Amazônia em 22 anos e afetam a saúde, o abastecimento e comunidades indígenas. A mobilização mostra o custo de combater o fogo depois que ele se espalha, o que reforça a importância da prevenção e da fiscalização contra o desmatamento e a grilagem.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "Governo Federal dobra efetivo federal e amplia operação integrada de combate aos incêndios no Pará",
+"data": "2026-12-08",
+"link": "https://www.gov.br/mma/pt-br/noticias/governo-federal-dobra-efetivo-federal-e-amplia-operacao-integrada-de-combate-aos-incendios-no-para"
+},
+"dados": "MMA, Ministério da Integração e Desenvolvimento Regional, Ministério da Defesa e Polícia Federal"
+},
+{
+"slug": "relatorio-do-artico-2026-acidificacao-e-recorde-de-verde",
+"ed": "clima",
+"regiao": "mundo",
+"data": "2026-12-08",
+"titulo": "Ártico fica mais verde, mais sujeito a incêndios e com mar mais ácido, diz relatório anual",
+"linha": "Edição 2026 do Arctic Report Card, feita sem o apoio do governo dos EUA, aponta recorde de vegetação na tundra e gelo marinho no menor nível de inverno já medido.",
+"num": "2 a 4×",
+"numTxt": "mais rápida que a média global é a acidificação do mar no setor do Pacífico do Ártico",
+"corpo": [
+"O Ártico registrou em 2026 a tundra mais verde da série histórica de satélites, um novo recorde negativo na extensão máxima do gelo marinho e uma acidificação do oceano bem acima da média mundial. Os dados estão no Arctic Report Card 2026, apresentado em 8 de dezembro no encontro anual da União Geofísica Americana (AGU), em São Francisco, nos Estados Unidos.",
+"Segundo o relatório, 2026 foi o sexto ano mais quente no Ártico desde 1900, e os dez anos mais quentes da região ocorreram todos a partir de 2016. A extensão máxima do gelo marinho, medida em março, ficou no menor nível do registro por satélite pelo segundo ano seguido. A camada de gelo da Groenlândia perdeu massa pelo 30º ano consecutivo.",
+[
+"h",
+"Oceano corrosivo e caranguejos em queda"
+],
+"Na porção do Ártico ligada ao Oceano Pacífico, a água do mar está se acidificando de duas a quatro vezes mais rápido que a média global, e a região já é a primeira bacia oceânica com condições corrosivas extensas. Segundo o documento, a acidificação explica cerca de 45% da queda no número de caranguejos-reais-vermelhos jovens no Mar de Bering desde 2000.",
+"O relatório também registra uma sequência de grandes temporadas de incêndios no Ártico canadense entre 2023 e 2026. As populações de ursos-polares mostram efeitos variados da perda de gelo marinho, conforme a região.",
+"Publicado há mais de 20 anos, o relatório perdeu o apoio do governo federal dos EUA, anunciado em meados de 2026. A edição deste ano foi sustentada pela AGU e parceiros, com editores da Universidade do Alasca em Fairbanks e da Universidade do Colorado, e reuniu 94 especialistas de 11 países."
+],
+"entenda": [
+"O Arctic Report Card é um balanço anual, revisado por cientistas, sobre o estado do clima e dos ecossistemas do Ártico.",
+"A acidificação acontece quando o oceano absorve gás carbônico da atmosfera, o que dificulta a formação de conchas e carapaças de animais marinhos.",
+"O chamado esverdeamento da tundra ocorre quando o calor e o degelo antecipado favorecem o crescimento de plantas em áreas antes dominadas por neve e gelo."
+],
+"numeros": [
+[
+"6º",
+"ano mais quente no Ártico desde 1900"
+],
+[
+"30 anos",
+"seguidos de perda de gelo na Groenlândia"
+],
+[
+"45%",
+"da queda de caranguejos-reais jovens ligada à acidificação"
+],
+[
+"94",
+"especialistas de 11 países no relatório"
+]
+],
+"importa": "O Ártico funciona como um termômetro do aquecimento global: a perda de gelo eleva o nível do mar e altera a circulação da atmosfera e dos oceanos em todo o planeta, inclusive no Atlântico Sul. A edição deste ano também mostra que o monitoramento climático depende de financiamento científico estável.",
+"fonte": {
+"veiculo": "AGU Newsroom (União Geofísica Americana)",
+"autor": "Redação",
+"titulo": "The Arctic is becoming greener and more fire-prone while its ocean waters are increasingly acidic",
+"data": "2026-12-09",
+"link": "https://news.agu.org/press-release/the-arctic-is-becoming-greener-and-more-fire-prone-while-its-ocean-waters-are-increasingly-acidic/"
+},
+"dados": "Arctic Report Card 2026 (AGU, Universidade do Alasca em Fairbanks e Universidade do Colorado)"
+},
+{
+"slug": "recifes-mais-quentes-ajudam-corais-a-se-adaptar",
+"ed": "bio",
+"regiao": "mundo",
+"data": "2026-12-08",
+"titulo": "Proteger os recifes mais quentes pode ajudar corais de outras áreas a resistir ao calor",
+"linha": "Modelagem com mais de 3 mil recifes indica que larvas de corais já adaptadas ao calor podem levar essa resistência a recifes vizinhos.",
+"num": "3 mil",
+"numTxt": "recifes de coral incluídos nas simulações do estudo",
+"corpo": [
+"Recifes de coral que já vivem em águas muito quentes podem ser peças importantes para ajudar outros recifes a se adaptar ao aquecimento dos oceanos. É o que indica um estudo internacional co-liderado pelo pesquisador Daniel Forrest, da Universidade da Colúmbia Britânica (UBC), no Canadá, divulgado pela universidade em 8 de dezembro.",
+"A equipe usou modelos de computador para testar diferentes estratégias de conservação em mais de 3 mil recifes de alguns dos principais ecossistemas de coral do mundo. Os resultados indicam que proteger os recifes expostos ao calor extremo ajuda a espalhar genes de tolerância ao calor, porque as larvas desses corais são levadas pelas correntes até outros recifes.",
+[
+"h",
+"Mudança de foco na conservação"
+],
+"A conclusão contraria a estratégia mais comum, que prioriza recifes em águas mais frias, vistos como refúgios contra o calor. Os pesquisadores ressaltam, porém, que os recifes mais quentes também correm mais risco, já que estão mais próximos do limite de temperatura que os corais suportam.",
+"Os autores recomendam proteger uma mistura variada de recifes, em diferentes faixas de temperatura, levando em conta as correntes que os conectam. O estudo chega no momento em que os países buscam proteger 30% dos oceanos até 2030, e os pesquisadores lembram que nenhuma área protegida substitui a redução das emissões de gases de efeito estufa."
+],
+"entenda": [
+"Corais são animais que vivem em associação com algas; quando a água esquenta demais, eles perdem essas algas e branqueiam.",
+"Na fase de larva, os corais podem ser levados pelas correntes a outros recifes, onde se fixam e crescem.",
+"Áreas marinhas protegidas limitam atividades como pesca e turismo para reduzir a pressão sobre os ecossistemas."
+],
+"numeros": [
+[
+"3 mil+",
+"recifes simulados"
+],
+[
+"30%",
+"dos oceanos protegidos até 2030, meta global"
+],
+[
+"8/12/2026",
+"divulgação pela UBC"
+]
+],
+"importa": "O Brasil tem recifes de coral no litoral do Nordeste, como os de Abrolhos e da Costa dos Corais, expostos ao aquecimento do oceano. Estratégias que consideram a conexão entre recifes podem orientar a escolha de novas áreas protegidas no litoral brasileiro.",
+"fonte": {
+"veiculo": "UBC News (Universidade da Colúmbia Britânica)",
+"autor": "Redação",
+"titulo": "Coral reefs in hot water could help others adapt to climate change",
+"data": "2026-12-08",
+"link": "https://news.ubc.ca/2026/12/coral-reefs-in-hot-water-could-help-others-adapt-to-climate-change/"
+},
+"dados": "Estudo co-liderado por Daniel Forrest (UBC), divulgado pela Universidade da Colúmbia Britânica"
+},
+{
+"slug": "tupa-fica-entre-as-5-melhores-no-ranking-ambiental-paulista",
+"ed": "politica",
+"regiao": "interior",
+"data": "2026-12-08",
+"titulo": "Tupã fica em 5º lugar no ranking ambiental paulista entre cidades de 50 mil a 100 mil habitantes",
+"linha": "Com 89,5 pontos, o município foi certificado no Programa Município VerdeAzul 2025/2026. Tupi Paulista, Garça, Ibirarema e Campos Novos Paulista também aparecem entre os mais bem avaliados da região.",
+"num": "89,5",
+"numTxt": "pontos de Tupã no Ranking Ambiental Paulista 2025/2026",
+"corpo": [
+"Tupã ficou em quinto lugar entre os 48 municípios paulistas com 50 mil a 99.999 habitantes no Ranking Ambiental Paulista do ciclo 2025/2026, divulgado pela Secretaria de Meio Ambiente, Infraestrutura e Logística (Semil) do Governo de São Paulo. Com 89,5 pontos, a cidade recebeu a certificação do Programa Município VerdeAzul (PMVA), concedida a quem soma 75 pontos ou mais.",
+"O primeiro lugar do grupo ficou com Bertioga (97 pontos), seguida de Louveira, Lençóis Paulista e São Roque. Os vencedores de cada faixa de população foram homenageados em 7 de dezembro, no Palácio dos Bandeirantes, com o Prêmio Governador Franco Montoro.",
+[
+"h",
+"Destaques do oeste paulista"
+],
+"Outras cidades da região também ficaram bem colocadas. Entre os municípios de 10 mil a 49.999 habitantes, Tupi Paulista foi o 4º colocado, com 95 pontos, e Garça ficou em 11º, com 88,25. Entre os menores, com até 9.999 habitantes, Ibirarema (94,5) e Campos Novos Paulista (93,5) ficaram em 4º e 5º lugares, Pracinha em 10º (90) e Salmourão em 20º (83,75). No grupo das cidades médias, Presidente Prudente obteve 79,5 pontos e também foi certificada; Bauru (71,25) e Marília (51,75) ficaram como qualificadas.",
+"Neste ciclo, 368 dos 645 municípios paulistas participaram. Foram 117 certificados, 88 qualificados (de 50 a 74,99 pontos) e 163 ainda em processo, abaixo de 50 pontos. A equipe técnica da Semil analisou mais de 100 mil documentos enviados pelas prefeituras."
+],
+"entenda": [
+"O Município VerdeAzul é um programa do governo paulista, criado há 19 anos, que avalia a gestão ambiental das prefeituras.",
+"A nota, de 0 a 100, considera dez diretivas: governança ambiental, adaptação às mudanças climáticas, educação ambiental, saneamento, resíduos sólidos, qualidade do ar, biodiversidade, arborização urbana, recursos hídricos e zoneamento ecológico-econômico.",
+"As cidades competem dentro de grupos de população e podem perder até 20 pontos por passivos ambientais sob responsabilidade da prefeitura."
+],
+"numeros": [
+[
+"5º",
+"lugar de Tupã entre 48 municípios do grupo"
+],
+[
+"89,5",
+"pontos de Tupã"
+],
+[
+"368",
+"municípios participantes"
+],
+[
+"117",
+"municípios certificados no estado"
+]
+],
+"importa": "O ranking mostra, com critérios públicos, como cada prefeitura cuida de temas que afetam o dia a dia, como arborização, lixo, esgoto e água. Para Tupã e a Alta Paulista, a boa colocação é um reconhecimento e também uma referência para cobrar avanços nas áreas em que a nota ainda pode crescer.",
+"fonte": {
+"veiculo": "Semil – Governo do Estado de São Paulo",
+"autor": "Redação",
+"titulo": "Ranking Ambiental Paulista – Ciclo 2025 / 2026",
+"data": "2026-12-08",
+"link": "https://semil.sp.gov.br/2026/12/ranking-ambiental-paulista-ciclo-2025-2026/"
+},
+"dados": "Semil, Diretoria de Planejamento Ambiental, Programa Município VerdeAzul (ciclo 2025/2026)"
+},
+{
 "slug": "piracema-2026-2027-fiscalizacao-nos-rios-da-regiao",
 "ed": "bio",
 "regiao": "interior",
