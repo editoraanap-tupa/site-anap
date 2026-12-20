@@ -2855,6 +2855,9 @@ try{(function () {
 
   /* ----- painel dos biomas ----- */
   var B = PN_BIOMAS;
+  var BC = { amazonia: "#1e7b45", cerrado: "#a0620f", caatinga: "#b4472b", mata: "#0f7c7a", pantanal: "#2a63b8", pampa: "#627f17" };
+  B.lista.forEach(function (b) { b.cor = b.cor || BC[b.k] || "#1d5a42"; });
+  var bioSel = 0, yrSel = B.anos.length - 1, brOff = {};
   function cols(vals, labels, opt) {
     opt = opt || {}; var W = window.innerWidth < 600 ? 360 : 640, H = (opt.h || 260) * (W < 640 ? 0.8 : 1), pl = 8, pb = 26, pt = 26, max = Math.max.apply(null, vals) * 1.08, n = vals.length, gap = 2, bw = (W - pl * 2) / n;
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + e(opt.label || "") + '">';
@@ -2863,9 +2866,9 @@ try{(function () {
     vals.forEach(function (v, i) {
       var h = (H - pt - pb) * v / max, x = pl + i * bw + gap, y = H - pb - h, w = Math.max(4, bw - gap * 2 - (opt.thin ? bw * 0.3 : bw * 0.18)); x += (bw - gap * 2 - w) / 2;
       var r = Math.min(4, w / 2);
-      s += '<path class="bar' + (opt.sel != null && opt.sel !== i ? " dim" : "") + '" tabindex="0" data-tip="<b>' + e(opt.fmt ? opt.fmt(v) : nf(v) + " ha") + '</b>' + e(labels[i]) + '" d="M' + x + ',' + (H - pb) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (H - pb) + 'Z"/>';
+      s += '<path class="bar' + (opt.sel != null && opt.sel !== i ? " dim" : "") + (opt.sel === i ? " on" : "") + '" style="animation-delay:' + (i * 45) + 'ms"' + (opt.yr ? ' data-yr="' + i + '" role="button" aria-label="' + e(labels[i] + ": " + nf(v) + " ha") + '"' : '') + ' tabindex="0" data-tip="<b>' + e(opt.fmt ? opt.fmt(v) : nf(v) + " ha") + '</b>' + e(labels[i]) + '" d="M' + x + ',' + (H - pb) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (H - pb) + 'Z"/>';
       s += '<text x="' + (x + w / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + e(labels[i]) + '</text>';
-      if (i === 0 || i === n - 1 || i === hi) s += '<text class="v" x="' + (x + w / 2) + '" y="' + (y - 7) + '" text-anchor="middle">' + e(opt.short ? opt.short(v) : nf(v)) + '</text>';
+      if (i === 0 || i === n - 1 || i === hi || opt.sel === i) s += '<text class="v" x="' + (x + w / 2) + '" y="' + (y - 7) + '" text-anchor="middle">' + e(opt.short ? opt.short(v) : nf(v)) + '</text>';
     });
     return s + '<line class="grid" x1="0" x2="' + W + '" y1="' + (H - pb) + '" y2="' + (H - pb) + '"/></svg>';
   }
@@ -2874,27 +2877,53 @@ try{(function () {
     var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }));
     return '<div class="bm-hbars">' + rows.map(function (r) {
       var w = r[1] / max * 100; var inside = w > 55;
-      return '<div class="bm-hb" tabindex="0" data-tip="<b>' + e(nf(r[1])) + ' ha</b>' + e(r[0]) + (r[2] != null ? " · " + e(fp(r[2])) + " vs 2024" : "") + '"><span>' + e(r[0]) + '</span><span class="tr"><span class="fl" style="width:' + w + '%"></span><span class="lb" style="' + (inside ? "left:.6rem;color:#fff" : "left:calc(" + w + "% + .5rem)") + '">' + e(nf(r[1])) + (r[2] != null ? '<i' + (inside ? ' style="color:rgb(255 255 255/.85)"' : '') + '>' + e(fp(r[2])) + '</i>' : '') + '</span></span></div>';
+      return '<div class="bm-hb"' + (r[3] ? ' style="--bc:' + r[3] + '"' : '') + (r[4] != null ? ' data-bio="' + r[4] + '" data-go="1" role="button"' : '') + ' tabindex="0" data-tip="<b>' + e(nf(r[1])) + ' ha</b>' + e(r[0]) + (r[2] != null ? " · " + e(fp(r[2])) + " vs 2024" : "") + (r[4] != null ? "<br>Clique para explorar" : "") + '"><span>' + e(r[0]) + '</span><span class="tr"><span class="fl" style="width:' + w + '%;animation-delay:' + (rows.indexOf(r) * 60) + 'ms"></span><span class="lb" style="' + (inside ? "left:.6rem;color:#fff" : "left:calc(" + w + "% + .5rem)") + '">' + e(nf(r[1])) + (r[2] != null ? '<i' + (inside ? ' style="color:rgb(255 255 255/.85)"' : '') + '>' + e(fp(r[2])) + '</i>' : '') + '</span></span></div>';
     }).join("") + '</div>';
+  }
+  function stack() {
+    var W = window.innerWidth < 600 ? 360 : 640, H = 260 * (W < 640 ? 0.8 : 1), pl = 8, pb = 26, pt = 26, n = B.anos.length, bw = (W - pl * 2) / n;
+    var on = B.lista.filter(function (b) { return !brOff[b.k]; });
+    var tots = B.anos.map(function (y, k) { return on.reduce(function (t, b) { return t + b.serie[k]; }, 0); });
+    var max = Math.max.apply(null, tots.concat([1])) * 1.08, hi = tots.indexOf(Math.max.apply(null, tots));
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Desmatamento total no Brasil de 2019 a 2025, por bioma">';
+    [0.5, 1].forEach(function (g) { var y = pt + (H - pt - pb) * (1 - g / 1.08); s += '<line class="grid" x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '"/>'; });
+    B.anos.forEach(function (yr, k) {
+      var w = bw * 0.7, x = pl + k * bw + (bw - w) / 2, y0 = H - pb;
+      s += '<g class="stk" style="animation-delay:' + (k * 45) + 'ms">';
+      on.forEach(function (b) { var h = (H - pt - pb) * b.serie[k] / max; if (h <= 0) return; s += '<rect class="seg" tabindex="0" x="' + x + '" y="' + (y0 - h) + '" width="' + w + '" height="' + Math.max(h, 0.5) + '" fill="' + b.cor + '" data-bio="' + B.lista.indexOf(b) + '" data-go="1" data-tip="<b>' + e(nf(b.serie[k])) + ' ha</b>' + e(b.nome) + ' em ' + yr + ' · ' + e(Math.round(b.serie[k] / tots[k] * 100)) + '% do total<br>Clique para explorar"/>'; y0 -= h; });
+      s += '</g><text x="' + (x + w / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + yr + '</text>';
+      if (k === 0 || k === n - 1 || k === hi) s += '<text class="v" x="' + (x + w / 2) + '" y="' + (y0 - 7) + '" text-anchor="middle">' + e(kha(tots[k])) + '</text>';
+    });
+    s += '<line class="grid" x1="0" x2="' + W + '" y1="' + (H - pb) + '" y2="' + (H - pb) + '"/></svg>';
+    var lg = '<div class="bm-legend" aria-label="Mostrar ou esconder biomas">' + B.lista.map(function (b) { return '<button type="button" data-tg="' + b.k + '" aria-pressed="' + !brOff[b.k] + '" style="--bc:' + b.cor + '"><i></i>' + e(b.nome) + '</button>'; }).join("") + '</div>';
+    return lg + s + '<p class="pn-note" style="margin:.4rem 0 0">Toque nos nomes acima para mostrar ou esconder cada bioma.</p>';
   }
   function fp(v) { return (v > 0 ? "+" : "−") + Math.abs(v).toLocaleString("pt-BR") + "%"; }
   function table(head, rows) { return '<details class="bm-table"><summary>Ver dados em tabela</summary><table><thead><tr>' + head.map(function (h) { return "<th>" + e(h) + "</th>"; }).join("") + '</tr></thead><tbody>' + rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + e(c) + "</td>"; }).join("") + "</tr>"; }).join("") + '</tbody></table></details>'; }
-  var bioSel = 0;
   function bioPanel(i) {
-    var b = B.lista[i], tot = b.serie.reduce(function (s, v) { return s + v; }, 0);
-    var share = '<div class="bm-share"><div class="lbl">Participação de cada bioma no território brasileiro (IBGE). Clique para trocar.</div><div class="row">' + B.lista.slice().sort(function (x, y) { return y.territorio - x.territorio; }).map(function (x) { var j = B.lista.indexOf(x); return '<span role="button" tabindex="0" data-bio="' + j + '" class="' + (j === i ? "on" : "") + '" style="flex:' + x.territorio + '" data-tip="<b>' + e(x.nome) + '</b>' + e(x.territorio.toLocaleString("pt-BR")) + '% do território">' + (x.territorio > 9 ? e(x.nome) + " " + x.territorio.toLocaleString("pt-BR") + "%" : "") + '</span>'; }).join("") + '</div></div>';
-    return '<div class="bm-bio"><div><h3>' + e(b.nome) + '</h3><p>' + e(b.txt) + '</p><div class="bm-facts"><div><b>' + nf(b.serie[6]) + ' ha</b>desmatados em 2025</div><div><b>' + fp(b.var) + '</b>em relação a 2024</div><div><b>' + nf(tot) + ' ha</b>desmatados de 2019 a 2025</div><div><b>' + b.territorio.toLocaleString("pt-BR") + '%</b>do território nacional</div></div></div>' +
-      '<div class="bm-cols"><p class="sub" style="margin:0 0 .5rem">Área desmatada por ano no bioma (hectares)</p>' + cols(b.serie, B.anos.map(String), { label: "Desmatamento anual no bioma " + b.nome + ", 2019 a 2025", short: kha, h: 230 }) + '</div></div>' + share +
-      table(["Ano", "Área desmatada (ha)"], B.anos.map(function (y, k) { return [String(y), nf(b.serie[k])]; }));
+    var b = B.lista[i], tot = b.serie.reduce(function (t, v) { return t + v; }, 0), k = yrSel, yr = B.anos[k], v = b.serie[k];
+    var dv = k > 0 && b.serie[k - 1] ? (v / b.serie[k - 1] - 1) * 100 : null, pico = b.serie.indexOf(Math.max.apply(null, b.serie));
+    var pct = v / B.total[k] * 100;
+    var share = '<div class="bm-share"><div class="lbl">Participação de cada bioma no território brasileiro (IBGE). Clique para trocar.</div><div class="row">' + B.lista.slice().sort(function (x, y) { return y.territorio - x.territorio; }).map(function (x) { var j = B.lista.indexOf(x); return '<span role="button" tabindex="0" data-bio="' + j + '" class="' + (j === i ? "on" : "") + '" style="flex:' + x.territorio + ';--bc:' + x.cor + '" data-tip="<b>' + e(x.nome) + '</b>' + e(x.territorio.toLocaleString("pt-BR")) + '% do território">' + (x.territorio > 9 ? e(x.nome) + " " + x.territorio.toLocaleString("pt-BR") + "%" : "") + '</span>'; }).join("") + '</div></div>';
+    return '<div class="bm-bio"><div><span class="bm-tag">Bioma ' + (i + 1) + ' de ' + B.lista.length + '</span><h3>' + e(b.nome) + '</h3><p>' + e(b.txt) + '</p><div class="bm-facts">' +
+      '<div><b>' + nf(v) + ' ha</b>desmatados em ' + yr + '</div>' +
+      '<div><b' + (dv != null ? ' class="' + (dv > 0 ? "up" : "down") + '"' : '') + '>' + (dv != null ? (dv > 0 ? "▲ " : "▼ ") + fp(Math.round(dv * 10) / 10) : "—") + '</b>' + (dv != null ? "em relação a " + B.anos[k - 1] : "início da série") + '</div>' +
+      '<div><b>' + pct.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + '%</b>do desmatamento do Brasil em ' + yr + '</div>' +
+      '<div><b>' + b.territorio.toLocaleString("pt-BR") + '%</b>do território nacional</div></div>' +
+      '<div class="bm-meter" aria-hidden="true"><span style="width:' + Math.max(1, pct) + '%"></span></div>' +
+      '<p class="bm-mini">De 2019 a 2025: <b>' + nf(tot) + ' ha</b> desmatados. Pico em <b>' + B.anos[pico] + '</b>.</p></div>' +
+      '<div class="bm-cols"><p class="sub" style="margin:0 0 .5rem">Área desmatada por ano no bioma (hectares). <b>Toque numa barra</b> para ver o ano.</p>' + cols(b.serie, B.anos.map(String), { label: "Desmatamento anual no bioma " + b.nome + ", 2019 a 2025", short: kha, h: 230, sel: k, yr: true }) +
+      '<div class="bm-years" role="group" aria-label="Escolher ano">' + B.anos.map(function (y, j) { return '<button type="button" data-yr="' + j + '" aria-pressed="' + (j === k) + '">' + y + '</button>'; }).join("") + '</div></div></div>' + share +
+      table(["Ano", "Área desmatada (ha)"], B.anos.map(function (y, j) { return [String(y), nf(b.serie[j])]; }));
   }
   function vBiomas() {
     var h = '<p class="pn-crumb"><a href="#/noticias">ANAP Notícias</a> › Painel dos biomas</p><header class="pn-edhead" style="--c:#0c3527"><span class="eyebrow">Dados ambientais</span><h1>Painel dos biomas brasileiros</h1><p>Como está o desmatamento na Amazônia, no Cerrado, na Caatinga, na Mata Atlântica, no Pantanal e no Pampa, segundo o MapBiomas e o INPE. Passe o mouse ou toque nos gráficos para ver os valores.</p></header>';
-    h += '<div class="bm-kpis"><div class="bm-kpi"><b>984.794 ha</b><span>de vegetação nativa desmatados no Brasil em 2025 · <i>−20,6%</i></span><small>MapBiomas, RAD 2025</small></div><div class="bm-kpi"><b>2.698 ha</b><span>perdidos por dia em 2025, o equivalente a 112 ha por hora</span><small>MapBiomas, RAD 2025</small></div><div class="bm-kpi"><b>3.335 km²</b><span>desmatados na Amazônia Legal (ago./2025 a jul./2026) · <i>−41,8%</i></span><small>INPE, Prodes 2026</small></div><div class="bm-kpi"><b>5.517 km²</b><span>desmatados no Cerrado no mesmo período · <i>−23,8%</i></span><small>INPE, Prodes 2026</small></div></div>';
-    h += '<section class="bm-card"><h2>Explore cada bioma</h2><p class="sub">Escolha um bioma para ver a evolução do desmatamento de 2019 a 2025.</p><div class="bm-tabs" role="tablist" aria-label="Biomas">' + B.lista.map(function (b, i) { return '<button type="button" role="tab" data-bio="' + i + '" aria-selected="' + (i === bioSel) + '">' + e(b.nome) + '</button>'; }).join("") + '</div><div id="bm-bio">' + bioPanel(bioSel) + '</div></section>';
-    h += '<div class="bm-2"><section class="bm-card bm-cols"><h2>Desmatamento no Brasil</h2><p class="sub">Área total desmatada por ano, todos os biomas (hectares)</p>' + cols(B.total, B.anos.map(String), { label: "Desmatamento total no Brasil de 2019 a 2025", short: kha }) +
+    h += '<div class="bm-kpis"><div class="bm-kpi" style="--bc:#1d5a42"><b>984.794 ha</b><span>de vegetação nativa desmatados no Brasil em 2025 · <i>−20,6%</i></span><small>MapBiomas, RAD 2025</small></div><div class="bm-kpi" style="--bc:#b4472b"><b>2.698 ha</b><span>perdidos por dia em 2025, o equivalente a 112 ha por hora</span><small>MapBiomas, RAD 2025</small></div><div class="bm-kpi" style="--bc:' + BC.amazonia + '"><b>3.335 km²</b><span>desmatados na Amazônia Legal (ago./2025 a jul./2026) · <i>−41,8%</i></span><small>INPE, Prodes 2026</small></div><div class="bm-kpi" style="--bc:' + BC.cerrado + '"><b>5.517 km²</b><span>desmatados no Cerrado no mesmo período · <i>−23,8%</i></span><small>INPE, Prodes 2026</small></div></div>';
+    h += '<section class="bm-card bm-explore" id="bm-explore"><h2>Explore cada bioma</h2><p class="sub">Escolha um bioma para ver a evolução do desmatamento de 2019 a 2025. Use as setas do teclado para passar de um bioma a outro.</p><div class="bm-tabs" role="tablist" aria-label="Biomas">' + B.lista.map(function (b, i) { return '<button type="button" role="tab" data-bio="' + i + '" aria-selected="' + (i === bioSel) + '" tabindex="' + (i === bioSel ? 0 : -1) + '" style="--bc:' + b.cor + '"><i></i>' + e(b.nome) + '</button>'; }).join("") + '</div><div id="bm-bio" style="--bc:' + B.lista[bioSel].cor + '">' + bioPanel(bioSel) + '</div></section>';
+    h += '<div class="bm-2"><section class="bm-card bm-cols"><h2>Desmatamento no Brasil</h2><p class="sub">Área total desmatada por ano, somando os biomas (hectares)</p><div id="bm-br">' + stack() + '</div>' +
       table(["Ano", "Área desmatada (ha)"], B.anos.map(function (y, k) { return [String(y), nf(B.total[k])]; })) + '</section>';
-    var rows = B.lista.map(function (b) { return [b.nome, b.serie[6], b.var]; }).sort(function (x, y) { return y[1] - x[1]; });
-    h += '<section class="bm-card"><h2>Por bioma em 2025</h2><p class="sub">Área desmatada (ha) e variação em relação a 2024</p>' + hbars(rows) + table(["Bioma", "2025 (ha)", "Variação"], rows.map(function (r) { return [r[0], nf(r[1]), fp(r[2])]; })) + '</section></div>';
+    var rows = B.lista.map(function (b, j) { return [b.nome, b.serie[6], b.var, b.cor, j]; }).sort(function (x, y) { return y[1] - x[1]; });
+    h += '<section class="bm-card"><h2>Por bioma em 2025</h2><p class="sub">Área desmatada (ha) e variação em relação a 2024. Clique num bioma para explorá-lo.</p>' + hbars(rows) + table(["Bioma", "2025 (ha)", "Variação"], rows.map(function (r) { return [r[0], nf(r[1]), fp(r[2])]; })) + '</section></div>';
     h += '<div class="bm-2" style="margin-top:1.5rem"><section class="bm-card"><h2>Estados que mais desmataram</h2><p class="sub">Área desmatada em 2025 (ha). Os quatro estados do Matopiba e Mato Grosso somam mais de 63% do total.</p>' + hbars(B.estados) + table(["Estado", "2025 (ha)"], B.estados.map(function (r) { return [r[0], nf(r[1])]; })) + '</section>';
     h += '<section class="bm-card"><h2>O que os dados mostram</h2><ul class="pn-box" style="margin:0;border:0;padding:0 0 0 1.1rem;background:none;display:grid;gap:.6rem;line-height:1.55;list-style:disc"><li>Todos os seis biomas tiveram queda no desmatamento em 2025. É a primeira vez, desde 2019, que o total fica abaixo de 1 milhão de hectares.</li><li>O <b>Cerrado</b> concentra mais da metade da área perdida. Cerrado e Amazônia somam mais de 84%.</li><li>Só 4% dos alertas de 2025 (11% da área) não tinham indício de irregularidade.</li><li>O desmatamento em unidades de conservação caiu 21,4% e, em terras indígenas, 22%.</li><li>A parcela da área desmatada que recebeu autorização ou ação de fiscalização subiu de 5% em 2019 para 65% em 2025.</li></ul><p class="pn-note" style="margin-top:1rem">MapBiomas e INPE usam métodos diferentes. O MapBiomas soma todos os tipos de vegetação nativa no ano civil; o Prodes mede o corte raso de agosto a julho.</p></section></div>';
     h += '<section class="pn-sec"><div class="pn-sec-h"><h2>Explore os mapas oficiais</h2></div><div class="bm-links"><a href="https://plataforma.brasil.mapbiomas.org/" target="_blank" rel="noopener"><b>MapBiomas ↗</b><span>Mapa interativo da cobertura e uso da terra no Brasil, de 1985 até hoje.</span></a><a href="https://alerta.mapbiomas.org/" target="_blank" rel="noopener"><b>MapBiomas Alerta ↗</b><span>Cada alerta de desmatamento validado, com imagens de antes e depois.</span></a><a href="https://terrabrasilis.dpi.inpe.br/" target="_blank" rel="noopener"><b>TerraBrasilis (INPE) ↗</b><span>Painéis oficiais do Prodes e do Deter, com mapas por estado e município.</span></a></div>' +
@@ -2938,12 +2967,30 @@ try{(function () {
   view.addEventListener("mouseleave", function () { tip.hidden = true; });
   view.addEventListener("focusin", function (ev) { var el = ev.target.closest("[data-tip]"); if (el) { var r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.top); } });
   view.addEventListener("focusout", function () { tip.hidden = true; });
-  function pickBio(i) { bioSel = i; var p = document.getElementById("bm-bio"); if (!p) return; p.innerHTML = bioPanel(i); view.querySelectorAll(".bm-tabs [data-bio]").forEach(function (b) { b.setAttribute("aria-selected", +b.dataset.bio === i); }); }
+  function pickBio(i, go) {
+    bioSel = i; var p = document.getElementById("bm-bio"); if (!p) return;
+    p.style.setProperty("--bc", B.lista[i].cor); p.innerHTML = bioPanel(i);
+    view.querySelectorAll(".bm-tabs [data-bio]").forEach(function (b) { var on = +b.dataset.bio === i; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+    if (go) { var ex = document.getElementById("bm-explore"); if (ex) ex.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }
+  function pickYr(k) { yrSel = k; pickBio(bioSel); var f = view.querySelector('#bm-bio .bm-years [data-yr="' + k + '"]'); if (f) f.focus({ preventScroll: true }); }
   view.addEventListener("click", function (ev) {
     var c = ev.target.closest("[data-copy]");
     if (c) { var u = c.getAttribute("data-copy"); var done = function () { c.textContent = "Link copiado"; setTimeout(function () { c.textContent = "Copiar link"; }, 2000); }; if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, done); else done(); return; }
-    var b = ev.target.closest("[data-bio]"); if (b) { tip.hidden = true; pickBio(+b.dataset.bio); }
+    var t = ev.target.closest("[data-tg]"); if (t) { var k = t.dataset.tg, vis = B.lista.filter(function (b) { return !brOff[b.k]; }).length; if (!brOff[k] && vis === 1) return; brOff[k] = !brOff[k]; tip.hidden = true; document.getElementById("bm-br").innerHTML = stack(); var nb = view.querySelector('[data-tg="' + k + '"]'); if (nb) nb.focus({ preventScroll: true }); return; }
+    var y = ev.target.closest("[data-yr]"); if (y) { tip.hidden = true; pickYr(+y.dataset.yr); return; }
+    var b = ev.target.closest("[data-bio]"); if (b) { tip.hidden = true; pickBio(+b.dataset.bio, !!b.dataset.go); }
   });
-  view.addEventListener("keydown", function (ev) { var b = ev.target.closest("[data-bio]"); if (b && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); pickBio(+b.dataset.bio); } });
+  view.addEventListener("keydown", function (ev) {
+    var tb = ev.target.closest(".bm-tabs [data-bio]");
+    if (tb && (ev.key === "ArrowRight" || ev.key === "ArrowLeft" || ev.key === "Home" || ev.key === "End")) {
+      ev.preventDefault(); var n = B.lista.length, i = +tb.dataset.bio;
+      i = ev.key === "Home" ? 0 : ev.key === "End" ? n - 1 : (i + (ev.key === "ArrowRight" ? 1 : n - 1)) % n;
+      pickBio(i); var nt = view.querySelector('.bm-tabs [data-bio="' + i + '"]'); if (nt) nt.focus(); return;
+    }
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest("[data-yr],[data-bio],[data-tg]") && ev.target.tagName !== "BUTTON") {
+      ev.preventDefault(); ev.target.closest("[data-yr],[data-bio],[data-tg]").click();
+    }
+  });
 })();
 }catch(_e){console.warn("ANAP:",_e&&_e.message)}
