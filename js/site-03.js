@@ -2915,7 +2915,7 @@ try{(function () {
       '<div class="bm-meter" aria-hidden="true"><span style="width:' + Math.max(1, pct) + '%"></span></div>' +
       '<p class="bm-mini">De 2019 a 2025: <b>' + nf(tot) + ' ha</b> desmatados. Pico em <b>' + B.anos[pico] + '</b>.</p></div>' +
       '<div class="bm-cols"><p class="sub" style="margin:0 0 .5rem">Área desmatada por ano no bioma (hectares). <b>Toque numa barra</b> para ver o ano.</p>' + cols(b.serie, B.anos.map(String), { label: "Desmatamento anual no bioma " + b.nome + ", 2019 a 2025", short: kha, h: 230, sel: k, yr: true }) +
-      '<div class="bm-years" role="group" aria-label="Escolher ano">' + B.anos.map(function (y, j) { return '<button type="button" data-yr="' + j + '" aria-pressed="' + (j === k) + '">' + y + '</button>'; }).join("") + '</div></div></div>' + share +
+      '<div class="bm-years" role="group" aria-label="Escolher ano">' + B.anos.map(function (y, j) { return '<button type="button" data-yr="' + j + '" aria-pressed="' + (j === k) + '">' + y + '</button>'; }).join("") + '</div><figure class="bm-ill"><img src="img/biomas/' + b.k + '.svg" width="400" height="220" alt="Ilustração: paisagem típica do bioma ' + e(b.nome) + '"><figcaption>Ilustração ANAP</figcaption></figure></div></div>' + share +
       table(["Ano", "Área desmatada (ha)"], B.anos.map(function (y, j) { return [String(y), nf(b.serie[j])]; }));
   }
   function vBiomas() {
@@ -2939,7 +2939,7 @@ try{(function () {
     var g = document.getElementById("bmh-grid"); if (!g) return;
     g.innerHTML = B.lista.map(function (b) {
       var mx = Math.max.apply(null, b.serie), pts = b.serie.map(function (v, k) { return (k * 100 / (b.serie.length - 1)).toFixed(1) + "," + (34 - v / mx * 30).toFixed(1); }).join(" ");
-      return '<a class="bmh-c" href="#/biomas/' + b.k + '" style="--bc:' + b.cor + '"><span class="bmh-n">' + e(b.nome) + '</span><b>' + nf(b.serie[b.serie.length - 1]) + ' ha</b><span class="bmh-l">desmatados em 2025</span><span class="bmh-v">' + (b.var > 0 ? "▲ " : "▼ ") + e(fp(b.var)) + ' vs 2024</span>' +
+      return '<a class="bmh-c" href="#/biomas/' + b.k + '" style="--bc:' + b.cor + '"><img class="bmh-ill" src="img/biomas/' + b.k + '.svg" width="400" height="220" alt="" loading="lazy"><span class="bmh-n">' + e(b.nome) + '</span><b>' + nf(b.serie[b.serie.length - 1]) + ' ha</b><span class="bmh-l">desmatados em 2025</span><span class="bmh-v">' + (b.var > 0 ? "▲ " : "▼ ") + e(fp(b.var)) + ' vs 2024</span>' +
         '<svg viewBox="0 -2 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,36 ' + pts + ' 100,36" class="ar"/><polyline points="' + pts + '" class="ln"/></svg><span class="bmh-t">' + e(b.territorio.toLocaleString("pt-BR")) + '% do território · série 2019–2025</span><span class="bmh-go">Explorar →</span></a>';
     }).join("");
   })();
