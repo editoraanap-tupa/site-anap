@@ -511,8 +511,113 @@ try{(function () {
    Para atualizar: edite portal_data.py (ou os arrays PN_ARTIGOS e PN_BIOMAS abaixo).
    Cada matéria é texto próprio da ANAP e precisa ter a fonte primária (veículo, data e link). */
 var PN_EDITORIAS = {"clima": {"nome": "Clima", "cor": "#b4572e", "desc": "Aquecimento global, eventos extremos, El Niño e as negociações do clima."}, "biomas": {"nome": "Florestas e biomas", "cor": "#17603f", "desc": "Desmatamento, queimadas e a situação da Amazônia, Cerrado, Caatinga, Mata Atlântica, Pantanal e Pampa."}, "bio": {"nome": "Biodiversidade", "cor": "#5b6b1f", "desc": "Fauna, flora, áreas protegidas e a ciência da conservação."}, "oceanos": {"nome": "Oceanos e água", "cor": "#1d5f8a", "desc": "Mar, rios, recursos hídricos e a exploração dos oceanos."}, "poluicao": {"nome": "Poluição", "cor": "#6b4c8a", "desc": "Plásticos, resíduos, contaminação do ar, da água e do solo."}, "politica": {"nome": "Política e economia", "cor": "#8a6a10", "desc": "Leis, acordos internacionais, financiamento e subsídios ambientais."}};
-var PN_FOTOS = {"piracema-2026-2027-fiscalizacao-nos-rios-da-regiao": {"src": "img/noticias/s.jpg", "leg": "Dourado (Salminus brasiliensis), um dos peixes que sobem os rios na piracema", "cred": "David Morimoto / Wikimedia Commons (CC BY-SA 2.0)"}, "poluicao-do-tiete-cai-e-agua-melhora-a-caminho-do-interior": {"src": "img/noticias/t.jpg", "leg": "Rio Tietê em Barra Bonita (SP), com a usina ao fundo", "cred": "José Reynaldo da Fonseca / Wikimedia Commons (CC BY 2.5)"}, "exposicao-revela-biodiversidade-do-pontal-do-paranapanema": {"src": "img/noticias/u.jpg", "leg": "Mico-leão-preto, espécie símbolo do Pontal do Paranapanema", "cred": "Alan Hill / Wikimedia Commons (CC BY-SA 2.0)"}, "escolas-do-interior-usam-ia-e-horta-para-cuidar-do-ambiente": {"src": "img/noticias/v.jpg", "leg": "Horta comunitária (imagem ilustrativa)", "cred": "Dornicke / Wikimedia Commons (CC BY-SA 4.0)"}, "cobranca-pela-agua-do-paranapanema-fica-para-2027": {"src": "img/noticias/w.jpg", "leg": "Rio Paranapanema entre Bernardino de Campos e Timburi (SP)", "cred": "José Reynaldo da Fonseca / Wikimedia Commons (CC BY-SA 3.0)"}, "amazonia-pior-novembro-de-queimadas-em-22-anos": {"src": "img/noticias/a.jpg", "leg": "Queimada em Rio Branco (AC), agosto de 2020", "cred": "Sérgio Vale/Amazônia Real / Wikimedia Commons (CC BY 2.0)"}, "planeta-passa-de-2-graus-pela-primeira-vez-em-um-mes": {"src": "img/noticias/b.jpg", "leg": "Termômetro de rua marca 39 °C durante onda de calor", "cred": "Radosław Drożdżewski / Wikimedia Commons (CC BY-SA 4.0)"}, "el-nino-mais-forte-desde-1950-deve-durar-ate-marco": {"src": "img/noticias/c.jpg", "leg": "Seca na Amazônia em outubro de 2023", "cred": "Judison Godinho de Sousa / Wikimedia Commons (CC BY 4.0)"}, "cop31-termina-sem-consenso-sobre-texto-final": {"src": "img/noticias/d.jpg", "leg": "Plenária da COP31, em Antalya (Turquia), novembro de 2026", "cred": "Press Information Department / Wikimedia Commons (Domínio público)"}, "2026-deve-empatar-com-2024-como-ano-mais-quente": {"src": "img/noticias/e.jpg", "leg": "Solo rachado pela seca", "cred": "CSIRO / Wikimedia Commons (CC BY 3.0)"}, "desmatamento-na-amazonia-e-no-cerrado-cai-ao-menor-nivel": {"src": "img/noticias/f.jpg", "leg": "Vista aérea da Floresta Amazônica", "cred": "lubasi / Wikimedia Commons (CC BY-SA 2.0)"}, "mapbiomas-desmatamento-no-brasil-fica-abaixo-de-1-milhao-de-hectares": {"src": "img/noticias/g.jpg", "leg": "Área desmatada e queimada na Amazônia, 2020", "cred": "Amazônia Real / Wikimedia Commons (CC BY 2.0)"}, "desmatamento-em-unidades-de-conservacao-cai-17-por-cento": {"src": "img/noticias/h.jpg", "leg": "Floresta Nacional do Tapajós (PA)", "cred": "Mariana Cenedesi / Wikimedia Commons (CC BY-SA 4.0)"}, "estudo-na-nature-liga-emissoes-da-amazonia-a-acao-humana": {"src": "img/noticias/i.jpg", "leg": "Torre ATTO, observatório de clima no meio da Floresta Amazônica", "cred": "MCTI / Wikimedia Commons (CC BY 2.0)"}, "fundo-florestas-tropicais-para-sempre-abaixo-da-meta": {"src": "img/noticias/j.jpg", "leg": "Rio cercado de floresta na Amazônia", "cred": "Neil Palmer/CIAT / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-aprova-roteiro-para-zerar-desmatamento-ate-2030": {"src": "img/noticias/k.jpg", "leg": "Fiscais do Ibama em operação contra garimpo ilegal na Terra Indígena Tenharim do Igarapé Preto (AM)", "cred": "Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "eua-arrendam-area-do-pacifico-para-mineracao-em-mar-profundo": {"src": "img/noticias/l.jpg", "leg": "Nódulos de manganês no fundo do Pacífico, a mais de 4 mil metros", "cred": "ROV Kiel 6000/GEOMAR / Wikimedia Commons (CC BY 4.0)"}, "tratado-global-contra-o-plastico-segue-sem-acordo": {"src": "img/noticias/m.jpg", "leg": "Lixo plástico em praia de Acra, Gana", "cred": "Muntaka Chasant / Wikimedia Commons (CC BY-SA 4.0)"}, "combustiveis-fosseis-ficam-com-70-por-cento-dos-subsidios": {"src": "img/noticias/n.jpg", "leg": "Plataforma de petróleo P-51 na Bacia de Campos", "cred": "Divulgação Petrobras/Agência Brasil / Wikimedia Commons (CC BY 3.0 BR)"}, "dezembro-deve-ter-calor-acima-da-media": {"src": "img/noticias/o.jpg", "leg": "Praia de Ipanema lotada em dia de calor, no Rio de Janeiro", "cred": "DiegoL569 / Wikimedia Commons (CC BY-SA 4.0)"}, "oncas-pintadas-do-pantanal-sao-mais-sociaveis": {"src": "img/noticias/p.jpg", "leg": "Onça-pintada no Parque Estadual Encontro das Águas, no Pantanal (MT)", "cred": "Thomas Fuhrmann / Wikimedia Commons (CC BY-SA 4.0)"}, "guterres-nao-se-pode-construir-a-paz-num-planeta-em-chamas": {"src": "img/noticias/q.jpg", "leg": "António Guterres na COP31, em Antalya", "cred": "Xuthoria / Wikimedia Commons (CC BY-SA 4.0)"}, "o-que-a-ciencia-mostrou-manguezais-sargaco-areas-protegidas": {"src": "img/noticias/r.jpg", "leg": "Ilhota de manguezal", "cred": "Armusaofficial / Wikimedia Commons (CC BY-SA 4.0)"}, "relatorio-do-artico-2026-acidificacao-e-recorde-de-verde": {"src": "img/noticias/x.jpg", "leg": "Gelo marinho no Ártico visto de avião durante levantamento da NASA", "cred": "NASA Goddard Space Flight Center / Wikimedia Commons (Domínio público)"}, "enfraquecimento-de-corrente-do-atlantico-nao-deve-esfriar-a-europa": {"src": "img/noticias/y.jpg", "leg": "Ondas do Oceano Atlântico Norte", "cred": "Gordon Hatton / Wikimedia Commons (CC BY-SA 2.0)"}, "recifes-mais-quentes-ajudam-corais-a-se-adaptar": {"src": "img/noticias/z.jpg", "leg": "Corais sob estresse de calor ficam coloridos antes de branquear", "cred": "Ryan Goehrung / Wikimedia Commons (CC BY-SA 4.0)"}, "governo-dobra-efetivo-contra-incendios-no-para": {"src": "img/noticias/za.jpg", "leg": "Brigadistas do Prevfogo/Ibama em combate a incêndio (imagem de arquivo)", "cred": "Augusto Dauster/Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-ganha-primeiro-mapa-dos-habitats-do-fundo-do-mar": {"src": "img/noticias/zb.jpg", "leg": "Peixes e corais no recife de Abrolhos (BA)", "cred": "Amgauna / Wikimedia Commons (CC BY-SA 4.0)"}, "conama-aprova-novas-regras-para-solo-nascentes-e-poluentes": {"src": "img/noticias/zc.jpg", "leg": "Nascente de água (imagem ilustrativa)", "cred": "Carlospeixottodf / Wikimedia Commons (CC BY-SA 4.0)"}, "mma-reconhece-onze-rppns-e-mosaico-dos-veadeiros": {"src": "img/noticias/zd.jpg", "leg": "Saltos do Rio Preto, na Chapada dos Veadeiros (GO)", "cred": "Marcelo Camargo/Agência Brasil / Wikimedia Commons (CC BY 3.0 BR)"}, "tupa-fica-entre-as-5-melhores-no-ranking-ambiental-paulista": {"src": "img/noticias/ze.jpg", "leg": "Vista de Tupã a partir do Edifício Cinquentenário", "cred": "CoelhoVoador.net / Wikimedia Commons (CC BY 3.0)"}, "manchas-de-oleo-atingem-praias-do-nordeste": {"src": "img/noticias/zf.jpg", "leg": "Voluntários retiram óleo de praia do Nordeste em 2019 (imagem de arquivo)", "cred": "Joyca Farias / Wikimedia Commons (CC BY 2.0)"}, "livro-vermelho-60-por-cento-da-flora-avaliada-ameacada": {"src": "img/noticias/zg.jpg", "leg": "Cacto Tacinga palmadora em flor na Caatinga da Paraíba", "cred": "Renalle Ruana Pessoa Ramos / Wikimedia Commons (CC BY-SA 3.0)"}, "brasil-tem-8-3-milhoes-de-hectares-em-recuperacao": {"src": "img/noticias/zh.jpg", "leg": "Produção de mudas de espécies nativas para restauração (imagem ilustrativa)", "cred": "Tatiana de Lima / Wikimedia Commons (CC BY-SA 4.0)"}, "vazamento-de-produto-toxico-em-lajinha-ameaca-bacia-do-rio-doce": {"src": "img/noticias/zi.jpg", "leg": "Rio Doce em Galileia (MG) (imagem de arquivo)", "cred": "Eurico Zimbres / Wikimedia Commons (CC BY-SA 3.0)"}};
+var PN_FOTOS = {"piracema-2026-2027-fiscalizacao-nos-rios-da-regiao": {"src": "img/noticias/s.jpg", "leg": "Dourado (Salminus brasiliensis), um dos peixes que sobem os rios na piracema", "cred": "David Morimoto / Wikimedia Commons (CC BY-SA 2.0)"}, "poluicao-do-tiete-cai-e-agua-melhora-a-caminho-do-interior": {"src": "img/noticias/t.jpg", "leg": "Rio Tietê em Barra Bonita (SP), com a usina ao fundo", "cred": "José Reynaldo da Fonseca / Wikimedia Commons (CC BY 2.5)"}, "exposicao-revela-biodiversidade-do-pontal-do-paranapanema": {"src": "img/noticias/u.jpg", "leg": "Mico-leão-preto, espécie símbolo do Pontal do Paranapanema", "cred": "Alan Hill / Wikimedia Commons (CC BY-SA 2.0)"}, "escolas-do-interior-usam-ia-e-horta-para-cuidar-do-ambiente": {"src": "img/noticias/v.jpg", "leg": "Horta comunitária (imagem ilustrativa)", "cred": "Dornicke / Wikimedia Commons (CC BY-SA 4.0)"}, "cobranca-pela-agua-do-paranapanema-fica-para-2027": {"src": "img/noticias/w.jpg", "leg": "Rio Paranapanema entre Bernardino de Campos e Timburi (SP)", "cred": "José Reynaldo da Fonseca / Wikimedia Commons (CC BY-SA 3.0)"}, "amazonia-pior-novembro-de-queimadas-em-22-anos": {"src": "img/noticias/a.jpg", "leg": "Queimada em Rio Branco (AC), agosto de 2020", "cred": "Sérgio Vale/Amazônia Real / Wikimedia Commons (CC BY 2.0)"}, "planeta-passa-de-2-graus-pela-primeira-vez-em-um-mes": {"src": "img/noticias/b.jpg", "leg": "Termômetro de rua marca 39 °C durante onda de calor", "cred": "Radosław Drożdżewski / Wikimedia Commons (CC BY-SA 4.0)"}, "el-nino-mais-forte-desde-1950-deve-durar-ate-marco": {"src": "img/noticias/c.jpg", "leg": "Seca na Amazônia em outubro de 2023", "cred": "Judison Godinho de Sousa / Wikimedia Commons (CC BY 4.0)"}, "cop31-termina-sem-consenso-sobre-texto-final": {"src": "img/noticias/d.jpg", "leg": "Plenária da COP31, em Antalya (Turquia), novembro de 2026", "cred": "Press Information Department / Wikimedia Commons (Domínio público)"}, "2026-deve-empatar-com-2024-como-ano-mais-quente": {"src": "img/noticias/e.jpg", "leg": "Solo rachado pela seca", "cred": "CSIRO / Wikimedia Commons (CC BY 3.0)"}, "desmatamento-na-amazonia-e-no-cerrado-cai-ao-menor-nivel": {"src": "img/noticias/f.jpg", "leg": "Vista aérea da Floresta Amazônica", "cred": "lubasi / Wikimedia Commons (CC BY-SA 2.0)"}, "mapbiomas-desmatamento-no-brasil-fica-abaixo-de-1-milhao-de-hectares": {"src": "img/noticias/g.jpg", "leg": "Área desmatada e queimada na Amazônia, 2020", "cred": "Amazônia Real / Wikimedia Commons (CC BY 2.0)"}, "desmatamento-em-unidades-de-conservacao-cai-17-por-cento": {"src": "img/noticias/h.jpg", "leg": "Floresta Nacional do Tapajós (PA)", "cred": "Mariana Cenedesi / Wikimedia Commons (CC BY-SA 4.0)"}, "estudo-na-nature-liga-emissoes-da-amazonia-a-acao-humana": {"src": "img/noticias/i.jpg", "leg": "Torre ATTO, observatório de clima no meio da Floresta Amazônica", "cred": "MCTI / Wikimedia Commons (CC BY 2.0)"}, "fundo-florestas-tropicais-para-sempre-abaixo-da-meta": {"src": "img/noticias/j.jpg", "leg": "Rio cercado de floresta na Amazônia", "cred": "Neil Palmer/CIAT / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-aprova-roteiro-para-zerar-desmatamento-ate-2030": {"src": "img/noticias/k.jpg", "leg": "Fiscais do Ibama em operação contra garimpo ilegal na Terra Indígena Tenharim do Igarapé Preto (AM)", "cred": "Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "eua-arrendam-area-do-pacifico-para-mineracao-em-mar-profundo": {"src": "img/noticias/l.jpg", "leg": "Nódulos de manganês no fundo do Pacífico, a mais de 4 mil metros", "cred": "ROV Kiel 6000/GEOMAR / Wikimedia Commons (CC BY 4.0)"}, "tratado-global-contra-o-plastico-segue-sem-acordo": {"src": "img/noticias/m.jpg", "leg": "Lixo plástico em praia de Acra, Gana", "cred": "Muntaka Chasant / Wikimedia Commons (CC BY-SA 4.0)"}, "combustiveis-fosseis-ficam-com-70-por-cento-dos-subsidios": {"src": "img/noticias/n.jpg", "leg": "Plataforma de petróleo P-51 na Bacia de Campos", "cred": "Divulgação Petrobras/Agência Brasil / Wikimedia Commons (CC BY 3.0 BR)"}, "dezembro-deve-ter-calor-acima-da-media": {"src": "img/noticias/o.jpg", "leg": "Praia de Ipanema lotada em dia de calor, no Rio de Janeiro", "cred": "DiegoL569 / Wikimedia Commons (CC BY-SA 4.0)"}, "oncas-pintadas-do-pantanal-sao-mais-sociaveis": {"src": "img/noticias/p.jpg", "leg": "Onça-pintada no Parque Estadual Encontro das Águas, no Pantanal (MT)", "cred": "Thomas Fuhrmann / Wikimedia Commons (CC BY-SA 4.0)"}, "guterres-nao-se-pode-construir-a-paz-num-planeta-em-chamas": {"src": "img/noticias/q.jpg", "leg": "António Guterres na COP31, em Antalya", "cred": "Xuthoria / Wikimedia Commons (CC BY-SA 4.0)"}, "o-que-a-ciencia-mostrou-manguezais-sargaco-areas-protegidas": {"src": "img/noticias/r.jpg", "leg": "Ilhota de manguezal", "cred": "Armusaofficial / Wikimedia Commons (CC BY-SA 4.0)"}, "relatorio-do-artico-2026-acidificacao-e-recorde-de-verde": {"src": "img/noticias/x.jpg", "leg": "Gelo marinho no Ártico visto de avião durante levantamento da NASA", "cred": "NASA Goddard Space Flight Center / Wikimedia Commons (Domínio público)"}, "enfraquecimento-de-corrente-do-atlantico-nao-deve-esfriar-a-europa": {"src": "img/noticias/y.jpg", "leg": "Ondas do Oceano Atlântico Norte", "cred": "Gordon Hatton / Wikimedia Commons (CC BY-SA 2.0)"}, "recifes-mais-quentes-ajudam-corais-a-se-adaptar": {"src": "img/noticias/z.jpg", "leg": "Corais sob estresse de calor ficam coloridos antes de branquear", "cred": "Ryan Goehrung / Wikimedia Commons (CC BY-SA 4.0)"}, "governo-dobra-efetivo-contra-incendios-no-para": {"src": "img/noticias/za.jpg", "leg": "Brigadistas do Prevfogo/Ibama em combate a incêndio (imagem de arquivo)", "cred": "Augusto Dauster/Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-ganha-primeiro-mapa-dos-habitats-do-fundo-do-mar": {"src": "img/noticias/zb.jpg", "leg": "Peixes e corais no recife de Abrolhos (BA)", "cred": "Amgauna / Wikimedia Commons (CC BY-SA 4.0)"}, "conama-aprova-novas-regras-para-solo-nascentes-e-poluentes": {"src": "img/noticias/zc.jpg", "leg": "Nascente de água (imagem ilustrativa)", "cred": "Carlospeixottodf / Wikimedia Commons (CC BY-SA 4.0)"}, "mma-reconhece-onze-rppns-e-mosaico-dos-veadeiros": {"src": "img/noticias/zd.jpg", "leg": "Saltos do Rio Preto, na Chapada dos Veadeiros (GO)", "cred": "Marcelo Camargo/Agência Brasil / Wikimedia Commons (CC BY 3.0 BR)"}, "tupa-fica-entre-as-5-melhores-no-ranking-ambiental-paulista": {"src": "img/noticias/ze.jpg", "leg": "Vista de Tupã a partir do Edifício Cinquentenário", "cred": "CoelhoVoador.net / Wikimedia Commons (CC BY 3.0)"}, "manchas-de-oleo-atingem-praias-do-nordeste": {"src": "img/noticias/zf.jpg", "leg": "Voluntários retiram óleo de praia do Nordeste em 2019 (imagem de arquivo)", "cred": "Joyca Farias / Wikimedia Commons (CC BY 2.0)"}, "livro-vermelho-60-por-cento-da-flora-avaliada-ameacada": {"src": "img/noticias/zg.jpg", "leg": "Cacto Tacinga palmadora em flor na Caatinga da Paraíba", "cred": "Renalle Ruana Pessoa Ramos / Wikimedia Commons (CC BY-SA 3.0)"}, "brasil-tem-8-3-milhoes-de-hectares-em-recuperacao": {"src": "img/noticias/zh.jpg", "leg": "Produção de mudas de espécies nativas para restauração (imagem ilustrativa)", "cred": "Tatiana de Lima / Wikimedia Commons (CC BY-SA 4.0)"}, "vazamento-de-produto-toxico-em-lajinha-ameaca-bacia-do-rio-doce": {"src": "img/noticias/zi.jpg", "leg": "Rio Doce em Galileia (MG) (imagem de arquivo)", "cred": "Eurico Zimbres / Wikimedia Commons (CC BY-SA 3.0)"}, "oleo-no-nordeste-sem-novas-manchas-amostras-em-analise": {"src": "img/noticias/zj.jpg", "leg": "Praia de Pitimbu (PB), município mais atingido pelas manchas de óleo (imagem de arquivo)", "cred": "Eduardo Ribeiro de Paiva / Wikimedia Commons (CC BY-SA 4.0)"}, "fundo-amazonia-aprova-66-milhoes-para-monitorar-florestas": {"src": "img/noticias/zk.jpg", "leg": "Vista aérea da Floresta Amazônica perto de Manaus (AM)", "cred": "Neil Palmer/CIAT / Wikimedia Commons (CC BY-SA 2.0)"}, "br-319-ganha-plano-de-muro-verde-com-bndes": {"src": "img/noticias/zl.jpg", "leg": "Trecho da BR-319 em meio à floresta, no Amazonas (imagem de arquivo)", "cred": "Ben Sutherland / Wikimedia Commons (CC BY 2.0)"}, "el-nino-recorde-ja-afeta-lavouras-e-criancas-na-africa-e-na-asia": {"src": "img/noticias/zm.jpg", "leg": "Família em lavoura de milho castigada pela seca na África (imagem ilustrativa)", "cred": "Hannahlongole / Wikimedia Commons (CC BY-SA 4.0)"}, "conferencia-da-onu-sobre-agua-termina-com-53-bilhoes": {"src": "img/noticias/zn.jpg", "leg": "Água de nascente corre por cano de bambu nas montanhas Uluguru, na Tanzânia", "cred": "Erasmus Kamugisha / Wikimedia Commons (CC BY-SA 4.0)"}, "sp-reune-29-bilhoes-em-plano-de-resiliencia-climatica": {"src": "img/noticias/zo.jpg", "leg": "Rio Tietê em Araçatuba (SP)", "cred": "Barão de Itararé / Wikimedia Commons (CC BY-SA 4.0)"}};
 var PN_ARTIGOS = [
+{
+"slug": "oleo-no-nordeste-sem-novas-manchas-amostras-em-analise",
+"ed": "oceanos",
+"regiao": "brasil",
+"data": "2026-12-19",
+"titulo": "Óleo no Nordeste: governo não registra novas manchas e envia amostras para análise",
+"linha": "Sobrevoo de 276 km no litoral da Paraíba não encontrou óleo. Nove municípios de três estados seguem com registros, e a origem do material ainda é desconhecida.",
+"num": "276 km",
+"numTxt": "de litoral paraibano sobrevoados sem sinal de novas manchas",
+"corpo": [
+"O governo federal não registrou novas ocorrências de óleo nas praias do Nordeste ao longo da sexta-feira (18), segundo o primeiro relatório diário do Grupo de Acompanhamento e Avaliação (GAA), formado por Ibama, Marinha e Agência Nacional do Petróleo (ANP). Até a manhã de sábado (19), continuavam os registros em nove municípios: seis na Paraíba, dois no Rio Grande do Norte e um em Pernambuco.",
+"Um sobrevoo percorreu 276 quilômetros do litoral paraibano, de sul a norte, sem encontrar manchas. A Marinha enviou o navio-patrulha Araguari para procurar vestígios no mar entre o sul de Pernambuco e o Rio Grande do Norte, também sem avistar óleo. Em terra, equipes acharam pequenas quantidades de resíduos em Pitimbu (PB). Segundo o Ministério do Meio Ambiente (MMA), não há registro de impacto sobre fauna, manguezais, recifes ou unidades de conservação.",
+[
+"h",
+"Origem ainda é investigada"
+],
+"Em Pitimbu, o município mais atingido, foram recolhidas cerca de cinco toneladas de resíduos entre 14 e 18 de dezembro, sendo três de óleo e duas de óleo misturado com areia. O material será levado a uma indústria cimenteira para destinação adequada. Em Goiana (PE), foram retirados 2,1 quilos. O volume total derramado continua desconhecido, e o grupo diz que, por ora, não é possível ligar as ocorrências a um grande derramamento ou a uma única fonte.",
+"Amostras foram enviadas ao Instituto de Estudos do Mar Almirante Paulo Moreira, da Marinha, em Arraial do Cabo (RJ), e também serão analisadas pelo Ibama, para identificar a composição química e ajudar a descobrir a origem. A ANP não encontrou registro de incidentes nas instalações de petróleo da região. O GAA manteve a avaliação de que não é preciso acionar o Plano Nacional de Contingência, decisão que pode ser revista.",
+"O ministro João Paulo Capobianco afirmou que, pelas informações disponíveis, o episódio tem dimensão muito menor que o de 2019, quando o óleo atingiu cerca de 130 municípios de 11 estados e foram recolhidas 5,4 mil toneladas de resíduos."
+],
+"entenda": [
+"Manchas de óleo podem vir de lavagem irregular de tanques, vazamentos de navios ou de instalações de petróleo; a análise química ajuda a apontar a origem.",
+"O Plano Nacional de Contingência organiza a resposta do país a grandes incidentes de poluição por óleo no mar.",
+"Quem encontrar resíduos não deve tocá-los: a orientação é fotografar de longe e avisar o Ibama pelo Sistema Nacional de Emergências Ambientais (Siema)."
+],
+"numeros": [
+[
+"9",
+"municípios com registros de óleo"
+],
+[
+"5 t",
+"de resíduos recolhidos em Pitimbu (PB)"
+],
+[
+"276 km",
+"de litoral sobrevoados"
+],
+[
+"130",
+"municípios atingidos em 2019, para comparação"
+]
+],
+"importa": "O litoral nordestino ainda guarda marcas do desastre de 2019, que afetou pesca, turismo e ecossistemas costeiros. Descobrir a origem do óleo é essencial para responsabilizar os culpados e evitar novos episódios.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "Governo Federal não registra novas ocorrências de óleo no litoral do Nordeste nas últimas 24 horas",
+"data": "2026-12-19",
+"link": "https://www.gov.br/mma/pt-br/noticias/governo-federal-nao-registra-novas-ocorrencias-de-oleo-no-litoral-do-nordeste-nas-ultimas-24-horas"
+},
+"dados": "Grupo de Acompanhamento e Avaliação (Ibama, Marinha e ANP) e Prefeitura de Pitimbu"
+},
+{
+"slug": "sp-reune-29-bilhoes-em-plano-de-resiliencia-climatica",
+"ed": "clima",
+"regiao": "interior",
+"data": "2026-12-18",
+"titulo": "São Paulo reúne R$ 29 bilhões em plano contra enchentes e eventos extremos até 2029",
+"linha": "Plano estadual tem 181 iniciativas. Diante do El Niño, operação de alerta substituiu a antiga Operação Chuvas e emite boletins diários aos municípios.",
+"num": "R$ 29 bi",
+"numTxt": "em investimentos previstos no plano de resiliência climática de SP até 2029",
+"corpo": [
+"O Governo de São Paulo reúne R$ 29 bilhões em investimentos até 2029 no Plano Estadual de Resiliência às Mudanças Climáticas (PEARC), segundo balanço divulgado pela Secretaria de Meio Ambiente, Infraestrutura e Logística (Semil) em 18 de dezembro. São 181 iniciativas, com foco na prevenção de alagamentos e enchentes e na resposta a eventos climáticos extremos.",
+"Em outubro, diante da previsão de agravamento das condições climáticas por causa do El Niño, o estado lançou a operação São Paulo Sempre Alerta – Operação El Niño 2026/2027, que substituiu a tradicional Operação Chuvas. A iniciativa criou um gabinete especial, níveis de alerta para os municípios e boletins diários sobre riscos de tempestades e ondas de calor.",
+[
+"h",
+"Rios, piscinões e esgoto"
+],
+"Uma das frentes é o programa IntegraTietê, na maior bacia hidrográfica paulista, que concentra cerca de 28 milhões de habitantes. Desde 2023, a agência SP Águas retirou 7,1 milhões de metros cúbicos de sedimentos dos rios Tietê e Pinheiros, com investimento de R$ 1,49 bilhão, para ampliar a capacidade de escoamento da água nas chuvas fortes.",
+"O saneamento também entra no plano: segundo o governo, a meta é antecipar para 2029 a universalização nos municípios atendidos pela Sabesp, com água potável para 99% da população e coleta e tratamento de esgoto para 90%. Monitoramento da Cetesb mostrou redução de 29,4% na carga de poluição levada pelo Tietê na Grande São Paulo entre 2024 e 2026."
+],
+"entenda": [
+"Resiliência climática é a capacidade de uma cidade ou região de se preparar para eventos extremos, resistir a eles e se recuperar rápido.",
+"Desassoreamento é a retirada de areia e terra acumuladas no fundo dos rios, que reduzem o espaço para a água passar.",
+"O El Niño tende a aumentar a irregularidade das chuvas e o calor no Sudeste, com risco de temporais concentrados."
+],
+"numeros": [
+[
+"181",
+"iniciativas no plano estadual"
+],
+[
+"R$ 29 bi",
+"até 2029"
+],
+[
+"7,1 mi m³",
+"de sedimentos retirados do Tietê e do Pinheiros"
+],
+[
+"−29,4%",
+"de poluição no Tietê na Grande SP (2024–2026)"
+]
+],
+"importa": "Temporais e ondas de calor já são frequentes no interior paulista. Os níveis de alerta e os boletins diários da operação El Niño chegam a todos os municípios, e acompanhar esses avisos ajuda a população e as prefeituras a se prepararem.",
+"fonte": {
+"veiculo": "Semil – Governo do Estado de São Paulo",
+"autor": "Redação",
+"titulo": "Estratégia de resiliência climática de SP reúne R$ 29 bi em investimentos até 2029",
+"data": "2026-12-18",
+"link": "https://semil.sp.gov.br/2026/12/estrategia-de-resiliencia-climatica-de-sp-reune-r-29-bilhoes-em-investimentos-ate-2029/"
+},
+"dados": "Semil, SP Águas, Sabesp e Cetesb"
+},
 {
 "slug": "manchas-de-oleo-atingem-praias-do-nordeste",
 "ed": "oceanos",
@@ -565,6 +670,163 @@ var PN_ARTIGOS = [
 "link": "https://www.gov.br/mma/pt-br/noticias/governo-federal-intensifica-monitoramento-de-manchas-de-oleo-no-nordeste-e-tera-reunioes-diarias-para-avaliar-resposta"
 },
 "dados": "MMA, Ibama, Marinha do Brasil, ANP e Prefeitura de Pitimbu"
+},
+{
+"slug": "fundo-amazonia-aprova-66-milhoes-para-monitorar-florestas",
+"ed": "biomas",
+"regiao": "brasil",
+"data": "2026-12-17",
+"titulo": "Fundo Amazônia aprova R$ 66 milhões para vizinhos monitorarem florestas com tecnologia do Inpe",
+"linha": "Sete países amazônicos vão usar sistemas como Prodes e Deter. Outra parte do dinheiro vai acelerar a análise do Cadastro Ambiental Rural no Brasil.",
+"num": "R$ 66 mi",
+"numTxt": "aprovados pelo Fundo Amazônia para dois novos projetos",
+"corpo": [
+"O Fundo Amazônia aprovou R$ 66 milhões para dois novos projetos, anunciados na quarta-feira (16), no Rio de Janeiro, durante a reunião anual com os países doadores. O fundo é gerido pelo Banco Nacional de Desenvolvimento Econômico e Social (BNDES) e coordenado pelo Ministério do Meio Ambiente e Mudança do Clima (MMA).",
+"O maior projeto, de R$ 53 milhões, será executado pela Organização do Tratado de Cooperação Amazônica (OTCA). Bolívia, Colômbia, Equador, Guiana, Peru, Suriname e Venezuela vão receber capacitação e ferramentas do Instituto Nacional de Pesquisas Espaciais (Inpe), como os sistemas Prodes e Deter, além de métodos de monitoramento do fogo e de inteligência artificial. Cada país terá uma unidade de observação florestal.",
+[
+"h",
+"Cadastro rural mais rápido"
+],
+"Os outros R$ 13 milhões vão para a Fundação Brasileira para o Desenvolvimento Sustentável (FBDS), em parceria com o Serviço Florestal Brasileiro. O projeto vai produzir e atualizar mapas de uso do solo, vegetação nativa, rios, relevo e áreas protegidas em 26 unidades da federação. Esses dados alimentam a análise automática do Cadastro Ambiental Rural (CAR) e ajudam a identificar Áreas de Preservação Permanente, Reservas Legais e passivos ambientais.",
+"Segundo o MMA, desde a retomada do fundo, em 2023, a média anual de aprovações quadruplicou e chegou a R$ 1,3 bilhão. No período, R$ 615 milhões foram para prevenção e combate a incêndios em 14 estados e R$ 433 milhões para regularização ambiental e fundiária. Na reunião, a Noruega informou o desembolso de US$ 60 milhões, e a Alemanha disse preparar nova contribuição.",
+"O encontro também homenageou o cacique Raoni Metuktire, liderança kayapó que morreu em 14 de dezembro, aos 94 anos."
+],
+"entenda": [
+"O Fundo Amazônia recebe doações internacionais para ações que reduzam o desmatamento; foi criado em 2008 e tem nove doadores.",
+"O Prodes mede o desmatamento anual por satélite, e o Deter emite alertas quase diários para orientar a fiscalização.",
+"O Cadastro Ambiental Rural é o registro obrigatório dos imóveis rurais, com a localização de áreas protegidas dentro de cada propriedade."
+],
+"numeros": [
+[
+"R$ 53 mi",
+"para monitoramento em 7 países"
+],
+[
+"R$ 13 mi",
+"para acelerar o CAR"
+],
+[
+"R$ 1,3 bi",
+"média anual aprovada desde 2023"
+],
+[
+"160+",
+"projetos aprovados em 18 anos"
+]
+],
+"importa": "O desmatamento não respeita fronteiras: monitorar a floresta nos países vizinhos com a mesma tecnologia ajuda a proteger toda a Amazônia. E um CAR analisado com rapidez é a base para cobrar a recuperação de nascentes e matas ciliares, inclusive no interior paulista.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "Fundo Amazônia aprova R$ 66 milhões para monitoramento florestal em sete países amazônicos e para agilizar o CAR no Brasil",
+"data": "2026-12-17",
+"link": "https://www.gov.br/mma/pt-br/noticias/fundo-amazonia-aprova-r-66-milhoes-para-monitoramento-florestal-em-sete-paises-amazonicos-e-para-agilizar-o-car-no-brasil"
+},
+"dados": "MMA e BNDES (Fundo Amazônia)"
+},
+{
+"slug": "br-319-ganha-plano-de-muro-verde-com-bndes",
+"ed": "biomas",
+"regiao": "brasil",
+"data": "2026-12-17",
+"titulo": "Governo e BNDES estudam “muro verde” de florestas para conter desmatamento na BR-319",
+"linha": "Acordo de até R$ 15 milhões vai estruturar até cinco projetos-piloto de uso sustentável em 2,4 milhões de hectares de florestas públicas entre Manaus e Porto Velho.",
+"num": "2,4 mi ha",
+"numTxt": "de florestas públicas no entorno da BR-319",
+"corpo": [
+"O Ministério do Meio Ambiente e Mudança do Clima (MMA) e o BNDES assinaram na quarta-feira (16) um acordo de cooperação para estudar e estruturar projetos de uso sustentável das florestas públicas ao longo da BR-319, rodovia de 885 quilômetros que liga Manaus (AM) a Porto Velho (RO).",
+"A ideia é avaliar a formação de um “muro verde” ao longo da estrada: ocupar as florestas públicas da região com atividades econômicas legais, como manejo de madeira e de produtos não madeireiros, pagamento por serviços ambientais e créditos de carbono, para dificultar a grilagem e o desmatamento. O entorno da rodovia tem cerca de 2,4 milhões de hectares de florestas públicas com potencial para concessões.",
+[
+"h",
+"Até cinco projetos-piloto"
+],
+"Os trabalhos devem durar até 36 meses e custar até R$ 15 milhões, pagos pelo fundo de estruturação de projetos do BNDES. Estão previstos diagnóstico, análise de viabilidade, até cinco projetos-piloto e, no fim, licitação. O processo inclui consulta livre, prévia e informada a povos indígenas e comunidades tradicionais, como determina a Convenção 169 da Organização Internacional do Trabalho.",
+"Na região, o banco já apoia três concessões de manejo florestal, nas Florestas Nacionais de Humaitá e de Balata-Tufari e na Gleba Castanho. Segundo o ministro João Paulo Capobianco, o objetivo é prevenir a grilagem, o desmatamento e a degradação que costumam acompanhar a abertura e a operação de rodovias na Amazônia."
+],
+"entenda": [
+"Estradas abertas na floresta costumam atrair grilagem e ocupação ilegal, por facilitarem o acesso a áreas antes isoladas.",
+"Concessão florestal é quando o governo autoriza uma empresa a explorar a floresta de forma manejada, sem derrubá-la, pagando por isso e seguindo regras ambientais.",
+"A BR-319 corta uma das áreas mais preservadas da Amazônia, e sua pavimentação é alvo de debate há anos."
+],
+"numeros": [
+[
+"885 km",
+"de extensão da BR-319"
+],
+[
+"R$ 15 mi",
+"valor máximo dos estudos"
+],
+[
+"36 meses",
+"prazo dos trabalhos"
+],
+[
+"5",
+"projetos-piloto previstos"
+]
+],
+"importa": "A BR-319 atravessa uma região de floresta ainda bem conservada. Planejar a ocupação legal da floresta antes que o desmatamento avance pode evitar a repetição do que aconteceu ao longo de outras rodovias da região.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "MMA e BNDES firmam acordo para estruturar projetos de uso sustentável das florestas públicas no entorno da BR-319",
+"data": "2026-12-17",
+"link": "https://www.gov.br/mma/pt-br/noticias/mma-e-bndes-firmam-acordo-para-estruturar-projetos-de-uso-sustentavel-das-florestas-publicas-no-entorno-da-br-319"
+},
+"dados": "MMA e BNDES"
+},
+{
+"slug": "el-nino-recorde-ja-afeta-lavouras-e-criancas-na-africa-e-na-asia",
+"ed": "clima",
+"regiao": "mundo",
+"data": "2026-12-17",
+"titulo": "El Niño recorde já atrasa plantios e ameaça crianças na África e na Ásia, alerta a ONU",
+"linha": "Agências da ONU relatam seca em Moçambique e no Timor-Leste e risco de enchentes no Burundi. Fenômeno deve durar até março de 2027.",
+"num": "2 milhões",
+"numTxt": "de crianças expostas aos riscos do El Niño no Burundi, segundo o Unicef",
+"corpo": [
+"O El Niño em curso, o mais intenso registrado desde 1950 segundo a Organização Meteorológica Mundial (OMM), já provoca efeitos em países da África e da Ásia, de acordo com relatos de agências da ONU publicados entre 14 e 17 de dezembro. A previsão é que o fenômeno persista pelo menos até março de 2027.",
+"Em Moçambique, agricultores do norte do país tiveram de adiar o plantio em dois meses porque a estação chuvosa, que costuma começar em outubro, atrasou. O Fundo Internacional de Desenvolvimento Agrícola (Ifad) distribui variedades de mandioca mais resistentes à seca e alertas meteorológicos por celular. No Timor-Leste, a FAO relata rios e poços secando: famílias caminham até 3 quilômetros para buscar água potável.",
+[
+"h",
+"Seca de um lado, chuva demais do outro"
+],
+"No Burundi, o efeito é o oposto: chuvas acima da média aumentam o risco de inundações e deslizamentos. O Unicef estima que mais de 2 milhões de crianças estejam expostas, num país que já enfrenta surto de cólera. Até 28 de novembro, eventos climáticos severos haviam afetado mais de 61 mil pessoas e deslocado mais de 9,2 mil.",
+"As agências defendem agir antes do pico da crise. No Timor-Leste, tanques de água instalados antes da seca de 2023–2024 reduziram as caminhadas diárias de 200 para 20 metros. No Laos, sementes de arroz tolerantes à seca aumentaram a produtividade em mais de 50%, segundo a FAO."
+],
+"entenda": [
+"El Niño é o aquecimento anormal das águas do Pacífico equatorial, que altera chuvas e temperaturas em boa parte do planeta.",
+"O mesmo fenômeno pode trazer seca a uma região e chuvas extremas a outra.",
+"No Brasil, o El Niño costuma deixar o Norte e o Nordeste mais secos e o Sul mais chuvoso, além de elevar as temperaturas em várias regiões."
+],
+"numeros": [
+[
+"2 meses",
+"de atraso no plantio no norte de Moçambique"
+],
+[
+"3 km",
+"caminhados por água no Timor-Leste"
+],
+[
+"61 mil",
+"pessoas afetadas no Burundi até 28/11"
+],
+[
+"mar/2027",
+"previsão de duração do fenômeno"
+]
+],
+"importa": "O mesmo El Niño já influencia o clima brasileiro, com calor acima da média e chuva irregular. Os exemplos de prevenção, como reservatórios e sementes resistentes, valem também para agricultores do interior de São Paulo.",
+"fonte": {
+"veiculo": "ONU News",
+"autor": "Redação",
+"titulo": "Pequenos agricultores, em Moçambique, já sentem efeitos de um forte El Niño",
+"data": "2026-12-17",
+"link": "https://news.un.org/pt/story/2026/12/1855196"
+},
+"dados": "OMM, Ifad, FAO e Unicef (ONU News, reportagens de 14, 15 e 17/12/2026)"
 },
 {
 "slug": "livro-vermelho-60-por-cento-da-flora-avaliada-ameacada",
@@ -718,6 +980,58 @@ var PN_ARTIGOS = [
 "link": "https://www.gov.br/mma/pt-br/noticias/brasil-tem-8-3-milhoes-de-hectares-em-processo-de-recuperacao-da-vegetacao-nativa"
 },
 "dados": "MMA/Planaveg, Sinaveg e TerraBrasilis (Inpe)"
+},
+{
+"slug": "conferencia-da-onu-sobre-agua-termina-com-53-bilhoes",
+"ed": "oceanos",
+"regiao": "mundo",
+"data": "2026-12-10",
+"titulo": "Conferência da ONU sobre água termina com US$ 53 bi; meta exige US$ 1 trilhão por ano",
+"linha": "Encontro em Abu Dhabi, o terceiro da história sobre o tema, discutiu quem paga a conta para levar água e saneamento a todos até 2030.",
+"num": "US$ 53 bi",
+"numTxt": "em financiamento anunciado na Conferência da ONU sobre Água",
+"corpo": [
+"A Conferência da ONU sobre Água terminou em 10 de dezembro, em Abu Dhabi, nos Emirados Árabes Unidos, com mais de US$ 53 bilhões em financiamento anunciado, além de novas parcerias e iniciativas. O encontro de três dias foi organizado pelos Emirados Árabes Unidos e pelo Senegal e foi apenas o terceiro da história dedicado ao tema.",
+"A pergunta que dominou os debates foi quem paga a conta. Segundo Álvaro Lario, presidente da ONU-Água e do Fundo Internacional de Desenvolvimento Agrícola, cumprir o Objetivo de Desenvolvimento Sustentável 6, que prevê água e saneamento para todos, exigirá cerca de US$ 1 trilhão por ano.",
+[
+"h",
+"Água não é infinita nem gratuita"
+],
+"Participantes argumentaram que o problema não é só a quantidade de dinheiro, mas o modo como a água é valorizada, tratada por muito tempo como um bem invisível, infinito e gratuito. Um representante do Banco Mundial lembrou que, quando os serviços não cobrem seus custos, eles se deterioram e os mais pobres pagam mais caro, comprando água de terceiros ou caminhando quilômetros para buscá-la.",
+"A ministra da Água da África do Sul, Pemmy Majodina, contou que sua aldeia natal ainda não tem água encanada. Em novembro, a Assembleia Geral da ONU aprovou a realização de conferências sobre água e saneamento a cada três anos, a partir de 2031."
+],
+"entenda": [
+"O ODS 6 é um dos 17 Objetivos de Desenvolvimento Sustentável da ONU e prevê acesso universal à água potável e ao saneamento até 2030.",
+"O encontro de Abu Dhabi foi apenas o terceiro da história da ONU dedicado exclusivamente à água.",
+"Mulheres e crianças são as mais afetadas pela falta de água, porque costumam ser as responsáveis por buscá-la."
+],
+"numeros": [
+[
+"US$ 53 bi",
+"anunciados no encontro"
+],
+[
+"US$ 1 tri",
+"por ano para cumprir o ODS 6"
+],
+[
+"3 dias",
+"de conferência"
+],
+[
+"2031",
+"próxima rodada trienal prevista"
+]
+],
+"importa": "No Brasil, milhões de pessoas ainda não têm coleta de esgoto, e o país enfrenta secas cada vez mais severas. O debate sobre financiamento e valor da água define como serão pagos os investimentos em saneamento também aqui.",
+"fonte": {
+"veiculo": "ONU News",
+"autor": "Redação",
+"titulo": "Conferência da ONU sobre água encerra com forte apelo à ação",
+"data": "2026-12-10",
+"link": "https://news.un.org/pt/story/2026/12/1855142"
+},
+"dados": "Conferência da ONU sobre Água 2026 (DESA/ONU-Água)"
 },
 {
 "slug": "brasil-ganha-primeiro-mapa-dos-habitats-do-fundo-do-mar",
@@ -1132,162 +1446,6 @@ var PN_ARTIGOS = [
 "dados": "Semil, Diretoria de Planejamento Ambiental, Programa Município VerdeAzul (ciclo 2025/2026)"
 },
 {
-"slug": "piracema-2026-2027-fiscalizacao-nos-rios-da-regiao",
-"ed": "bio",
-"regiao": "interior",
-"data": "2026-11-03",
-"titulo": "Piracema começa e Polícia Ambiental reforça fiscalização nos rios da região",
-"linha": "Até 28 de fevereiro de 2027, a pesca fica restrita na bacia do Rio Paraná para proteger a reprodução dos peixes. Peixarias precisam declarar o estoque.",
-"num": "4 meses",
-"numTxt": "de defeso da pesca na bacia do Rio Paraná",
-"corpo": [
-"A Polícia Militar Ambiental iniciou em 1º de novembro a Operação Piracema 2026/2027, que reforça a fiscalização da pesca nos rios do oeste paulista. O período de restrição vai até 28 de fevereiro de 2027 e segue as normas do Ibama para a bacia hidrográfica do Rio Paraná, da qual fazem parte rios da nossa região, como o Aguapeí, o Peixe e o Tietê.",
-"Na região de Tupã, o trabalho fica a cargo da 4ª Companhia de Polícia Militar Ambiental, que intensifica o patrulhamento por terra e pelos rios. As equipes fazem abordagens e vistorias para encontrar equipamentos e métodos de captura proibidos, além de transporte e venda irregulares de pescado.",
-[
-"h",
-"Comércio também é fiscalizado"
-],
-"A operação inclui vistorias em peixarias e outros estabelecimentos que vendem peixe. Os comerciantes tinham até dois dias úteis após o início da Piracema para declarar o estoque, e a fiscalização desses locais fica mais rigorosa depois desse prazo.",
-"Antes do defeso, a corporação realizou a Operação Pré-Piracema, com orientação a pescadores e atividades de educação ambiental."
-],
-"entenda": [
-"Piracema é a época em que muitos peixes sobem os rios para se reproduzir, geralmente com as chuvas de verão.",
-"Durante o defeso, a pesca é proibida ou limitada, conforme a espécie, o local e o tipo de equipamento.",
-"Quem tem peixe guardado para vender precisa declarar o estoque para comprovar que a captura foi feita antes do defeso."
-],
-"numeros": [
-[
-"1º/11/2026",
-"início da operação"
-],
-[
-"28/02/2027",
-"fim do defeso"
-],
-[
-"2 dias úteis",
-"prazo para declarar estoque"
-],
-[
-"4ª Cia.",
-"de Polícia Ambiental na região"
-]
-],
-"importa": "Respeitar a Piracema garante que os peixes consigam se reproduzir e que a pesca continue possível nos próximos anos. Os rios do oeste paulista sustentam a pesca amadora, o lazer e a renda de pescadores profissionais da região.",
-"fonte": {
-"veiculo": "TupãCity",
-"autor": "Redação",
-"titulo": "Polícia Ambiental intensifica fiscalização durante a Piracema 2026/2027 na região",
-"data": "2026-11-03",
-"link": "https://tupacity.com/noticia/24219/policia-ambiental-intensifica-fiscalizacao-durante-a-piracema-20262027-na-regiao"
-},
-"dados": "Polícia Militar Ambiental e normas do Ibama para a bacia do Rio Paraná"
-},
-{
-"slug": "poluicao-do-tiete-cai-e-agua-melhora-a-caminho-do-interior",
-"ed": "oceanos",
-"regiao": "interior",
-"data": "2026-09-17",
-"titulo": "Tietê chega ao interior com 29% menos poluição, aponta Cetesb",
-"linha": "Carga de matéria orgânica que sai da Grande São Paulo caiu de 218 para 154 toneladas por dia em dois anos. No Médio Tietê, todos os 19 pontos monitorados melhoraram.",
-"num": "−29,4%",
-"numTxt": "de matéria orgânica no Tietê na saída da Grande SP, entre 2024 e 2026",
-"corpo": [
-"O Rio Tietê está deixando a Região Metropolitana de São Paulo menos poluído e chegando assim ao interior. Segundo levantamento da Companhia Ambiental do Estado de São Paulo (Cetesb), divulgado em 17 de setembro de 2026, a carga média de matéria orgânica levada pelo rio caiu de 218 toneladas por dia, em 2024, para 154 toneladas por dia em 2026.",
-"A maior parte da queda aconteceu no último ano: de 210 toneladas diárias em 2025 para 154 em 2026, uma redução de 26,7%. O resultado ficou 19,8% abaixo da meta de 192 toneladas por dia do programa estadual IntegraTietê. A medição é feita na barragem da Pequena Central Hidrelétrica Edgard de Souza, em Santana de Parnaíba, ponto em que o rio deixa a área mais urbanizada do estado.",
-[
-"h",
-"Melhora em todo o Médio Tietê"
-],
-"No trecho de cerca de 300 quilômetros entre Santana de Parnaíba e a entrada do reservatório de Barra Bonita, em Botucatu, a concentração de matéria orgânica caiu cerca de 15% entre 2024 e 2026. A redução apareceu em todos os 19 pontos monitorados. As maiores quedas foram em Botucatu (37%), em um dos pontos de Tietê (31,3%) e em Pirapora do Bom Jesus (21,9%).",
-"Ao longo do rio, a Cetesb mantém 28 pontos de amostragem, das cabeceiras até a foz no Rio Paraná. Em 2026, 11 deles tiveram qualidade da água classificada como boa. O governo atribui o avanço à ampliação da coleta e do tratamento de esgoto e a obras de desassoreamento. Mesmo assim, o rio ainda recebe esgoto doméstico sem tratamento, que reduz o oxigênio disponível para a vida aquática."
-],
-"entenda": [
-"Matéria orgânica na água vem principalmente de esgoto. Ao se decompor, consome o oxigênio de que os peixes precisam.",
-"O Índice de Qualidade da Água (IQA) combina nove variáveis, como oxigênio dissolvido, turbidez, nitrogênio e fósforo. Quanto maior, melhor.",
-"O Médio Tietê é o trecho entre a Grande São Paulo e os reservatórios do interior, como Barra Bonita."
-],
-"numeros": [
-[
-"154 t/dia",
-"de matéria orgânica em 2026"
-],
-[
-"−26,7%",
-"em um ano"
-],
-[
-"19 de 19",
-"pontos do Médio Tietê com queda"
-],
-[
-"11",
-"pontos com água boa em 2026"
-]
-],
-"importa": "O Tietê atravessa o estado até o Rio Paraná e abastece reservatórios, irrigação, turismo e pesca no interior. Cada tonelada de esgoto a menos na saída da capital melhora a água que chega às cidades rio abaixo.",
-"fonte": {
-"veiculo": "Semil / Cetesb (Governo de SP)",
-"autor": "Secretaria de Meio Ambiente, Infraestrutura e Logística",
-"titulo": "Rio Tietê: carga de poluição/dia na Região Metropolitana de SP cai 29,4% em dois anos, aponta Cetesb",
-"data": "2026-09-17",
-"link": "https://semil.sp.gov.br/2026/09/rio-tiete-carga-de-poluicao-dia-na-regiao-metropolitana-de-sp-cai-294-em-dois-anos-aponta-cetesb/"
-},
-"dados": "Cetesb, monitoramento da qualidade das águas do Rio Tietê"
-},
-{
-"slug": "exposicao-revela-biodiversidade-do-pontal-do-paranapanema",
-"ed": "bio",
-"regiao": "interior",
-"data": "2026-12-04",
-"titulo": "Desenhos de estudantes e fotos de fauna levam mais de mil pessoas a exposição no Pontal",
-"linha": "Mostra do IPÊ em Teodoro Sampaio reuniu 86 desenhos de alunos de 12 escolas. O vencedor retrata uma onça-pintada cruzando a rodovia.",
-"num": "1.000+",
-"numTxt": "visitantes em quatro dias de exposição em Teodoro Sampaio",
-"corpo": [
-"A exposição \"I Biodiversidade Revelada: Arte que Inspira a Conservação\", promovida pelo Projeto Corredores de Vida, do IPÊ (Instituto de Pesquisas Ecológicas), recebeu mais de mil visitantes entre 24 e 27 de novembro, em Teodoro Sampaio, no Pontal do Paranapanema. A mostra reuniu desenhos de estudantes, fotografias da fauna e da flora regional e peças de artesanato.",
-"O concurso de desenho teve a participação de 12 escolas de Teodoro Sampaio, Mirante do Paranapanema e Rosana. Das 86 obras inscritas, 12 foram escolhidas para ilustrar o calendário ecológico 2027 do projeto.",
-[
-"h",
-"Uma onça na estrada"
-],
-"O desenho mais votado foi de um aluno do 9º ano de Teodoro Sampaio, que se inspirou numa cena real: uma onça-pintada atravessando a rodovia, vista a caminho do médico. O trabalho vai ilustrar o mês de janeiro do calendário. Na mesma escola, uma professora de Arte preparou cerca de 30 jovens a partir de um guia do IPÊ sobre a fauna e a flora da Mata Atlântica, e seis deles ficaram entre os vencedores.",
-"As fotografias expostas foram feitas por fotógrafos da região, entre eles um morador vizinho ao Parque Estadual Morro do Diabo que há cerca de 15 anos registra os animais que visitam sua propriedade."
-],
-"entenda": [
-"O Pontal do Paranapanema, no extremo oeste paulista, guarda alguns dos maiores remanescentes de Mata Atlântica do interior do estado.",
-"O Parque Estadual Morro do Diabo, em Teodoro Sampaio, é a principal área protegida da região.",
-"Corredores de vida são faixas de mata replantada que ligam fragmentos de floresta e permitem a passagem de animais."
-],
-"numeros": [
-[
-"86",
-"desenhos inscritos"
-],
-[
-"12",
-"escolas de 3 municípios"
-],
-[
-"12",
-"desenhos no calendário 2027"
-],
-[
-"4 dias",
-"de exposição"
-]
-],
-"importa": "Aproximar crianças e famílias da fauna local é uma das formas mais eficazes de proteger a Mata Atlântica do oeste paulista, onde ainda vivem espécies ameaçadas como a onça-pintada e o mico-leão-preto.",
-"fonte": {
-"veiculo": "IPÊ – Instituto de Pesquisas Ecológicas",
-"autor": "IPÊ",
-"titulo": "Fotografias e desenhos: diferentes olhares revelam a biodiversidade do Pontal do Paranapanema",
-"data": "2026-12-04",
-"link": "https://ipe.org.br/nao-categorizado/fotografias-e-desenhos-diferentes-olhares-revelam-a-biodiversidade-do-pontal-do-paranapanema/"
-},
-"dados": "IPÊ, Projeto Corredores de Vida"
-},
-{
 "slug": "escolas-do-interior-usam-ia-e-horta-para-cuidar-do-ambiente",
 "ed": "poluicao",
 "regiao": "interior",
@@ -1344,56 +1502,56 @@ var PN_ARTIGOS = [
 "dados": "Sesi Votorantim, Prefeitura de Presidente Prudente e Unesp"
 },
 {
-"slug": "cobranca-pela-agua-do-paranapanema-fica-para-2027",
-"ed": "politica",
+"slug": "exposicao-revela-biodiversidade-do-pontal-do-paranapanema",
+"ed": "bio",
 "regiao": "interior",
-"data": "2026-11-20",
-"titulo": "Cobrança pelo uso da água do Rio Paranapanema fica para 2027",
-"linha": "Comitê da bacia adiou para abril a análise das propostas de quem paga e quanto. Setor agropecuário quer ficar de fora.",
-"num": "abr/2027",
-"numTxt": "nova data para análise das propostas de cobrança",
+"data": "2026-12-04",
+"titulo": "Desenhos de estudantes e fotos de fauna levam mais de mil pessoas a exposição no Pontal",
+"linha": "Mostra do IPÊ em Teodoro Sampaio reuniu 86 desenhos de alunos de 12 escolas. O vencedor retrata uma onça-pintada cruzando a rodovia.",
+"num": "1.000+",
+"numTxt": "visitantes em quatro dias de exposição em Teodoro Sampaio",
 "corpo": [
-"A discussão sobre a cobrança pela captação de água no Rio Paranapanema, na divisa entre São Paulo e Paraná, foi adiada para abril de 2027. As propostas em análise no Comitê da Bacia definem quem pagaria, quanto cada setor seria cobrado e como o dinheiro arrecadado seria investido na própria bacia.",
-"A cobrança vale para o leito principal do rio, que é de domínio da União. Depois das câmaras técnicas, o tema ainda precisa passar pelo plenário do Comitê e pelo Conselho Nacional de Recursos Hídricos.",
+"A exposição \"I Biodiversidade Revelada: Arte que Inspira a Conservação\", promovida pelo Projeto Corredores de Vida, do IPÊ (Instituto de Pesquisas Ecológicas), recebeu mais de mil visitantes entre 24 e 27 de novembro, em Teodoro Sampaio, no Pontal do Paranapanema. A mostra reuniu desenhos de estudantes, fotografias da fauna e da flora regional e peças de artesanato.",
+"O concurso de desenho teve a participação de 12 escolas de Teodoro Sampaio, Mirante do Paranapanema e Rosana. Das 86 obras inscritas, 12 foram escolhidas para ilustrar o calendário ecológico 2027 do projeto.",
 [
 "h",
-"Divergência sobre a agropecuária"
+"Uma onça na estrada"
 ],
-"A Federação da Agricultura do Estado do Paraná (FAEP) defende que a cobrança não seja aplicada à agropecuária. A entidade argumenta que grande parte da água usada no campo vem da umidade do solo e que o produtor já enfrenta custos altos e eventos climáticos extremos.",
-"A cobrança pelo uso da água está prevista na Política Nacional de Recursos Hídricos, de 1997, e já é aplicada em outras bacias do país, como a do Paraíba do Sul e a dos rios Piracicaba, Capivari e Jundiaí."
+"O desenho mais votado foi de um aluno do 9º ano de Teodoro Sampaio, que se inspirou numa cena real: uma onça-pintada atravessando a rodovia, vista a caminho do médico. O trabalho vai ilustrar o mês de janeiro do calendário. Na mesma escola, uma professora de Arte preparou cerca de 30 jovens a partir de um guia do IPÊ sobre a fauna e a flora da Mata Atlântica, e seis deles ficaram entre os vencedores.",
+"As fotografias expostas foram feitas por fotógrafos da região, entre eles um morador vizinho ao Parque Estadual Morro do Diabo que há cerca de 15 anos registra os animais que visitam sua propriedade."
 ],
 "entenda": [
-"Comitês de bacia reúnem governo, usuários de água e sociedade civil para decidir sobre o uso dos rios.",
-"A cobrança não é um imposto: o valor arrecadado deve voltar para ações na própria bacia, como saneamento e recuperação de matas ciliares.",
-"Rios que passam por mais de um estado são de domínio da União e seguem regras da Agência Nacional de Águas (ANA)."
+"O Pontal do Paranapanema, no extremo oeste paulista, guarda alguns dos maiores remanescentes de Mata Atlântica do interior do estado.",
+"O Parque Estadual Morro do Diabo, em Teodoro Sampaio, é a principal área protegida da região.",
+"Corredores de vida são faixas de mata replantada que ligam fragmentos de floresta e permitem a passagem de animais."
 ],
 "numeros": [
 [
-"2",
-"estados na bacia: SP e PR"
+"86",
+"desenhos inscritos"
 ],
 [
-"abr/2027",
-"retomada da análise"
+"12",
+"escolas de 3 municípios"
 ],
 [
-"1997",
-"lei que criou a cobrança"
+"12",
+"desenhos no calendário 2027"
 ],
 [
-"União",
-"domínio do leito principal"
+"4 dias",
+"de exposição"
 ]
 ],
-"importa": "O Paranapanema forma a divisa sul do oeste paulista e abastece cidades, usinas e lavouras. A forma como a água será cobrada vai definir quanto dinheiro haverá para cuidar do rio e quem vai pagar a conta.",
+"importa": "Aproximar crianças e famílias da fauna local é uma das formas mais eficazes de proteger a Mata Atlântica do oeste paulista, onde ainda vivem espécies ameaçadas como a onça-pintada e o mico-leão-preto.",
 "fonte": {
-"veiculo": "Sou Agro (com informações do Sistema FAEP)",
-"autor": "Redação",
-"titulo": "Cobrança de uso da água no Rio Paranapanema é adiado",
-"data": "2026-11-20",
-"link": "https://souagro.net/noticia/2026/11/cobranca-de-uso-da-agua-no-rio-paranapanema-e-adiado/"
+"veiculo": "IPÊ – Instituto de Pesquisas Ecológicas",
+"autor": "IPÊ",
+"titulo": "Fotografias e desenhos: diferentes olhares revelam a biodiversidade do Pontal do Paranapanema",
+"data": "2026-12-04",
+"link": "https://ipe.org.br/nao-categorizado/fotografias-e-desenhos-diferentes-olhares-revelam-a-biodiversidade-do-pontal-do-paranapanema/"
 },
-"dados": "Comitê da Bacia Hidrográfica do Rio Paranapanema e Sistema FAEP"
+"dados": "IPÊ, Projeto Corredores de Vida"
 },
 {
 "slug": "amazonia-pior-novembro-de-queimadas-em-22-anos",
@@ -1452,69 +1610,6 @@ var PN_ARTIGOS = [
 "link": "https://reporterbrasil.org.br/2026/12/fogo-amazonia-pior-novembro-grilagem/"
 },
 "dados": "INPE (Programa Queimadas e TerraBrasilis) e Ministério Público Federal"
-},
-{
-"slug": "planeta-passa-de-2-graus-pela-primeira-vez-em-um-mes",
-"ed": "clima",
-"regiao": "mundo",
-"data": "2026-12-02",
-"destaque": 2,
-"titulo": "Planeta passa de 2 °C de aquecimento pela primeira vez em um mês inteiro",
-"linha": "Dados preliminares do Copernicus mostram que novembro de 2026 foi o mês mais anormalmente quente desde 1940. Cientistas dizem que o resultado dificilmente vai mudar.",
-"num": "2 °C",
-"numTxt": "acima do nível pré-industrial: a média global de novembro de 2026",
-"corpo": [
-"Pela primeira vez desde o início dos registros, a temperatura média do planeta em um mês inteiro chegou a 2 °C acima do nível pré-industrial e chegou a ultrapassá-lo levemente. O dado é do serviço europeu Copernicus de mudanças climáticas e se refere a novembro de 2026.",
-"Ainda se trata de um resultado preliminar e pode sofrer pequenos ajustes. Mas o climatologista Zeke Hausfather, da Berkeley Earth, considera improvável que a conclusão mude. Ele descreveu o mês como espantosamente quente.",
-[
-"h",
-"Um recorde por larga margem"
-],
-"Novembro de 2026 foi o mês mais fora do normal de toda a série iniciada em 1940, cerca de 0,27 °C acima do recordista anterior, dezembro de 2023. Em 15 dias do mês a temperatura global ficou em 2 °C ou mais, incluindo 12 dias seguidos no fim do mês. A Sibéria e grande parte do Canadá ficaram bem acima da média.",
-"Por trás do salto estão dois fatores somados: um El Niño muito forte, perto do recorde, e o aquecimento de longo prazo provocado pela queima de combustíveis fósseis. O primeiro mês acima de 1,5 °C foi registrado em 2015. Onze anos depois, o mundo encosta em 2 °C.",
-[
-"q",
-"Os extremos de hoje se tornam as temperaturas abaixo da média de amanhã.",
-"Kim Cobb, Instituto de Meio Ambiente e Sociedade da Universidade Brown (paráfrase)"
-],
-[
-"h",
-"Isso significa que o Acordo de Paris foi rompido?"
-],
-"Não exatamente. A meta do Acordo de Paris, de manter o aquecimento bem abaixo de 2 °C, se refere a médias de longo prazo, de cerca de 20 anos, e não a um mês isolado. Ainda assim, Hausfather estima que, sem cortes fortes nas emissões, o mundo deve passar de 2 °C de forma permanente por volta de meados da década de 2040."
-],
-"entenda": [
-"Nível pré-industrial é a temperatura média do planeta antes da industrialização, usada como referência (1850 a 1900).",
-"El Niño é o aquecimento anormal das águas do Pacífico, que eleva a temperatura global por alguns meses.",
-"Um mês acima de 2 °C é um alerta, não a quebra formal da meta de Paris, que olha para décadas."
-],
-"numeros": [
-[
-"0,27 °C",
-"acima do recorde anterior (dez./2023)"
-],
-[
-"15 dias",
-"em novembro com 2 °C ou mais"
-],
-[
-"12 dias",
-"seguidos acima de 2 °C"
-],
-[
-"2015",
-"primeiro mês acima de 1,5 °C"
-]
-],
-"importa": "Cada fração de grau a mais aumenta a frequência de ondas de calor, secas e chuvas extremas, inclusive no interior paulista. O dado reforça a urgência de cortar emissões e de preparar as cidades para o calor.",
-"fonte": {
-"veiculo": "CNN, via CTV News / CP24",
-"autor": "Andrew Freedman",
-"titulo": "The planet just exceeded an alarming milestone for the first time, new data shows",
-"data": "2026-12-02",
-"link": "https://cp24.com/news/world/2026/12/02/the-planet-just-exceeded-an-alarming-milestone-for-the-first-time-new-data-shows"
-},
-"dados": "Copernicus Climate Change Service (dados preliminares)"
 },
 {
 "slug": "el-nino-mais-forte-desde-1950-deve-durar-ate-marco",
@@ -1644,295 +1739,118 @@ var PN_ARTIGOS = [
 "dados": "Declaração oficial da UNFCCC"
 },
 {
-"slug": "2026-deve-empatar-com-2024-como-ano-mais-quente",
+"slug": "tratado-global-contra-o-plastico-segue-sem-acordo",
+"ed": "poluicao",
+"regiao": "mundo",
+"data": "2026-12-03",
+"titulo": "Tratado global contra o plástico segue sem acordo e só deve ser retomado em março",
+"linha": "Negociação está travada desde agosto de 2025. No Brasil, projeto de lei prevê substituir copos, canudos e talheres descartáveis.",
+"corpo": [
+"O tratado internacional para acabar com a poluição por plástico continua sem acordo mais de um ano depois do impasse de Genebra. A última rodada substantiva, chamada INC-5.2, terminou em 15 de agosto de 2025 sem consenso. A retomada formal está marcada para 14 a 23 de março de 2027, em Nairóbi, no Quênia.",
+"Os países continuam divididos em pontos centrais: medidas sobre a produção de plástico e sobre produtos, controle de substâncias químicas, financiamento, uniformidade das regras entre os países e a forma de tomada de decisão.",
+[
+"h",
+"O calendário até lá"
+],
+"Uma reunião organizacional, em fevereiro de 2026, elegeu a nova presidência do comitê, mas não retomou o texto. Os chefes de delegação se reúnem virtualmente em 9 e 10 de dezembro. Em janeiro de 2027, haverá consultas regionais em Nairóbi, de 25 a 27, seguidas de uma reunião presencial de 28 a 30.",
+"A presidência do comitê atualizou em 29 de novembro um documento de apoio às negociações. Ele é apenas uma referência informal e não foi negociado nem aprovado pelos países.",
+[
+"h",
+"E no Brasil?"
+],
+"Enquanto o tratado não sai, tramita no Congresso o projeto de lei 1.465/2026, que prevê a substituição progressiva de copos, canudos, pratos, talheres e bandejas de plástico descartável, além de materiais escolares de plástico, por alternativas renováveis ou reutilizáveis. Nas escolas, a troca seria de 25% em seis meses e chegaria a 100% em três anos. O projeto aguarda parecer na Comissão de Educação e ainda não cria obrigações."
+],
+"entenda": [
+"INC é o Comitê Intergovernamental de Negociação criado pela ONU em 2022 para redigir o tratado.",
+"O mandato prevê regras para todo o ciclo de vida do plástico, da produção ao descarte.",
+"Sem tratado, cada país define suas próprias regras, o que dificulta combater um problema que atravessa fronteiras e oceanos."
+],
+"numeros": [
+[
+"15/08/2025",
+"fim da última rodada, sem acordo"
+],
+[
+"14 a 23/03/2027",
+"próxima sessão formal"
+],
+[
+"100%",
+"meta de substituição nas escolas em 3 anos (PL 1.465/2026)"
+]
+],
+"importa": "O plástico descartável está nos rios, no solo e nos alimentos. Enquanto não há regra global, leis locais e mudanças de hábito, como evitar descartáveis, fazem diferença.",
+"fonte": {
+"veiculo": "DataPolicy Notícias",
+"autor": "Juca Guimarães",
+"titulo": "Tratado global contra plásticos segue sem acordo e prepara retomada em 2027",
+"data": "2026-12-03",
+"link": "https://noticias.datapolicy.co/meio-ambiente/tratado-global-contra-plasticos-segue-sem-acordo-e-prepara-retomada-em-2027"
+},
+"dados": "Presidência do INC (PNUMA) e Câmara dos Deputados"
+},
+{
+"slug": "planeta-passa-de-2-graus-pela-primeira-vez-em-um-mes",
 "ed": "clima",
 "regiao": "mundo",
-"data": "2026-11-03",
-"titulo": "2026 deve empatar com 2024 como o ano mais quente já registrado",
-"linha": "Análise de seis bases de dados globais aponta 67% de chance de recorde. Para 2027, a probabilidade sobe para 96%.",
-"num": "1,52 °C",
-"numTxt": "acima do pré-industrial: estimativa central para a média de 2026",
+"data": "2026-12-02",
+"destaque": 2,
+"titulo": "Planeta passa de 2 °C de aquecimento pela primeira vez em um mês inteiro",
+"linha": "Dados preliminares do Copernicus mostram que novembro de 2026 foi o mês mais anormalmente quente desde 1940. Cientistas dizem que o resultado dificilmente vai mudar.",
+"num": "2 °C",
+"numTxt": "acima do nível pré-industrial: a média global de novembro de 2026",
 "corpo": [
-"Uma análise trimestral publicada pela Carbon Brief, assinada pelo climatologista Zeke Hausfather, estima em cerca de 67% a chance de 2026 superar 2024 e se tornar o ano mais quente da história. A estimativa central para 2026 é de 1,52 °C acima do nível pré-industrial, o mesmo valor de 2024.",
-"O estudo combina seis grandes bases de temperatura global: NASA, NOAA, Met Office britânico, Berkeley Earth, Copernicus e a agência meteorológica japonesa. As chances de recorde variam de 18% a 97% conforme a base usada.",
+"Pela primeira vez desde o início dos registros, a temperatura média do planeta em um mês inteiro chegou a 2 °C acima do nível pré-industrial e chegou a ultrapassá-lo levemente. O dado é do serviço europeu Copernicus de mudanças climáticas e se refere a novembro de 2026.",
+"Ainda se trata de um resultado preliminar e pode sofrer pequenos ajustes. Mas o climatologista Zeke Hausfather, da Berkeley Earth, considera improvável que a conclusão mude. Ele descreveu o mês como espantosamente quente.",
 [
 "h",
-"Um ano de recordes parciais"
+"Um recorde por larga margem"
 ],
-"Agosto de 2026 foi o agosto mais quente já medido em todas as seis bases, cerca de 0,12 °C acima do recorde anterior. A Europa Ocidental teve o verão mais quente da sua história, e cerca de 22% da superfície da Terra registrou o trimestre julho-setembro mais quente já visto. Os Estados Unidos também tiveram o verão mais quente de sua série.",
-"No Ártico, o gelo marinho chegou ao mínimo de 4,6 milhões de km² em setembro, o 10º menor da série. Na Antártida, o máximo de inverno foi o terceiro menor.",
-[
-"h",
-"2027 pode ser ainda pior"
-],
-"Como a temperatura global responde ao El Niño com cerca de três meses de atraso, o maior efeito do fenômeno atual deve aparecer em 2027. A projeção é de cerca de 1,7 °C acima do pré-industrial, com 96% de chance de novo recorde.",
-"Outro sinal preocupante é o desequilíbrio energético da Terra, a diferença entre a energia solar que entra e a que sai do planeta. Segundo dados da NASA, ele mais que dobrou: passou de cerca de 0,5 watt por metro quadrado na década de 2000 para cerca de 1,25 W/m² no período 2016-2026."
-],
-"entenda": [
-"Desequilíbrio energético mede quanto calor extra o planeta está acumulando. Quanto maior, mais rápido o aquecimento.",
-"Diferentes agências calculam a temperatura global com métodos um pouco distintos, por isso os resultados variam.",
-"As atividades humanas respondem por praticamente todo o aquecimento de longo prazo."
-],
-"numeros": [
-[
-"67%",
-"chance de 2026 bater o recorde"
-],
-[
-"96%",
-"chance de recorde em 2027"
-],
-[
-"2,4×",
-"aumento do desequilíbrio energético"
-],
-[
-"22%",
-"da Terra teve o jul.-set. mais quente"
-]
-],
-"importa": "Anos seguidos de recorde significam mais risco de calor extremo, quebra de safra e falta de água. Para o Brasil, isso pesa diretamente na agricultura e na saúde pública.",
-"fonte": {
-"veiculo": "Carbon Brief",
-"autor": "Zeke Hausfather",
-"titulo": "State of the climate: 2026 likely to tie with 2024 as the warmest year on record",
-"data": "2026-11-03",
-"link": "https://www.carbonbrief.org/state-of-the-climate-2026-likely-to-tie-with-2024-as-the-warmest-year-on-record"
-},
-"dados": "NASA, NOAA, Met Office/UEA, Berkeley Earth, Copernicus e JMA"
-},
-{
-"slug": "desmatamento-na-amazonia-e-no-cerrado-cai-ao-menor-nivel",
-"ed": "biomas",
-"regiao": "brasil",
-"data": "2026-10-16",
-"destaque": 5,
-"titulo": "Desmatamento na Amazônia e no Cerrado cai ao menor nível já medido",
-"linha": "Prodes 2026 registra 3.335 km² na Amazônia, queda de 41,8%. No Cerrado, foram 5.516 km², recuo de 23,8%.",
-"num": "3.335 km²",
-"numTxt": "desmatados na Amazônia Legal entre agosto de 2025 e julho de 2026",
-"corpo": [
-"A Amazônia Legal perdeu 3.335 km² de floresta entre agosto de 2025 e julho de 2026, segundo a estimativa do Prodes divulgada pelo INPE em 16 de outubro. É a menor taxa desde o início do monitoramento por satélite, em 1988, e representa queda de 41,8% em relação aos 5.731 km² do período anterior. O menor valor até então era de 4.571 km², em 2012.",
-"No Cerrado, o desmatamento somou 5.516,69 km², recuo de 23,8% e também o menor da série, que começa em 2001. O recorde anterior de baixa era de 6.319 km², em 2019.",
-[
-"h",
-"Onde ainda se desmata"
-],
-"Na Amazônia, o Pará lidera com 1.130 km², seguido de Mato Grosso (849 km²) e Amazonas (525 km²). Os três tiveram quedas superiores a 45%. Roraima foi o único estado com leve alta (0,4%).",
-"No Cerrado, o desmatamento está concentrado no Matopiba, região formada por Maranhão, Tocantins, Piauí e Bahia, que respondeu por 74,3% do total. O Maranhão lidera, com 1.718,59 km², seguido do Tocantins, com 1.263,06 km². Note que o Cerrado, mesmo em queda, perde hoje mais vegetação que a Amazônia.",
-[
-"h",
-"O que explica a queda"
-],
-"O governo associa o resultado ao reforço da fiscalização. Entre 2023 e 2026, o Ibama aplicou R$ 11,8 bilhões em multas e embargou 18.630 km² de áreas desmatadas ilegalmente. O Fundo Amazônia soma 160 projetos e R$ 7,8 bilhões comprometidos.",
-"O número divulgado é uma estimativa feita com as imagens prioritárias. A taxa consolidada sai no semestre seguinte e costuma variar pouco."
-],
-"entenda": [
-"Prodes é o sistema oficial do INPE que mede o desmatamento anual por corte raso. O ano do Prodes vai de agosto a julho.",
-"Amazônia Legal é uma região administrativa que inclui nove estados e é maior que o bioma Amazônia.",
-"Matopiba é a fronteira agrícola que reúne MA, TO, PI e BA, hoje o principal foco de desmatamento do Cerrado."
-],
-"numeros": [
-[
-"−41,8%",
-"desmatamento na Amazônia"
-],
-[
-"−23,8%",
-"desmatamento no Cerrado"
-],
-[
-"74,3%",
-"do desmatamento do Cerrado no Matopiba"
-],
-[
-"R$ 11,8 bi",
-"em multas do Ibama (2023-2026)"
-]
-],
-"importa": "Menos desmatamento significa menos emissões, mais chuva regulada e mais água para o Centro-Sul, inclusive para a agricultura paulista, que depende dos rios voadores da Amazônia.",
-"fonte": {
-"veiculo": "INPE",
-"autor": "",
-"titulo": "Brasil alcança menores taxas de desmatamento da série histórica na Amazônia e no Cerrado",
-"data": "2026-10-16",
-"link": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/brasil-alcanca-menores-taxas-de-desmatamento-da-serie-historica-na-amazonia-e-no-cerrado"
-},
-"dados": "INPE, Prodes Amazônia e Prodes Cerrado"
-},
-{
-"slug": "mapbiomas-desmatamento-no-brasil-fica-abaixo-de-1-milhao-de-hectares",
-"ed": "biomas",
-"regiao": "brasil",
-"data": "2026-05-26",
-"titulo": "Desmatamento no Brasil fica abaixo de 1 milhão de hectares em 2025",
-"linha": "Relatório anual do MapBiomas mostra queda de 20,6% em todos os biomas. Cerrado concentra mais da metade da área perdida.",
-"num": "984.794 ha",
-"numTxt": "de vegetação nativa desmatados no Brasil em 2025",
-"corpo": [
-"O Brasil perdeu 984.794 hectares de vegetação nativa em 2025, segundo o Relatório Anual do Desmatamento (RAD) do MapBiomas. É a primeira vez desde o início do relatório, em 2019, que a área fica abaixo de 1 milhão de hectares, e a queda em relação a 2024 foi de 20,6%. O número de alertas validados caiu 24,2%, para 46.170.",
-"Todos os seis biomas tiveram redução. O Pantanal teve a maior queda proporcional (48,4%), seguido do Pampa (33,8%), da Caatinga (25,9%), da Amazônia (23,5%), do Cerrado (16,9%) e da Mata Atlântica (4,7%).",
-[
-"h",
-"O Cerrado continua no centro do problema"
-],
-"Mesmo com a redução, o Cerrado respondeu por 540.614 hectares, mais da metade de toda a área desmatada no país. Somados, Cerrado e Amazônia passam de 84% do total. Em média, o Brasil perdeu 2.698 hectares de vegetação por dia em 2025; só no Cerrado, foram 1.482 hectares diários.",
-"Os estados que mais desmataram foram Maranhão (154.294 ha), Piauí (150.001 ha), Bahia (110.616 ha), Tocantins (101.233 ha) e Mato Grosso (100.511 ha). Os quatro estados do Matopiba e Mato Grosso concentraram mais de 63% da área. Entre os municípios, Canto do Buriti, no Piauí, lidera a lista, com 20.877 hectares.",
-[
-"h",
-"Quase todo desmatamento tem indício de irregularidade"
-],
-"Apenas 4% dos alertas de 2025, que equivalem a 11% da área, não tinham nenhum indício de irregularidade. O relatório também mostra que cresce a resposta do poder público: a parcela da área desmatada que recebeu autorização ou ação de fiscalização passou de 5% em 2019 para 65% em 2025.",
-"Em unidades de conservação, o desmatamento caiu 21,4%, para 46.257 hectares. Em terras indígenas, recuou 22%, para 12.593 hectares."
-],
-"entenda": [
-"O MapBiomas é uma rede de universidades, ONGs e empresas de tecnologia que mapeia o uso da terra no Brasil com imagens de satélite.",
-"Cada alerta de desmatamento é conferido com imagens de alta resolução antes de entrar no relatório.",
-"O RAD cobre todos os biomas e todo tipo de vegetação nativa, inclusive formações que não são floresta."
-],
-"numeros": [
-[
-"−20,6%",
-"área desmatada em relação a 2024"
-],
-[
-"2.698 ha",
-"desmatados por dia"
-],
-[
-"55%",
-"dos municípios com ao menos um alerta"
-],
-[
-"4%",
-"dos alertas sem indício de irregularidade"
-]
-],
-"importa": "O relatório mostra que a pressão migrou para o Cerrado e a Caatinga, biomas que abastecem nascentes de grandes rios, inclusive do São Francisco e do Paraná. Proteger essas áreas é proteger a água.",
-"fonte": {
-"veiculo": "MapBiomas Alerta",
-"autor": "",
-"titulo": "RAD 2025: Relatório Anual do Desmatamento no Brasil (destaques)",
-"data": "2026-05-26",
-"link": "https://alerta.mapbiomas.org/wp-content/uploads/sites/17/2026/05/Factsheet-RAD-26052026-1.pdf"
-},
-"dados": "MapBiomas Alerta, RAD 2025"
-},
-{
-"slug": "desmatamento-em-unidades-de-conservacao-cai-17-por-cento",
-"ed": "biomas",
-"regiao": "brasil",
-"data": "2026-10-23",
-"titulo": "Desmatamento em áreas protegidas da Amazônia cai 17% e atinge o menor nível",
-"linha": "Unidades de conservação federais perderam 111 km² de floresta em 2026, segundo o ICMBio. No Cerrado, a queda foi de 8%.",
-"num": "−82%",
-"numTxt": "no desmatamento das unidades de conservação da Amazônia desde o pico de 2021",
-"corpo": [
-"O desmatamento dentro das unidades de conservação (UCs) da Amazônia Legal chegou ao menor nível da série histórica, iniciada em 2008. Segundo o Instituto Chico Mendes de Conservação da Biodiversidade (ICMBio), com dados de satélite do INPE, essas áreas perderam 111 km² de floresta em 2026, 17% a menos que os 134 km² de 2025.",
-"Na comparação com 2021, pico da série, quando foram derrubados 618 km², a redução chega a 82%. A Amazônia Legal tem 150 unidades de conservação, que somam 64 milhões de hectares.",
-[
-"h",
-"Onde a pressão continua"
-],
-"O desmatamento remanescente está concentrado em poucas áreas: as Florestas Nacionais de Altamira e do Jamanxim, no Pará, a Área de Proteção Ambiental do Tapajós, a Reserva Extrativista Chico Mendes, no Acre, e o Parque Nacional do Juruena, entre Mato Grosso e Amazonas.",
-"No Cerrado, o ritmo de queda é menor. O INPE identificou 47 km² desmatados em 29 unidades de conservação, 8% a menos que em 2025. O número corresponde a 0,9% de todo o desmatamento do bioma no ano.",
+"Novembro de 2026 foi o mês mais fora do normal de toda a série iniciada em 1940, cerca de 0,27 °C acima do recordista anterior, dezembro de 2023. Em 15 dias do mês a temperatura global ficou em 2 °C ou mais, incluindo 12 dias seguidos no fim do mês. A Sibéria e grande parte do Canadá ficaram bem acima da média.",
+"Por trás do salto estão dois fatores somados: um El Niño muito forte, perto do recorde, e o aquecimento de longo prazo provocado pela queima de combustíveis fósseis. O primeiro mês acima de 1,5 °C foi registrado em 2015. Onze anos depois, o mundo encosta em 2 °C.",
 [
 "q",
-"As unidades de conservação são um polo de proteção da vida e do patrimônio nacional para as próximas gerações.",
-"Mauro Pires, presidente do ICMBio (paráfrase)"
+"Os extremos de hoje se tornam as temperaturas abaixo da média de amanhã.",
+"Kim Cobb, Instituto de Meio Ambiente e Sociedade da Universidade Brown (paráfrase)"
 ],
-"O ICMBio atribui a queda às ações de fiscalização e proteção concentradas nas áreas mais pressionadas."
+[
+"h",
+"Isso significa que o Acordo de Paris foi rompido?"
+],
+"Não exatamente. A meta do Acordo de Paris, de manter o aquecimento bem abaixo de 2 °C, se refere a médias de longo prazo, de cerca de 20 anos, e não a um mês isolado. Ainda assim, Hausfather estima que, sem cortes fortes nas emissões, o mundo deve passar de 2 °C de forma permanente por volta de meados da década de 2040."
 ],
 "entenda": [
-"Unidades de conservação são áreas protegidas por lei, como parques nacionais, reservas extrativistas e florestas nacionais.",
-"O ICMBio é o órgão federal que administra as unidades de conservação federais.",
-"Algumas categorias, como as APAs, permitem uso humano e por isso sofrem mais pressão."
+"Nível pré-industrial é a temperatura média do planeta antes da industrialização, usada como referência (1850 a 1900).",
+"El Niño é o aquecimento anormal das águas do Pacífico, que eleva a temperatura global por alguns meses.",
+"Um mês acima de 2 °C é um alerta, não a quebra formal da meta de Paris, que olha para décadas."
 ],
 "numeros": [
 [
-"111 km²",
-"perdidos em UCs da Amazônia em 2026"
+"0,27 °C",
+"acima do recorde anterior (dez./2023)"
 ],
 [
-"150",
-"UCs na Amazônia Legal"
+"15 dias",
+"em novembro com 2 °C ou mais"
 ],
 [
-"64 mi ha",
-"de área protegida na região"
+"12 dias",
+"seguidos acima de 2 °C"
 ],
 [
-"−8%",
-"em UCs do Cerrado"
+"2015",
+"primeiro mês acima de 1,5 °C"
 ]
 ],
-"importa": "Áreas protegidas funcionam como barreira ao avanço do desmatamento e guardam nascentes e espécies ameaçadas. O resultado mostra que fiscalização contínua dá resultado.",
+"importa": "Cada fração de grau a mais aumenta a frequência de ondas de calor, secas e chuvas extremas, inclusive no interior paulista. O dado reforça a urgência de cortar emissões e de preparar as cidades para o calor.",
 "fonte": {
-"veiculo": "Agência Brasil",
-"autor": "Isabela Vieira",
-"titulo": "Desmatamento em áreas protegidas da Amazônia e do Cerrado tem queda",
-"data": "2026-10-23",
-"link": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-10/desmatamento-em-areas-protegidas-da-amazonia-e-do-cerrado-tem-queda"
+"veiculo": "CNN, via CTV News / CP24",
+"autor": "Andrew Freedman",
+"titulo": "The planet just exceeded an alarming milestone for the first time, new data shows",
+"data": "2026-12-02",
+"link": "https://cp24.com/news/world/2026/12/02/the-planet-just-exceeded-an-alarming-milestone-for-the-first-time-new-data-shows"
 },
-"dados": "ICMBio e INPE"
-},
-{
-"slug": "estudo-na-nature-liga-emissoes-da-amazonia-a-acao-humana",
-"ed": "clima",
-"regiao": "brasil",
-"data": "2026-10-22",
-"titulo": "Estudo na Nature liga emissões de carbono da Amazônia à ação humana amplificada pela seca",
-"linha": "Pesquisa liderada por Luciana Gatti, do INPE, analisou 15 anos de medições. Em anos de muito desmatamento ou fogo, a floresta emite até quatro vezes mais carbono.",
-"num": "1,8 bi t",
-"numTxt": "de carbono por ano emitidas pela Amazônia em anos quentes, secos e com muito fogo",
-"corpo": [
-"Um estudo publicado na revista científica Nature, liderado pela pesquisadora Luciana Gatti, do INPE, com outros 32 cientistas, concluiu que as emissões de carbono da Amazônia são causadas principalmente pela ação humana, e que as secas amplificam esse efeito. É o quarto artigo de Gatti na Nature.",
-"A equipe analisou 15 anos de medições de gás carbônico (CO₂) e monóxido de carbono (CO) feitas com aviões sobre a floresta e dividiu os anos de 2010 a 2024 em três grupos.",
-[
-"h",
-"Três tipos de ano"
-],
-"No primeiro grupo, de anos mais úmidos e com pouca atividade humana (2011 a 2014, 2017 e 2018), as emissões médias foram de 408 milhões de toneladas por ano. No segundo, de 2019 a 2022, o clima foi menos estressante, mas o desmatamento e a degradação aumentaram, e as emissões saltaram para 1,58 bilhão de toneladas por ano.",
-"No terceiro grupo, de anos quentes e secos com muita atividade humana (2010, 2015, 2016, 2023 e 2024), a média chegou a 1,8 bilhão de toneladas. Os autores observam que os grupos dois e três não diferem muito entre si: num, o motor é o desmatamento; no outro, a queima de biomassa.",
-[
-"h",
-"A floresta já está mais quente e seca"
-],
-"Os dados mostram que, em 46 anos, a chuva média anual na região caiu 8%, e a chuva máxima da estação seca, de agosto a novembro, caiu 20%. A temperatura média anual subiu 1,13 °C; na estação seca, o aumento foi de 1,81 °C.",
-"Para os pesquisadores, a seca sozinha não explica o aumento das emissões. O que pesa é a combinação de clima mais hostil com desmatamento e fogo. Por isso, reduzir drasticamente as queimadas é essencial para evitar que a floresta chegue a um ponto de não retorno."
-],
-"entenda": [
-"Ponto de não retorno é o limite a partir do qual partes da floresta deixariam de se regenerar e virariam vegetação mais seca e pobre.",
-"A Amazônia saudável absorve carbono. Quando é desmatada e queimada, passa a emiti-lo.",
-"Medições por avião permitem calcular o carbono que entra e sai de grandes áreas da floresta."
-],
-"numeros": [
-[
-"408 mi t",
-"por ano em anos úmidos e com pouca ação humana"
-],
-[
-"1,58 bi t",
-"por ano com mais desmatamento"
-],
-[
-"−20%",
-"na chuva máxima da estação seca"
-],
-[
-"+1,81 °C",
-"na estação seca em 46 anos"
-]
-],
-"importa": "O estudo mostra que o futuro da Amazônia depende de decisões humanas: combater o fogo e o desmatamento é a forma mais direta de impedir que a floresta vire fonte permanente de carbono.",
-"fonte": {
-"veiculo": "Agência Brasil",
-"autor": "Fabíola Sinimbú",
-"titulo": "Estudo aponta atividade humana nas emissões de carbono na Amazônia",
-"data": "2026-10-22",
-"link": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-10/estudo-aponta-atividade-humana-nas-emissoes-de-carbono-na-amazonia"
-},
-"dados": "Gatti et al., Nature (2026)"
+"dados": "Copernicus Climate Change Service (dados preliminares)"
 },
 {
 "slug": "fundo-florestas-tropicais-para-sempre-abaixo-da-meta",
@@ -2098,250 +2016,6 @@ var PN_ARTIGOS = [
 "dados": "The New York Times e Oceanographic"
 },
 {
-"slug": "tratado-global-contra-o-plastico-segue-sem-acordo",
-"ed": "poluicao",
-"regiao": "mundo",
-"data": "2026-12-03",
-"titulo": "Tratado global contra o plástico segue sem acordo e só deve ser retomado em março",
-"linha": "Negociação está travada desde agosto de 2025. No Brasil, projeto de lei prevê substituir copos, canudos e talheres descartáveis.",
-"corpo": [
-"O tratado internacional para acabar com a poluição por plástico continua sem acordo mais de um ano depois do impasse de Genebra. A última rodada substantiva, chamada INC-5.2, terminou em 15 de agosto de 2025 sem consenso. A retomada formal está marcada para 14 a 23 de março de 2027, em Nairóbi, no Quênia.",
-"Os países continuam divididos em pontos centrais: medidas sobre a produção de plástico e sobre produtos, controle de substâncias químicas, financiamento, uniformidade das regras entre os países e a forma de tomada de decisão.",
-[
-"h",
-"O calendário até lá"
-],
-"Uma reunião organizacional, em fevereiro de 2026, elegeu a nova presidência do comitê, mas não retomou o texto. Os chefes de delegação se reúnem virtualmente em 9 e 10 de dezembro. Em janeiro de 2027, haverá consultas regionais em Nairóbi, de 25 a 27, seguidas de uma reunião presencial de 28 a 30.",
-"A presidência do comitê atualizou em 29 de novembro um documento de apoio às negociações. Ele é apenas uma referência informal e não foi negociado nem aprovado pelos países.",
-[
-"h",
-"E no Brasil?"
-],
-"Enquanto o tratado não sai, tramita no Congresso o projeto de lei 1.465/2026, que prevê a substituição progressiva de copos, canudos, pratos, talheres e bandejas de plástico descartável, além de materiais escolares de plástico, por alternativas renováveis ou reutilizáveis. Nas escolas, a troca seria de 25% em seis meses e chegaria a 100% em três anos. O projeto aguarda parecer na Comissão de Educação e ainda não cria obrigações."
-],
-"entenda": [
-"INC é o Comitê Intergovernamental de Negociação criado pela ONU em 2022 para redigir o tratado.",
-"O mandato prevê regras para todo o ciclo de vida do plástico, da produção ao descarte.",
-"Sem tratado, cada país define suas próprias regras, o que dificulta combater um problema que atravessa fronteiras e oceanos."
-],
-"numeros": [
-[
-"15/08/2025",
-"fim da última rodada, sem acordo"
-],
-[
-"14 a 23/03/2027",
-"próxima sessão formal"
-],
-[
-"100%",
-"meta de substituição nas escolas em 3 anos (PL 1.465/2026)"
-]
-],
-"importa": "O plástico descartável está nos rios, no solo e nos alimentos. Enquanto não há regra global, leis locais e mudanças de hábito, como evitar descartáveis, fazem diferença.",
-"fonte": {
-"veiculo": "DataPolicy Notícias",
-"autor": "Juca Guimarães",
-"titulo": "Tratado global contra plásticos segue sem acordo e prepara retomada em 2027",
-"data": "2026-12-03",
-"link": "https://noticias.datapolicy.co/meio-ambiente/tratado-global-contra-plasticos-segue-sem-acordo-e-prepara-retomada-em-2027"
-},
-"dados": "Presidência do INC (PNUMA) e Câmara dos Deputados"
-},
-{
-"slug": "combustiveis-fosseis-ficam-com-70-por-cento-dos-subsidios",
-"ed": "politica",
-"regiao": "brasil",
-"data": "2026-11-05",
-"titulo": "Combustíveis fósseis ainda ficam com 70% dos subsídios federais à energia",
-"linha": "Estudo do Inesc mostra que, para cada R$ 1 destinado às renováveis, o país gastou R$ 2,35 com petróleo, gás e carvão em 2025.",
-"num": "R$ 54,1 bi",
-"numTxt": "em subsídios federais a petróleo, gás natural e carvão em 2025",
-"corpo": [
-"O Brasil destinou R$ 77,16 bilhões em subsídios federais ao setor de energia em 2025, segundo a 9ª edição do Monitoramento dos Subsídios Federais às Fontes de Energia, do Instituto de Estudos Socioeconômicos (Inesc). Desse total, R$ 54,12 bilhões, ou 70,14%, foram para petróleo, gás natural e carvão vegetal.",
-"As fontes renováveis receberam R$ 23,04 bilhões. Na prática, para cada R$ 1 de incentivo à energia limpa, o país destinou R$ 2,35 aos combustíveis fósseis.",
-[
-"h",
-"A tendência é de mudança lenta"
-],
-"Os subsídios às renováveis cresceram 20,89% em relação a 2024, enquanto os destinados aos fósseis caíram 1,27%. O total de subsídios subiu 4,44%, de R$ 73,88 bilhões para R$ 77,16 bilhões. A geração distribuída, como os painéis solares em telhados, respondeu por R$ 14,71 bilhões do apoio às renováveis.",
-"Em comunicado, o Ministério da Fazenda afirmou que o estudo se refere a um período anterior às medidas adotadas em 2026."
-],
-"entenda": [
-"Subsídio é qualquer benefício público a um setor: isenção de imposto, crédito barato ou pagamento direto.",
-"Geração distribuída é a energia produzida perto de onde é consumida, como em telhados de casas e empresas.",
-"Subsidiar fósseis barateia artificialmente a energia mais poluente e atrasa a transição."
-],
-"numeros": [
-[
-"R$ 77,2 bi",
-"em subsídios à energia em 2025"
-],
-[
-"70%",
-"para fontes fósseis"
-],
-[
-"R$ 2,35",
-"para fósseis a cada R$ 1 para renováveis"
-],
-[
-"+20,9%",
-"nos subsídios às renováveis"
-]
-],
-"importa": "Os subsídios saem do orçamento público. Redirecioná-los para energia limpa e eficiência pode baratear a conta de luz no longo prazo e reduzir emissões.",
-"fonte": {
-"veiculo": "Agência Brasil",
-"autor": "Fabíola Sinimbú",
-"titulo": "Renováveis ganham espaço, mas fósseis concentram 70% dos subsídios",
-"data": "2026-11-05",
-"link": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-11/renovaveis-ganham-espaco-mas-fosseis-concentram-70-dos-subsidios"
-},
-"dados": "Inesc, 9º Monitoramento dos Subsídios Federais às Fontes de Energia"
-},
-{
-"slug": "dezembro-deve-ter-calor-acima-da-media",
-"ed": "clima",
-"regiao": "brasil",
-"data": "2026-11-30",
-"titulo": "Dezembro deve ter calor acima da média em quase todo o país",
-"linha": "Previsão do Inmet indica até 2 °C a mais no Norte. No Sudeste, litoral paulista e sul de Minas devem passar de 1,5 °C acima do normal.",
-"num": "+2 °C",
-"numTxt": "acima da média: previsão de temperatura para toda a Região Norte em dezembro",
-"corpo": [
-"A previsão climática do Instituto Nacional de Meteorologia (Inmet) para dezembro de 2026 indica temperaturas acima da média em grande parte do Brasil. Na Região Norte, o calor pode ficar até 2 °C acima do normal em toda a região.",
-"No Sudeste, o aumento previsto varia de 0,6 °C a 1,5 °C, e pode passar de 1,5 °C no litoral paulista e no sul de Minas Gerais. Já no oeste e no sul do Paraná e no sul do Rio Grande do Sul, a previsão é de temperaturas mais de 1 °C abaixo da média.",
-[
-"h",
-"Chuva irregular"
-],
-"A chuva deve ficar acima da média no Sul e em áreas de São Paulo, Minas Gerais e Rio de Janeiro, e abaixo da média em partes do Norte e do Nordeste. O padrão é coerente com a influência do El Niño, que costuma secar o norte do país e molhar o sul.",
-[
-"h",
-"Como se proteger do calor"
-],
-"Em períodos de calor intenso, a orientação geral das autoridades de saúde é beber água com frequência, evitar exposição ao sol nos horários mais quentes e dar atenção especial a crianças, idosos e pessoas com doenças crônicas."
-],
-"entenda": [
-"Previsão climática indica tendências para o mês, não o tempo de cada dia.",
-"Acima da média significa mais quente que a média histórica de dezembro naquela região."
-],
-"numeros": [
-[
-"até +2 °C",
-"no Norte"
-],
-[
-"+0,6 a +1,5 °C",
-"no Sudeste"
-],
-[
-"> +1,5 °C",
-"litoral paulista e sul de MG"
-]
-],
-"importa": "No interior paulista, onde está a ANAP, a combinação de calor e chuva irregular afeta a agricultura, o abastecimento de água e a saúde.",
-"fonte": {
-"veiculo": "Agência Brasil",
-"autor": "",
-"titulo": "Dezembro terá chuvas e calor acima da média em grande parte do país",
-"data": "2026-11-30",
-"link": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-11/dezembro-tera-chuvas-e-calor-acima-da-media-em-grande-parte-do-pais"
-},
-"dados": "Inmet, previsão climática de dezembro"
-},
-{
-"slug": "oncas-pintadas-do-pantanal-sao-mais-sociaveis",
-"ed": "bio",
-"regiao": "brasil",
-"data": "2026-12-01",
-"titulo": "Onças-pintadas do Pantanal são mais sociáveis do que se imaginava",
-"linha": "Estudo com 459 animais identificados por fotos registrou brincadeiras, caçadas em dupla e limpeza mútua entre adultos.",
-"num": "459",
-"numTxt": "onças-pintadas identificadas pelo padrão de manchas no norte do Pantanal",
-"corpo": [
-"A onça-pintada costuma ser descrita como um animal solitário, que só tolera outros adultos para acasalar ou criar filhotes. Um novo estudo feito no norte do Pantanal mostra outra realidade: os animais frequentemente formam duplas e interagem de forma amistosa.",
-"Os pesquisadores identificaram 459 onças pelo padrão único de manchas da pelagem, a partir de fotos e vídeos feitos entre 2013 e 2025, a maioria pelo projeto Jaguar ID.",
-[
-"h",
-"O que as imagens mostraram"
-],
-"Das 167 interações registradas entre pares, quase metade foi entre dois machos, 31% entre macho e fêmea e 17% entre duas fêmeas. Cerca de um quarto das interações foi agressivo. Outros 36,5% foram neutros, com os animais descansando ou caçando na mesma área, e 39% foram sociais, com brincadeiras, limpeza mútua e caça conjunta.",
-"Duas irmãs de ninhadas diferentes foram vistas limpando uma à outra, e dois machos aparentados viajavam e patrulhavam juntos um território. Entre animais com parentesco conhecido, os machos tiveram mais interações positivas que as fêmeas.",
-[
-"h",
-"Por que isso acontece ali"
-],
-"A autora principal, Valeria Boron, do WWF-Reino Unido, suspeita que as fêmeas sejam mais defensivas para proteger os filhotes. Os pesquisadores acreditam que a grande oferta de presas no Pantanal ajuda os machos a se tolerarem.",
-"O biólogo Stijn Verschueren, da Universidade de Berna, que não participou do estudo, pondera que todas as observações foram feitas em margens de rios com densidade muito alta de onças e presas. Por isso, os resultados podem não valer para outras regiões."
-],
-"entenda": [
-"Cada onça tem um padrão de manchas único, como uma impressão digital, o que permite identificá-las por fotos.",
-"O Pantanal tem uma das maiores densidades de onças-pintadas do mundo.",
-"O turismo de observação de onças gera renda e ajuda a financiar a pesquisa e a conservação na região."
-],
-"numeros": [
-[
-"167",
-"interações entre pares analisadas"
-],
-[
-"39%",
-"foram sociais"
-],
-[
-"2013-2025",
-"período das imagens"
-]
-],
-"importa": "Conhecer o comportamento da onça ajuda a planejar corredores ecológicos e áreas protegidas. O Pantanal teve queda de 48% no desmatamento em 2025, uma boa notícia para a espécie.",
-"fonte": {
-"veiculo": "Mongabay Brasil",
-"autor": "Bobby Bascomb",
-"titulo": "Onças-pintadas do Pantanal são mais sociáveis do que se imaginava, revela estudo",
-"data": "2026-12-01",
-"link": "https://brasil.mongabay.com/short-article/2026/12/oncas-pintadas-do-pantanal-sao-mais-sociaveis-do-que-se-imaginava-revela-estudo/"
-},
-"dados": "Estudo publicado na ScienceDirect, com dados do projeto Jaguar ID"
-},
-{
-"slug": "guterres-nao-se-pode-construir-a-paz-num-planeta-em-chamas",
-"ed": "politica",
-"regiao": "mundo",
-"data": "2026-11-14",
-"titulo": "Guterres: “não se pode construir a paz num planeta em chamas”",
-"linha": "No último discurso climático como secretário-geral da ONU, ele pediu que o sucessor mantenha o clima no centro da organização.",
-"corpo": [
-"Em seu último pronunciamento sobre o clima como secretário-geral das Nações Unidas, durante a COP31, António Guterres pediu que seu sucessor mantenha a ação climática no centro da agenda da ONU. Guterres deixa o cargo no fim de dezembro de 2026.",
-"Ele afirmou que não se pode construir a paz num planeta em chamas. Segundo Guterres, a mudança do clima alimenta revolta e deslocamentos de pessoas, apaga ganhos de desenvolvimento, aumenta o endividamento dos países e acirra a disputa por terra e água.",
-[
-"h",
-"Informação climática em debate"
-],
-"Na mesma conferência, a Iniciativa Global para a Integridade da Informação sobre Mudança do Clima, copresidida por Brasil, ONU e Unesco, lançou um documento de prioridades sobre inteligência artificial e informação climática. A preocupação é com a desinformação sobre o clima nas redes."
-],
-"entenda": [
-"O secretário-geral da ONU é escolhido pela Assembleia Geral, por indicação do Conselho de Segurança.",
-"A desinformação climática atrasa decisões e enfraquece a confiança na ciência."
-],
-"numeros": [
-[
-"90+",
-"líderes passaram pela cúpula da COP31"
-]
-],
-"importa": "A fala liga clima e segurança: secas e enchentes já provocam migrações e conflitos. Informação confiável é parte da solução, e é por isso que a ANAP cita sempre a fonte primária.",
-"fonte": {
-"veiculo": "Outlook India",
-"autor": "Outlook News Desk",
-"titulo": "'You Cannot Build Peace On A Burning Planet,' Guterres Says In Final COP31 Address",
-"data": "2026-11-14",
-"link": "https://www.outlookindia.com/international/cop-31-guterres-warns-climate-crisis-threatens-global-peace"
-},
-"dados": ""
-},
-{
 "slug": "o-que-a-ciencia-mostrou-manguezais-sargaco-areas-protegidas",
 "ed": "bio",
 "regiao": "mundo",
@@ -2403,6 +2077,646 @@ var PN_ARTIGOS = [
 "link": "https://www.carbonbrief.org/cropped-2-december-2026-cop31-takeaways-brazils-deforestation-roadmap-us-deep-sea-mining-lease"
 },
 "dados": "PNAS, Environmental Research Letters, Science Advances, Nature-Based Solutions e Nature Ecology & Evolution"
+},
+{
+"slug": "oncas-pintadas-do-pantanal-sao-mais-sociaveis",
+"ed": "bio",
+"regiao": "brasil",
+"data": "2026-12-01",
+"titulo": "Onças-pintadas do Pantanal são mais sociáveis do que se imaginava",
+"linha": "Estudo com 459 animais identificados por fotos registrou brincadeiras, caçadas em dupla e limpeza mútua entre adultos.",
+"num": "459",
+"numTxt": "onças-pintadas identificadas pelo padrão de manchas no norte do Pantanal",
+"corpo": [
+"A onça-pintada costuma ser descrita como um animal solitário, que só tolera outros adultos para acasalar ou criar filhotes. Um novo estudo feito no norte do Pantanal mostra outra realidade: os animais frequentemente formam duplas e interagem de forma amistosa.",
+"Os pesquisadores identificaram 459 onças pelo padrão único de manchas da pelagem, a partir de fotos e vídeos feitos entre 2013 e 2025, a maioria pelo projeto Jaguar ID.",
+[
+"h",
+"O que as imagens mostraram"
+],
+"Das 167 interações registradas entre pares, quase metade foi entre dois machos, 31% entre macho e fêmea e 17% entre duas fêmeas. Cerca de um quarto das interações foi agressivo. Outros 36,5% foram neutros, com os animais descansando ou caçando na mesma área, e 39% foram sociais, com brincadeiras, limpeza mútua e caça conjunta.",
+"Duas irmãs de ninhadas diferentes foram vistas limpando uma à outra, e dois machos aparentados viajavam e patrulhavam juntos um território. Entre animais com parentesco conhecido, os machos tiveram mais interações positivas que as fêmeas.",
+[
+"h",
+"Por que isso acontece ali"
+],
+"A autora principal, Valeria Boron, do WWF-Reino Unido, suspeita que as fêmeas sejam mais defensivas para proteger os filhotes. Os pesquisadores acreditam que a grande oferta de presas no Pantanal ajuda os machos a se tolerarem.",
+"O biólogo Stijn Verschueren, da Universidade de Berna, que não participou do estudo, pondera que todas as observações foram feitas em margens de rios com densidade muito alta de onças e presas. Por isso, os resultados podem não valer para outras regiões."
+],
+"entenda": [
+"Cada onça tem um padrão de manchas único, como uma impressão digital, o que permite identificá-las por fotos.",
+"O Pantanal tem uma das maiores densidades de onças-pintadas do mundo.",
+"O turismo de observação de onças gera renda e ajuda a financiar a pesquisa e a conservação na região."
+],
+"numeros": [
+[
+"167",
+"interações entre pares analisadas"
+],
+[
+"39%",
+"foram sociais"
+],
+[
+"2013-2025",
+"período das imagens"
+]
+],
+"importa": "Conhecer o comportamento da onça ajuda a planejar corredores ecológicos e áreas protegidas. O Pantanal teve queda de 48% no desmatamento em 2025, uma boa notícia para a espécie.",
+"fonte": {
+"veiculo": "Mongabay Brasil",
+"autor": "Bobby Bascomb",
+"titulo": "Onças-pintadas do Pantanal são mais sociáveis do que se imaginava, revela estudo",
+"data": "2026-12-01",
+"link": "https://brasil.mongabay.com/short-article/2026/12/oncas-pintadas-do-pantanal-sao-mais-sociaveis-do-que-se-imaginava-revela-estudo/"
+},
+"dados": "Estudo publicado na ScienceDirect, com dados do projeto Jaguar ID"
+},
+{
+"slug": "dezembro-deve-ter-calor-acima-da-media",
+"ed": "clima",
+"regiao": "brasil",
+"data": "2026-11-30",
+"titulo": "Dezembro deve ter calor acima da média em quase todo o país",
+"linha": "Previsão do Inmet indica até 2 °C a mais no Norte. No Sudeste, litoral paulista e sul de Minas devem passar de 1,5 °C acima do normal.",
+"num": "+2 °C",
+"numTxt": "acima da média: previsão de temperatura para toda a Região Norte em dezembro",
+"corpo": [
+"A previsão climática do Instituto Nacional de Meteorologia (Inmet) para dezembro de 2026 indica temperaturas acima da média em grande parte do Brasil. Na Região Norte, o calor pode ficar até 2 °C acima do normal em toda a região.",
+"No Sudeste, o aumento previsto varia de 0,6 °C a 1,5 °C, e pode passar de 1,5 °C no litoral paulista e no sul de Minas Gerais. Já no oeste e no sul do Paraná e no sul do Rio Grande do Sul, a previsão é de temperaturas mais de 1 °C abaixo da média.",
+[
+"h",
+"Chuva irregular"
+],
+"A chuva deve ficar acima da média no Sul e em áreas de São Paulo, Minas Gerais e Rio de Janeiro, e abaixo da média em partes do Norte e do Nordeste. O padrão é coerente com a influência do El Niño, que costuma secar o norte do país e molhar o sul.",
+[
+"h",
+"Como se proteger do calor"
+],
+"Em períodos de calor intenso, a orientação geral das autoridades de saúde é beber água com frequência, evitar exposição ao sol nos horários mais quentes e dar atenção especial a crianças, idosos e pessoas com doenças crônicas."
+],
+"entenda": [
+"Previsão climática indica tendências para o mês, não o tempo de cada dia.",
+"Acima da média significa mais quente que a média histórica de dezembro naquela região."
+],
+"numeros": [
+[
+"até +2 °C",
+"no Norte"
+],
+[
+"+0,6 a +1,5 °C",
+"no Sudeste"
+],
+[
+"> +1,5 °C",
+"litoral paulista e sul de MG"
+]
+],
+"importa": "No interior paulista, onde está a ANAP, a combinação de calor e chuva irregular afeta a agricultura, o abastecimento de água e a saúde.",
+"fonte": {
+"veiculo": "Agência Brasil",
+"autor": "",
+"titulo": "Dezembro terá chuvas e calor acima da média em grande parte do país",
+"data": "2026-11-30",
+"link": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-11/dezembro-tera-chuvas-e-calor-acima-da-media-em-grande-parte-do-pais"
+},
+"dados": "Inmet, previsão climática de dezembro"
+},
+{
+"slug": "cobranca-pela-agua-do-paranapanema-fica-para-2027",
+"ed": "politica",
+"regiao": "interior",
+"data": "2026-11-20",
+"titulo": "Cobrança pelo uso da água do Rio Paranapanema fica para 2027",
+"linha": "Comitê da bacia adiou para abril a análise das propostas de quem paga e quanto. Setor agropecuário quer ficar de fora.",
+"num": "abr/2027",
+"numTxt": "nova data para análise das propostas de cobrança",
+"corpo": [
+"A discussão sobre a cobrança pela captação de água no Rio Paranapanema, na divisa entre São Paulo e Paraná, foi adiada para abril de 2027. As propostas em análise no Comitê da Bacia definem quem pagaria, quanto cada setor seria cobrado e como o dinheiro arrecadado seria investido na própria bacia.",
+"A cobrança vale para o leito principal do rio, que é de domínio da União. Depois das câmaras técnicas, o tema ainda precisa passar pelo plenário do Comitê e pelo Conselho Nacional de Recursos Hídricos.",
+[
+"h",
+"Divergência sobre a agropecuária"
+],
+"A Federação da Agricultura do Estado do Paraná (FAEP) defende que a cobrança não seja aplicada à agropecuária. A entidade argumenta que grande parte da água usada no campo vem da umidade do solo e que o produtor já enfrenta custos altos e eventos climáticos extremos.",
+"A cobrança pelo uso da água está prevista na Política Nacional de Recursos Hídricos, de 1997, e já é aplicada em outras bacias do país, como a do Paraíba do Sul e a dos rios Piracicaba, Capivari e Jundiaí."
+],
+"entenda": [
+"Comitês de bacia reúnem governo, usuários de água e sociedade civil para decidir sobre o uso dos rios.",
+"A cobrança não é um imposto: o valor arrecadado deve voltar para ações na própria bacia, como saneamento e recuperação de matas ciliares.",
+"Rios que passam por mais de um estado são de domínio da União e seguem regras da Agência Nacional de Águas (ANA)."
+],
+"numeros": [
+[
+"2",
+"estados na bacia: SP e PR"
+],
+[
+"abr/2027",
+"retomada da análise"
+],
+[
+"1997",
+"lei que criou a cobrança"
+],
+[
+"União",
+"domínio do leito principal"
+]
+],
+"importa": "O Paranapanema forma a divisa sul do oeste paulista e abastece cidades, usinas e lavouras. A forma como a água será cobrada vai definir quanto dinheiro haverá para cuidar do rio e quem vai pagar a conta.",
+"fonte": {
+"veiculo": "Sou Agro (com informações do Sistema FAEP)",
+"autor": "Redação",
+"titulo": "Cobrança de uso da água no Rio Paranapanema é adiado",
+"data": "2026-11-20",
+"link": "https://souagro.net/noticia/2026/11/cobranca-de-uso-da-agua-no-rio-paranapanema-e-adiado/"
+},
+"dados": "Comitê da Bacia Hidrográfica do Rio Paranapanema e Sistema FAEP"
+},
+{
+"slug": "guterres-nao-se-pode-construir-a-paz-num-planeta-em-chamas",
+"ed": "politica",
+"regiao": "mundo",
+"data": "2026-11-14",
+"titulo": "Guterres: “não se pode construir a paz num planeta em chamas”",
+"linha": "No último discurso climático como secretário-geral da ONU, ele pediu que o sucessor mantenha o clima no centro da organização.",
+"corpo": [
+"Em seu último pronunciamento sobre o clima como secretário-geral das Nações Unidas, durante a COP31, António Guterres pediu que seu sucessor mantenha a ação climática no centro da agenda da ONU. Guterres deixa o cargo no fim de dezembro de 2026.",
+"Ele afirmou que não se pode construir a paz num planeta em chamas. Segundo Guterres, a mudança do clima alimenta revolta e deslocamentos de pessoas, apaga ganhos de desenvolvimento, aumenta o endividamento dos países e acirra a disputa por terra e água.",
+[
+"h",
+"Informação climática em debate"
+],
+"Na mesma conferência, a Iniciativa Global para a Integridade da Informação sobre Mudança do Clima, copresidida por Brasil, ONU e Unesco, lançou um documento de prioridades sobre inteligência artificial e informação climática. A preocupação é com a desinformação sobre o clima nas redes."
+],
+"entenda": [
+"O secretário-geral da ONU é escolhido pela Assembleia Geral, por indicação do Conselho de Segurança.",
+"A desinformação climática atrasa decisões e enfraquece a confiança na ciência."
+],
+"numeros": [
+[
+"90+",
+"líderes passaram pela cúpula da COP31"
+]
+],
+"importa": "A fala liga clima e segurança: secas e enchentes já provocam migrações e conflitos. Informação confiável é parte da solução, e é por isso que a ANAP cita sempre a fonte primária.",
+"fonte": {
+"veiculo": "Outlook India",
+"autor": "Outlook News Desk",
+"titulo": "'You Cannot Build Peace On A Burning Planet,' Guterres Says In Final COP31 Address",
+"data": "2026-11-14",
+"link": "https://www.outlookindia.com/international/cop-31-guterres-warns-climate-crisis-threatens-global-peace"
+},
+"dados": ""
+},
+{
+"slug": "combustiveis-fosseis-ficam-com-70-por-cento-dos-subsidios",
+"ed": "politica",
+"regiao": "brasil",
+"data": "2026-11-05",
+"titulo": "Combustíveis fósseis ainda ficam com 70% dos subsídios federais à energia",
+"linha": "Estudo do Inesc mostra que, para cada R$ 1 destinado às renováveis, o país gastou R$ 2,35 com petróleo, gás e carvão em 2025.",
+"num": "R$ 54,1 bi",
+"numTxt": "em subsídios federais a petróleo, gás natural e carvão em 2025",
+"corpo": [
+"O Brasil destinou R$ 77,16 bilhões em subsídios federais ao setor de energia em 2025, segundo a 9ª edição do Monitoramento dos Subsídios Federais às Fontes de Energia, do Instituto de Estudos Socioeconômicos (Inesc). Desse total, R$ 54,12 bilhões, ou 70,14%, foram para petróleo, gás natural e carvão vegetal.",
+"As fontes renováveis receberam R$ 23,04 bilhões. Na prática, para cada R$ 1 de incentivo à energia limpa, o país destinou R$ 2,35 aos combustíveis fósseis.",
+[
+"h",
+"A tendência é de mudança lenta"
+],
+"Os subsídios às renováveis cresceram 20,89% em relação a 2024, enquanto os destinados aos fósseis caíram 1,27%. O total de subsídios subiu 4,44%, de R$ 73,88 bilhões para R$ 77,16 bilhões. A geração distribuída, como os painéis solares em telhados, respondeu por R$ 14,71 bilhões do apoio às renováveis.",
+"Em comunicado, o Ministério da Fazenda afirmou que o estudo se refere a um período anterior às medidas adotadas em 2026."
+],
+"entenda": [
+"Subsídio é qualquer benefício público a um setor: isenção de imposto, crédito barato ou pagamento direto.",
+"Geração distribuída é a energia produzida perto de onde é consumida, como em telhados de casas e empresas.",
+"Subsidiar fósseis barateia artificialmente a energia mais poluente e atrasa a transição."
+],
+"numeros": [
+[
+"R$ 77,2 bi",
+"em subsídios à energia em 2025"
+],
+[
+"70%",
+"para fontes fósseis"
+],
+[
+"R$ 2,35",
+"para fósseis a cada R$ 1 para renováveis"
+],
+[
+"+20,9%",
+"nos subsídios às renováveis"
+]
+],
+"importa": "Os subsídios saem do orçamento público. Redirecioná-los para energia limpa e eficiência pode baratear a conta de luz no longo prazo e reduzir emissões.",
+"fonte": {
+"veiculo": "Agência Brasil",
+"autor": "Fabíola Sinimbú",
+"titulo": "Renováveis ganham espaço, mas fósseis concentram 70% dos subsídios",
+"data": "2026-11-05",
+"link": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-11/renovaveis-ganham-espaco-mas-fosseis-concentram-70-dos-subsidios"
+},
+"dados": "Inesc, 9º Monitoramento dos Subsídios Federais às Fontes de Energia"
+},
+{
+"slug": "piracema-2026-2027-fiscalizacao-nos-rios-da-regiao",
+"ed": "bio",
+"regiao": "interior",
+"data": "2026-11-03",
+"titulo": "Piracema começa e Polícia Ambiental reforça fiscalização nos rios da região",
+"linha": "Até 28 de fevereiro de 2027, a pesca fica restrita na bacia do Rio Paraná para proteger a reprodução dos peixes. Peixarias precisam declarar o estoque.",
+"num": "4 meses",
+"numTxt": "de defeso da pesca na bacia do Rio Paraná",
+"corpo": [
+"A Polícia Militar Ambiental iniciou em 1º de novembro a Operação Piracema 2026/2027, que reforça a fiscalização da pesca nos rios do oeste paulista. O período de restrição vai até 28 de fevereiro de 2027 e segue as normas do Ibama para a bacia hidrográfica do Rio Paraná, da qual fazem parte rios da nossa região, como o Aguapeí, o Peixe e o Tietê.",
+"Na região de Tupã, o trabalho fica a cargo da 4ª Companhia de Polícia Militar Ambiental, que intensifica o patrulhamento por terra e pelos rios. As equipes fazem abordagens e vistorias para encontrar equipamentos e métodos de captura proibidos, além de transporte e venda irregulares de pescado.",
+[
+"h",
+"Comércio também é fiscalizado"
+],
+"A operação inclui vistorias em peixarias e outros estabelecimentos que vendem peixe. Os comerciantes tinham até dois dias úteis após o início da Piracema para declarar o estoque, e a fiscalização desses locais fica mais rigorosa depois desse prazo.",
+"Antes do defeso, a corporação realizou a Operação Pré-Piracema, com orientação a pescadores e atividades de educação ambiental."
+],
+"entenda": [
+"Piracema é a época em que muitos peixes sobem os rios para se reproduzir, geralmente com as chuvas de verão.",
+"Durante o defeso, a pesca é proibida ou limitada, conforme a espécie, o local e o tipo de equipamento.",
+"Quem tem peixe guardado para vender precisa declarar o estoque para comprovar que a captura foi feita antes do defeso."
+],
+"numeros": [
+[
+"1º/11/2026",
+"início da operação"
+],
+[
+"28/02/2027",
+"fim do defeso"
+],
+[
+"2 dias úteis",
+"prazo para declarar estoque"
+],
+[
+"4ª Cia.",
+"de Polícia Ambiental na região"
+]
+],
+"importa": "Respeitar a Piracema garante que os peixes consigam se reproduzir e que a pesca continue possível nos próximos anos. Os rios do oeste paulista sustentam a pesca amadora, o lazer e a renda de pescadores profissionais da região.",
+"fonte": {
+"veiculo": "TupãCity",
+"autor": "Redação",
+"titulo": "Polícia Ambiental intensifica fiscalização durante a Piracema 2026/2027 na região",
+"data": "2026-11-03",
+"link": "https://tupacity.com/noticia/24219/policia-ambiental-intensifica-fiscalizacao-durante-a-piracema-20262027-na-regiao"
+},
+"dados": "Polícia Militar Ambiental e normas do Ibama para a bacia do Rio Paraná"
+},
+{
+"slug": "2026-deve-empatar-com-2024-como-ano-mais-quente",
+"ed": "clima",
+"regiao": "mundo",
+"data": "2026-11-03",
+"titulo": "2026 deve empatar com 2024 como o ano mais quente já registrado",
+"linha": "Análise de seis bases de dados globais aponta 67% de chance de recorde. Para 2027, a probabilidade sobe para 96%.",
+"num": "1,52 °C",
+"numTxt": "acima do pré-industrial: estimativa central para a média de 2026",
+"corpo": [
+"Uma análise trimestral publicada pela Carbon Brief, assinada pelo climatologista Zeke Hausfather, estima em cerca de 67% a chance de 2026 superar 2024 e se tornar o ano mais quente da história. A estimativa central para 2026 é de 1,52 °C acima do nível pré-industrial, o mesmo valor de 2024.",
+"O estudo combina seis grandes bases de temperatura global: NASA, NOAA, Met Office britânico, Berkeley Earth, Copernicus e a agência meteorológica japonesa. As chances de recorde variam de 18% a 97% conforme a base usada.",
+[
+"h",
+"Um ano de recordes parciais"
+],
+"Agosto de 2026 foi o agosto mais quente já medido em todas as seis bases, cerca de 0,12 °C acima do recorde anterior. A Europa Ocidental teve o verão mais quente da sua história, e cerca de 22% da superfície da Terra registrou o trimestre julho-setembro mais quente já visto. Os Estados Unidos também tiveram o verão mais quente de sua série.",
+"No Ártico, o gelo marinho chegou ao mínimo de 4,6 milhões de km² em setembro, o 10º menor da série. Na Antártida, o máximo de inverno foi o terceiro menor.",
+[
+"h",
+"2027 pode ser ainda pior"
+],
+"Como a temperatura global responde ao El Niño com cerca de três meses de atraso, o maior efeito do fenômeno atual deve aparecer em 2027. A projeção é de cerca de 1,7 °C acima do pré-industrial, com 96% de chance de novo recorde.",
+"Outro sinal preocupante é o desequilíbrio energético da Terra, a diferença entre a energia solar que entra e a que sai do planeta. Segundo dados da NASA, ele mais que dobrou: passou de cerca de 0,5 watt por metro quadrado na década de 2000 para cerca de 1,25 W/m² no período 2016-2026."
+],
+"entenda": [
+"Desequilíbrio energético mede quanto calor extra o planeta está acumulando. Quanto maior, mais rápido o aquecimento.",
+"Diferentes agências calculam a temperatura global com métodos um pouco distintos, por isso os resultados variam.",
+"As atividades humanas respondem por praticamente todo o aquecimento de longo prazo."
+],
+"numeros": [
+[
+"67%",
+"chance de 2026 bater o recorde"
+],
+[
+"96%",
+"chance de recorde em 2027"
+],
+[
+"2,4×",
+"aumento do desequilíbrio energético"
+],
+[
+"22%",
+"da Terra teve o jul.-set. mais quente"
+]
+],
+"importa": "Anos seguidos de recorde significam mais risco de calor extremo, quebra de safra e falta de água. Para o Brasil, isso pesa diretamente na agricultura e na saúde pública.",
+"fonte": {
+"veiculo": "Carbon Brief",
+"autor": "Zeke Hausfather",
+"titulo": "State of the climate: 2026 likely to tie with 2024 as the warmest year on record",
+"data": "2026-11-03",
+"link": "https://www.carbonbrief.org/state-of-the-climate-2026-likely-to-tie-with-2024-as-the-warmest-year-on-record"
+},
+"dados": "NASA, NOAA, Met Office/UEA, Berkeley Earth, Copernicus e JMA"
+},
+{
+"slug": "desmatamento-em-unidades-de-conservacao-cai-17-por-cento",
+"ed": "biomas",
+"regiao": "brasil",
+"data": "2026-10-23",
+"titulo": "Desmatamento em áreas protegidas da Amazônia cai 17% e atinge o menor nível",
+"linha": "Unidades de conservação federais perderam 111 km² de floresta em 2026, segundo o ICMBio. No Cerrado, a queda foi de 8%.",
+"num": "−82%",
+"numTxt": "no desmatamento das unidades de conservação da Amazônia desde o pico de 2021",
+"corpo": [
+"O desmatamento dentro das unidades de conservação (UCs) da Amazônia Legal chegou ao menor nível da série histórica, iniciada em 2008. Segundo o Instituto Chico Mendes de Conservação da Biodiversidade (ICMBio), com dados de satélite do INPE, essas áreas perderam 111 km² de floresta em 2026, 17% a menos que os 134 km² de 2025.",
+"Na comparação com 2021, pico da série, quando foram derrubados 618 km², a redução chega a 82%. A Amazônia Legal tem 150 unidades de conservação, que somam 64 milhões de hectares.",
+[
+"h",
+"Onde a pressão continua"
+],
+"O desmatamento remanescente está concentrado em poucas áreas: as Florestas Nacionais de Altamira e do Jamanxim, no Pará, a Área de Proteção Ambiental do Tapajós, a Reserva Extrativista Chico Mendes, no Acre, e o Parque Nacional do Juruena, entre Mato Grosso e Amazonas.",
+"No Cerrado, o ritmo de queda é menor. O INPE identificou 47 km² desmatados em 29 unidades de conservação, 8% a menos que em 2025. O número corresponde a 0,9% de todo o desmatamento do bioma no ano.",
+[
+"q",
+"As unidades de conservação são um polo de proteção da vida e do patrimônio nacional para as próximas gerações.",
+"Mauro Pires, presidente do ICMBio (paráfrase)"
+],
+"O ICMBio atribui a queda às ações de fiscalização e proteção concentradas nas áreas mais pressionadas."
+],
+"entenda": [
+"Unidades de conservação são áreas protegidas por lei, como parques nacionais, reservas extrativistas e florestas nacionais.",
+"O ICMBio é o órgão federal que administra as unidades de conservação federais.",
+"Algumas categorias, como as APAs, permitem uso humano e por isso sofrem mais pressão."
+],
+"numeros": [
+[
+"111 km²",
+"perdidos em UCs da Amazônia em 2026"
+],
+[
+"150",
+"UCs na Amazônia Legal"
+],
+[
+"64 mi ha",
+"de área protegida na região"
+],
+[
+"−8%",
+"em UCs do Cerrado"
+]
+],
+"importa": "Áreas protegidas funcionam como barreira ao avanço do desmatamento e guardam nascentes e espécies ameaçadas. O resultado mostra que fiscalização contínua dá resultado.",
+"fonte": {
+"veiculo": "Agência Brasil",
+"autor": "Isabela Vieira",
+"titulo": "Desmatamento em áreas protegidas da Amazônia e do Cerrado tem queda",
+"data": "2026-10-23",
+"link": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-10/desmatamento-em-areas-protegidas-da-amazonia-e-do-cerrado-tem-queda"
+},
+"dados": "ICMBio e INPE"
+},
+{
+"slug": "estudo-na-nature-liga-emissoes-da-amazonia-a-acao-humana",
+"ed": "clima",
+"regiao": "brasil",
+"data": "2026-10-22",
+"titulo": "Estudo na Nature liga emissões de carbono da Amazônia à ação humana amplificada pela seca",
+"linha": "Pesquisa liderada por Luciana Gatti, do INPE, analisou 15 anos de medições. Em anos de muito desmatamento ou fogo, a floresta emite até quatro vezes mais carbono.",
+"num": "1,8 bi t",
+"numTxt": "de carbono por ano emitidas pela Amazônia em anos quentes, secos e com muito fogo",
+"corpo": [
+"Um estudo publicado na revista científica Nature, liderado pela pesquisadora Luciana Gatti, do INPE, com outros 32 cientistas, concluiu que as emissões de carbono da Amazônia são causadas principalmente pela ação humana, e que as secas amplificam esse efeito. É o quarto artigo de Gatti na Nature.",
+"A equipe analisou 15 anos de medições de gás carbônico (CO₂) e monóxido de carbono (CO) feitas com aviões sobre a floresta e dividiu os anos de 2010 a 2024 em três grupos.",
+[
+"h",
+"Três tipos de ano"
+],
+"No primeiro grupo, de anos mais úmidos e com pouca atividade humana (2011 a 2014, 2017 e 2018), as emissões médias foram de 408 milhões de toneladas por ano. No segundo, de 2019 a 2022, o clima foi menos estressante, mas o desmatamento e a degradação aumentaram, e as emissões saltaram para 1,58 bilhão de toneladas por ano.",
+"No terceiro grupo, de anos quentes e secos com muita atividade humana (2010, 2015, 2016, 2023 e 2024), a média chegou a 1,8 bilhão de toneladas. Os autores observam que os grupos dois e três não diferem muito entre si: num, o motor é o desmatamento; no outro, a queima de biomassa.",
+[
+"h",
+"A floresta já está mais quente e seca"
+],
+"Os dados mostram que, em 46 anos, a chuva média anual na região caiu 8%, e a chuva máxima da estação seca, de agosto a novembro, caiu 20%. A temperatura média anual subiu 1,13 °C; na estação seca, o aumento foi de 1,81 °C.",
+"Para os pesquisadores, a seca sozinha não explica o aumento das emissões. O que pesa é a combinação de clima mais hostil com desmatamento e fogo. Por isso, reduzir drasticamente as queimadas é essencial para evitar que a floresta chegue a um ponto de não retorno."
+],
+"entenda": [
+"Ponto de não retorno é o limite a partir do qual partes da floresta deixariam de se regenerar e virariam vegetação mais seca e pobre.",
+"A Amazônia saudável absorve carbono. Quando é desmatada e queimada, passa a emiti-lo.",
+"Medições por avião permitem calcular o carbono que entra e sai de grandes áreas da floresta."
+],
+"numeros": [
+[
+"408 mi t",
+"por ano em anos úmidos e com pouca ação humana"
+],
+[
+"1,58 bi t",
+"por ano com mais desmatamento"
+],
+[
+"−20%",
+"na chuva máxima da estação seca"
+],
+[
+"+1,81 °C",
+"na estação seca em 46 anos"
+]
+],
+"importa": "O estudo mostra que o futuro da Amazônia depende de decisões humanas: combater o fogo e o desmatamento é a forma mais direta de impedir que a floresta vire fonte permanente de carbono.",
+"fonte": {
+"veiculo": "Agência Brasil",
+"autor": "Fabíola Sinimbú",
+"titulo": "Estudo aponta atividade humana nas emissões de carbono na Amazônia",
+"data": "2026-10-22",
+"link": "https://agenciabrasil.ebc.com.br/meio-ambiente/noticia/2026-10/estudo-aponta-atividade-humana-nas-emissoes-de-carbono-na-amazonia"
+},
+"dados": "Gatti et al., Nature (2026)"
+},
+{
+"slug": "desmatamento-na-amazonia-e-no-cerrado-cai-ao-menor-nivel",
+"ed": "biomas",
+"regiao": "brasil",
+"data": "2026-10-16",
+"destaque": 5,
+"titulo": "Desmatamento na Amazônia e no Cerrado cai ao menor nível já medido",
+"linha": "Prodes 2026 registra 3.335 km² na Amazônia, queda de 41,8%. No Cerrado, foram 5.516 km², recuo de 23,8%.",
+"num": "3.335 km²",
+"numTxt": "desmatados na Amazônia Legal entre agosto de 2025 e julho de 2026",
+"corpo": [
+"A Amazônia Legal perdeu 3.335 km² de floresta entre agosto de 2025 e julho de 2026, segundo a estimativa do Prodes divulgada pelo INPE em 16 de outubro. É a menor taxa desde o início do monitoramento por satélite, em 1988, e representa queda de 41,8% em relação aos 5.731 km² do período anterior. O menor valor até então era de 4.571 km², em 2012.",
+"No Cerrado, o desmatamento somou 5.516,69 km², recuo de 23,8% e também o menor da série, que começa em 2001. O recorde anterior de baixa era de 6.319 km², em 2019.",
+[
+"h",
+"Onde ainda se desmata"
+],
+"Na Amazônia, o Pará lidera com 1.130 km², seguido de Mato Grosso (849 km²) e Amazonas (525 km²). Os três tiveram quedas superiores a 45%. Roraima foi o único estado com leve alta (0,4%).",
+"No Cerrado, o desmatamento está concentrado no Matopiba, região formada por Maranhão, Tocantins, Piauí e Bahia, que respondeu por 74,3% do total. O Maranhão lidera, com 1.718,59 km², seguido do Tocantins, com 1.263,06 km². Note que o Cerrado, mesmo em queda, perde hoje mais vegetação que a Amazônia.",
+[
+"h",
+"O que explica a queda"
+],
+"O governo associa o resultado ao reforço da fiscalização. Entre 2023 e 2026, o Ibama aplicou R$ 11,8 bilhões em multas e embargou 18.630 km² de áreas desmatadas ilegalmente. O Fundo Amazônia soma 160 projetos e R$ 7,8 bilhões comprometidos.",
+"O número divulgado é uma estimativa feita com as imagens prioritárias. A taxa consolidada sai no semestre seguinte e costuma variar pouco."
+],
+"entenda": [
+"Prodes é o sistema oficial do INPE que mede o desmatamento anual por corte raso. O ano do Prodes vai de agosto a julho.",
+"Amazônia Legal é uma região administrativa que inclui nove estados e é maior que o bioma Amazônia.",
+"Matopiba é a fronteira agrícola que reúne MA, TO, PI e BA, hoje o principal foco de desmatamento do Cerrado."
+],
+"numeros": [
+[
+"−41,8%",
+"desmatamento na Amazônia"
+],
+[
+"−23,8%",
+"desmatamento no Cerrado"
+],
+[
+"74,3%",
+"do desmatamento do Cerrado no Matopiba"
+],
+[
+"R$ 11,8 bi",
+"em multas do Ibama (2023-2026)"
+]
+],
+"importa": "Menos desmatamento significa menos emissões, mais chuva regulada e mais água para o Centro-Sul, inclusive para a agricultura paulista, que depende dos rios voadores da Amazônia.",
+"fonte": {
+"veiculo": "INPE",
+"autor": "",
+"titulo": "Brasil alcança menores taxas de desmatamento da série histórica na Amazônia e no Cerrado",
+"data": "2026-10-16",
+"link": "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/brasil-alcanca-menores-taxas-de-desmatamento-da-serie-historica-na-amazonia-e-no-cerrado"
+},
+"dados": "INPE, Prodes Amazônia e Prodes Cerrado"
+},
+{
+"slug": "poluicao-do-tiete-cai-e-agua-melhora-a-caminho-do-interior",
+"ed": "oceanos",
+"regiao": "interior",
+"data": "2026-09-17",
+"titulo": "Tietê chega ao interior com 29% menos poluição, aponta Cetesb",
+"linha": "Carga de matéria orgânica que sai da Grande São Paulo caiu de 218 para 154 toneladas por dia em dois anos. No Médio Tietê, todos os 19 pontos monitorados melhoraram.",
+"num": "−29,4%",
+"numTxt": "de matéria orgânica no Tietê na saída da Grande SP, entre 2024 e 2026",
+"corpo": [
+"O Rio Tietê está deixando a Região Metropolitana de São Paulo menos poluído e chegando assim ao interior. Segundo levantamento da Companhia Ambiental do Estado de São Paulo (Cetesb), divulgado em 17 de setembro de 2026, a carga média de matéria orgânica levada pelo rio caiu de 218 toneladas por dia, em 2024, para 154 toneladas por dia em 2026.",
+"A maior parte da queda aconteceu no último ano: de 210 toneladas diárias em 2025 para 154 em 2026, uma redução de 26,7%. O resultado ficou 19,8% abaixo da meta de 192 toneladas por dia do programa estadual IntegraTietê. A medição é feita na barragem da Pequena Central Hidrelétrica Edgard de Souza, em Santana de Parnaíba, ponto em que o rio deixa a área mais urbanizada do estado.",
+[
+"h",
+"Melhora em todo o Médio Tietê"
+],
+"No trecho de cerca de 300 quilômetros entre Santana de Parnaíba e a entrada do reservatório de Barra Bonita, em Botucatu, a concentração de matéria orgânica caiu cerca de 15% entre 2024 e 2026. A redução apareceu em todos os 19 pontos monitorados. As maiores quedas foram em Botucatu (37%), em um dos pontos de Tietê (31,3%) e em Pirapora do Bom Jesus (21,9%).",
+"Ao longo do rio, a Cetesb mantém 28 pontos de amostragem, das cabeceiras até a foz no Rio Paraná. Em 2026, 11 deles tiveram qualidade da água classificada como boa. O governo atribui o avanço à ampliação da coleta e do tratamento de esgoto e a obras de desassoreamento. Mesmo assim, o rio ainda recebe esgoto doméstico sem tratamento, que reduz o oxigênio disponível para a vida aquática."
+],
+"entenda": [
+"Matéria orgânica na água vem principalmente de esgoto. Ao se decompor, consome o oxigênio de que os peixes precisam.",
+"O Índice de Qualidade da Água (IQA) combina nove variáveis, como oxigênio dissolvido, turbidez, nitrogênio e fósforo. Quanto maior, melhor.",
+"O Médio Tietê é o trecho entre a Grande São Paulo e os reservatórios do interior, como Barra Bonita."
+],
+"numeros": [
+[
+"154 t/dia",
+"de matéria orgânica em 2026"
+],
+[
+"−26,7%",
+"em um ano"
+],
+[
+"19 de 19",
+"pontos do Médio Tietê com queda"
+],
+[
+"11",
+"pontos com água boa em 2026"
+]
+],
+"importa": "O Tietê atravessa o estado até o Rio Paraná e abastece reservatórios, irrigação, turismo e pesca no interior. Cada tonelada de esgoto a menos na saída da capital melhora a água que chega às cidades rio abaixo.",
+"fonte": {
+"veiculo": "Semil / Cetesb (Governo de SP)",
+"autor": "Secretaria de Meio Ambiente, Infraestrutura e Logística",
+"titulo": "Rio Tietê: carga de poluição/dia na Região Metropolitana de SP cai 29,4% em dois anos, aponta Cetesb",
+"data": "2026-09-17",
+"link": "https://semil.sp.gov.br/2026/09/rio-tiete-carga-de-poluicao-dia-na-regiao-metropolitana-de-sp-cai-294-em-dois-anos-aponta-cetesb/"
+},
+"dados": "Cetesb, monitoramento da qualidade das águas do Rio Tietê"
+},
+{
+"slug": "mapbiomas-desmatamento-no-brasil-fica-abaixo-de-1-milhao-de-hectares",
+"ed": "biomas",
+"regiao": "brasil",
+"data": "2026-05-26",
+"titulo": "Desmatamento no Brasil fica abaixo de 1 milhão de hectares em 2025",
+"linha": "Relatório anual do MapBiomas mostra queda de 20,6% em todos os biomas. Cerrado concentra mais da metade da área perdida.",
+"num": "984.794 ha",
+"numTxt": "de vegetação nativa desmatados no Brasil em 2025",
+"corpo": [
+"O Brasil perdeu 984.794 hectares de vegetação nativa em 2025, segundo o Relatório Anual do Desmatamento (RAD) do MapBiomas. É a primeira vez desde o início do relatório, em 2019, que a área fica abaixo de 1 milhão de hectares, e a queda em relação a 2024 foi de 20,6%. O número de alertas validados caiu 24,2%, para 46.170.",
+"Todos os seis biomas tiveram redução. O Pantanal teve a maior queda proporcional (48,4%), seguido do Pampa (33,8%), da Caatinga (25,9%), da Amazônia (23,5%), do Cerrado (16,9%) e da Mata Atlântica (4,7%).",
+[
+"h",
+"O Cerrado continua no centro do problema"
+],
+"Mesmo com a redução, o Cerrado respondeu por 540.614 hectares, mais da metade de toda a área desmatada no país. Somados, Cerrado e Amazônia passam de 84% do total. Em média, o Brasil perdeu 2.698 hectares de vegetação por dia em 2025; só no Cerrado, foram 1.482 hectares diários.",
+"Os estados que mais desmataram foram Maranhão (154.294 ha), Piauí (150.001 ha), Bahia (110.616 ha), Tocantins (101.233 ha) e Mato Grosso (100.511 ha). Os quatro estados do Matopiba e Mato Grosso concentraram mais de 63% da área. Entre os municípios, Canto do Buriti, no Piauí, lidera a lista, com 20.877 hectares.",
+[
+"h",
+"Quase todo desmatamento tem indício de irregularidade"
+],
+"Apenas 4% dos alertas de 2025, que equivalem a 11% da área, não tinham nenhum indício de irregularidade. O relatório também mostra que cresce a resposta do poder público: a parcela da área desmatada que recebeu autorização ou ação de fiscalização passou de 5% em 2019 para 65% em 2025.",
+"Em unidades de conservação, o desmatamento caiu 21,4%, para 46.257 hectares. Em terras indígenas, recuou 22%, para 12.593 hectares."
+],
+"entenda": [
+"O MapBiomas é uma rede de universidades, ONGs e empresas de tecnologia que mapeia o uso da terra no Brasil com imagens de satélite.",
+"Cada alerta de desmatamento é conferido com imagens de alta resolução antes de entrar no relatório.",
+"O RAD cobre todos os biomas e todo tipo de vegetação nativa, inclusive formações que não são floresta."
+],
+"numeros": [
+[
+"−20,6%",
+"área desmatada em relação a 2024"
+],
+[
+"2.698 ha",
+"desmatados por dia"
+],
+[
+"55%",
+"dos municípios com ao menos um alerta"
+],
+[
+"4%",
+"dos alertas sem indício de irregularidade"
+]
+],
+"importa": "O relatório mostra que a pressão migrou para o Cerrado e a Caatinga, biomas que abastecem nascentes de grandes rios, inclusive do São Francisco e do Paraná. Proteger essas áreas é proteger a água.",
+"fonte": {
+"veiculo": "MapBiomas Alerta",
+"autor": "",
+"titulo": "RAD 2025: Relatório Anual do Desmatamento no Brasil (destaques)",
+"data": "2026-05-26",
+"link": "https://alerta.mapbiomas.org/wp-content/uploads/sites/17/2026/05/Factsheet-RAD-26052026-1.pdf"
+},
+"dados": "MapBiomas Alerta, RAD 2025"
 }
 ];
 var PN_BIOMAS = {"atualizado": "4 de dezembro de 2026", "anos": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "total": [1220095, 1639444, 1873709, 2115078, 1839012, 1240933, 984794], "lista": [{"k": "amazonia", "nome": "Amazônia", "territorio": 49.5, "serie": [772714, 882939, 1112225, 1246786, 454251, 378254, 289478], "var": -23.5, "txt": "Maior floresta tropical do mundo, regula as chuvas de boa parte do país pelos chamados rios voadores. Em 2026, o Prodes registrou a menor taxa de desmatamento da história (3.335 km²), mas novembro teve o pior índice de queimadas em 22 anos."}, {"k": "cerrado", "nome": "Cerrado", "territorio": 23.3, "serie": [400412, 636007, 583886, 662031, 1107275, 650370, 540614], "var": -16.9, "txt": "Savana mais biodiversa do planeta e berço das nascentes de grandes bacias, como São Francisco, Paraná e Tocantins. É hoje o bioma mais desmatado do Brasil, com mais da metade da área perdida em 2025, concentrada no Matopiba."}, {"k": "caatinga", "nome": "Caatinga", "territorio": 10.1, "serie": [13632, 66623, 114953, 140100, 204469, 174119, 128947], "var": -25.9, "txt": "Único bioma exclusivamente brasileiro, adaptado ao semiárido. O desmatamento cresceu quase dez vezes entre 2019 e 2023 e começou a cair, mas continua alto, e é concentrado em Piauí, Bahia e Maranhão."}, {"k": "mata", "nome": "Mata Atlântica", "territorio": 13.0, "serie": [10916, 24030, 30055, 30331, 13261, 13553, 12912], "var": -4.7, "txt": "Bioma onde vive a maior parte da população brasileira, incluindo o oeste paulista. Restam fragmentos da cobertura original, e cada hectare perdido pesa na água e no clima das cidades."}, {"k": "pantanal", "nome": "Pantanal", "territorio": 1.8, "serie": [21795, 28580, 30162, 32722, 58235, 23756, 12260], "var": -48.4, "txt": "Maior planície alagável do mundo e refúgio de onças-pintadas, ariranhas e aves aquáticas. Teve a maior queda proporcional do desmatamento em 2025 (48,4%)."}, {"k": "pampa", "nome": "Pampa", "territorio": 2.3, "serie": [626, 1265, 2427, 3108, 1521, 880, 583], "var": -33.8, "txt": "Campos do sul do Rio Grande do Sul. É o bioma com menor área desmatada em números absolutos, mas os campos nativos sofrem com a conversão em lavouras."}], "estados": [["Maranhão", 154294], ["Piauí", 150001], ["Bahia", 110616], ["Tocantins", 101233], ["Mato Grosso", 100511], ["Pará", 93237], ["Amazonas", 67986]], "prodes": {"amz": [3335, -41.8, 5731], "cer": [5516.69, -23.8, 7235.27]}};
