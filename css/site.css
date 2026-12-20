@@ -1758,3 +1758,48 @@ header.site .brand .bn .bn-s{font-size:.66rem;letter-spacing:.12em;text-transfor
 .hshelf .hs-head p{margin:0}
 .atl-sp .lead{margin:0 0 .9rem}
 .atl2-grid{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:1100px){.atl2-grid{grid-template-columns:1fr 1fr}}@media(max-width:700px){.atl2-grid{grid-template-columns:1fr}}
+/* Painel dos biomas: cores por bioma e interações (2026-12-20) */
+.bm-kpi{border-top:4px solid var(--bc,var(--green))}
+.bm-kpi b{color:color-mix(in srgb,var(--bc,var(--ink)) 72%,var(--ink))}
+.bm-tabs button{display:inline-flex;align-items:center;gap:.45rem;transition:background .2s,color .2s,border-color .2s,transform .15s}
+.bm-tabs button i{width:.7rem;height:.7rem;border-radius:50%;background:var(--bc,var(--green));flex:none}
+.bm-tabs button:hover{border-color:var(--bc);color:var(--ink);transform:translateY(-1px)}
+.bm-tabs button[aria-selected="true"]{background:var(--bc,var(--green));border-color:var(--bc,var(--green));color:#fff;box-shadow:0 6px 16px -8px var(--bc)}
+.bm-tabs button[aria-selected="true"] i{background:#fff}
+#bm-bio{border-radius:var(--radius);padding:1.25rem;margin:0 -.25rem;background:linear-gradient(135deg,color-mix(in srgb,var(--bc) 13%,var(--surface)),color-mix(in srgb,var(--bc) 3%,var(--surface)) 60%);border:1px solid color-mix(in srgb,var(--bc) 25%,var(--line));transition:background .3s}
+#bm-bio .bm-bio{animation:bmIn .35s ease both}
+#bm-bio h3{color:color-mix(in srgb,var(--bc) 72%,var(--ink))}
+.bm-tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--bc);padding:.2rem .55rem;border-radius:999px;margin-bottom:.35rem}
+#bm-bio .bm-facts div{background:var(--surface);border-left:4px solid var(--bc)}
+#bm-bio .bm-facts b.down{color:color-mix(in srgb,#1e7b45 70%,var(--ink))}
+#bm-bio .bm-facts b.up{color:color-mix(in srgb,#c0281b 75%,var(--ink))}
+.bm-meter{height:.55rem;border-radius:999px;background:color-mix(in srgb,var(--bc) 15%,var(--surface));margin-top:.9rem;overflow:hidden}
+.bm-meter span{display:block;height:100%;background:var(--bc);border-radius:999px;transition:width .5s}
+.bm-mini{font-size:.85rem;margin:.6rem 0 0}
+#bm-bio .bm-cols .bar{fill:var(--bc);cursor:pointer}
+#bm-bio .bm-cols .bar.dim{fill:color-mix(in srgb,var(--bc) 40%,var(--surface))}
+#bm-bio .bm-cols .bar:hover,#bm-bio .bm-cols .bar:focus{fill:color-mix(in srgb,var(--bc) 75%,#000)}
+.bm-cols .bar,.bm-cols .stk{transform-box:fill-box;transform-origin:50% 100%;animation:bmGrow .55s cubic-bezier(.2,.8,.2,1) both}
+.bm-years{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem;justify-content:center}
+.bm-years button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.2rem .65rem;font:inherit;font-size:.78rem;color:var(--muted);cursor:pointer}
+.bm-years button[aria-pressed="true"]{background:var(--bc);border-color:var(--bc);color:#fff;font-weight:700}
+.bm-share .row span{background:color-mix(in srgb,var(--bc,var(--green)) 30%,var(--surface));transition:background .2s,filter .2s}
+.bm-share .row span:hover{background:color-mix(in srgb,var(--bc) 60%,var(--surface))}
+.bm-share .row span.on{background:var(--bc);color:#fff}
+.bm-legend{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem}
+.bm-legend button{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.22rem .6rem;font:inherit;font-size:.78rem;font-weight:600;color:var(--ink);cursor:pointer}
+.bm-legend button i{width:.65rem;height:.65rem;border-radius:3px;background:var(--bc)}
+.bm-legend button[aria-pressed="false"]{color:var(--muted);text-decoration:line-through;opacity:.6}
+.bm-legend button[aria-pressed="false"] i{background:transparent;outline:2px solid var(--bc);outline-offset:-2px}
+.bm-cols .seg{cursor:pointer;stroke:var(--surface);stroke-width:1;transition:opacity .15s}
+.bm-cols svg:hover .seg{opacity:.55}
+.bm-cols svg:hover .seg:hover,.bm-cols .seg:focus{opacity:1;outline:none}
+.bm-hb[style*="--bc"] .fl{background:var(--bc)}
+.bm-hb .fl{transform-origin:0 50%;animation:bmGrowX .6s cubic-bezier(.2,.8,.2,1) both}
+.bm-hb[data-go]{cursor:pointer}
+.bm-hb[data-go]:hover .fl,.bm-hb[data-go]:focus .fl{background:color-mix(in srgb,var(--bc) 75%,#000)}
+.bm-hb[data-go]:hover>span:first-child{color:var(--bc);font-weight:700}
+@keyframes bmGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes bmGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes bmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:600px){#bm-bio{padding:1rem .8rem;margin:0}}
