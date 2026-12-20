@@ -2747,9 +2747,10 @@ try{(function () {
   /* ----- home do site ----- */
   var chips = Object.keys(PN_EDITORIAS).map(function (k) { return '<a href="#/noticias/' + k + '" style="--c:' + PN_EDITORIAS[k].cor + '">' + e(PN_EDITORIAS[k].nome) + '</a>'; }).join("") + '<a href="#/biomas" style="--c:#0c3527">Painel dos biomas</a>';
   (document.getElementById("pn-home-chips")||{}).innerHTML = chips;
-  var tops = A.filter(function (a) { return a.destaque; }).sort(function (a, b) { return a.destaque - b.destaque; });
   /* Vitrine da home: manchete = matéria mais recente com foto; depois duas com foto e a coluna "Últimas". */
   var comFoto = A.filter(function (a) { return ph(a); });
+  /* Destaques do portal: sempre as 5 matérias mais recentes com foto (a manchete acompanha as notícias novas). */
+  var tops = comFoto.slice(0, 3), rank = comFoto.slice(3, 8);
   var man = comFoto[0] || A[0], sub = comFoto.filter(function (a) { return a !== man; }).slice(0, 2);
   var ult = A.filter(function (a) { return a !== man && sub.indexOf(a) < 0; }).slice(0, 5);
   function sm(a) { var E = ed(a), F = ph(a); return '<a class="pnh-sm" href="' + link(a) + '" style="--c:' + E.cor + '">' + (F ? '<figure class="pn-ph"><img src="' + F.src + '" alt="' + e(F.leg) + '" loading="lazy"></figure>' : '') + '<span class="pn-kick">' + e(E.nome) + ' · ' + RG(a) + '</span><h3>' + e(a.titulo) + '</h3><span class="m">' + ds(a.data) + ' · ' + e(a.fonte.veiculo) + '</span></a>'; }
@@ -2798,7 +2799,7 @@ try{(function () {
 
   function side() {
     var nums = A.filter(function (a) { return a.num; }).slice(0, 4);
-    return '<aside class="pn-side"><div><h2>Destaques da redação</h2><ol class="pn-rank">' + tops.map(function (a) { return '<li><a href="' + link(a) + '">' + e(a.titulo) + '</a></li>'; }).join("") + '</ol></div>' +
+    return '<aside class="pn-side"><div><h2>Destaques da redação</h2><ol class="pn-rank">' + rank.map(function (a) { return '<li><a href="' + link(a) + '">' + e(a.titulo) + '</a></li>'; }).join("") + '</ol></div>' +
       '<div class="pn-nums">' + nums.map(function (a) { return '<a href="' + link(a) + '" style="--c:' + ed(a).cor + '"><b>' + e(a.num) + '</b>' + e(a.numTxt) + '</a>'; }).join("") + '</div>' +
       '<p class="pn-method"><b>Como fazemos.</b> As matérias são escritas pela equipe da ANAP com base em veículos jornalísticos, instituições científicas e órgãos oficiais. Cada texto informa a fonte primária, com data e link para o original. Os direitos das matérias e imagens originais pertencem aos veículos citados.</p></aside>';
   }
