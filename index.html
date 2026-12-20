@@ -22,13 +22,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Public+Sans:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/extra.css">
-<link rel="stylesheet" href="css/mobile.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "NGO", "name": "Associação Amigos da Natureza da Alta Paulista", "alternateName": "ANAP", "url": "https://amigosdanatureza.org/", "logo": "https://amigosdanatureza.org/img/anap/logo-anap-hd.jpg", "foundingDate": "2003-09-14", "taxID": "05.877.406/0001-70", "email": "editoraanap@gmail.com", "telephone": "+55 14 99808-5947", "address": {"@type": "PostalAddress", "streetAddress": "Rua Bolívia, 88, Jardim América", "addressLocality": "Tupã", "addressRegion": "SP", "postalCode": "17605-310", "addressCountry": "BR"}, "sameAs": ["https://www.youtube.com/@anaptupa", "https://www.editoraanap.org/", "https://www.estantedaanap.org/", "https://educaanap.org.br/", "https://edan.org.br/"]}</script>
+<link rel="stylesheet" href="css/site.css?v=20261220">
+<link rel="stylesheet" href="css/extra.css?v=20261220">
+<link rel="stylesheet" href="css/mobile.css?v=20261220"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "NGO", "name": "Associação Amigos da Natureza da Alta Paulista", "alternateName": "ANAP", "url": "https://amigosdanatureza.org/", "logo": "https://amigosdanatureza.org/img/anap/logo-anap-hd.jpg", "foundingDate": "2003-09-14", "taxID": "05.877.406/0001-70", "email": "editoraanap@gmail.com", "telephone": "+55 14 99808-5947", "address": {"@type": "PostalAddress", "streetAddress": "Rua Bolívia, 88, Jardim América", "addressLocality": "Tupã", "addressRegion": "SP", "postalCode": "17605-310", "addressCountry": "BR"}, "sameAs": ["https://www.youtube.com/@anaptupa", "https://www.editoraanap.org/", "https://www.estantedaanap.org/", "https://educaanap.org.br/", "https://edan.org.br/"]}</script>
 </head>
 <body>
-<script src="js/nav.js"></script>
-<script src="js/imgs.js"></script>
+<script src="js/nav.js?v=20261220"></script>
+<script src="js/imgs.js?v=20261220"></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
@@ -59,8 +59,8 @@
   </defs>
 </svg>
 
-<script src="js/site-01.js"></script>
-<script src="js/site-02.js"></script>
+<script src="js/site-01.js?v=20261220"></script>
+<script src="js/site-02.js?v=20261220"></script>
 <div class="topbar">
   <div class="wrap">
     <div class="tb-l"><a href="mailto:editoraanap@gmail.com"><svg aria-hidden="true"><use href="#i-mail"/></svg>editoraanap@gmail.com</a><a class="tb-hide" href="tel:+5514998085947"><svg aria-hidden="true"><use href="#i-phone"/></svg>(14) 99808-5947</a><span class="tb-hide"><svg aria-hidden="true"><use href="#i-pin"/></svg>Tupã-SP</span></div>
@@ -78,6 +78,7 @@
       <a href="index.html" data-pg="home">Início</a>
       <a href="sobre.html" data-pg="sobre">Quem somos</a>
       <a href="#/noticias">Notícias</a>
+      <a href="#/biomas" class="nav-bio">Biomas</a>
       <a href="eventos.html" data-pg="eventos">Eventos</a>
       <a href="publicacoes.html" data-pg="publicacoes">Publicações</a>
       <a href="educacao.html" data-pg="educacao">Educação</a>
@@ -252,13 +253,22 @@
       <nav class="pn-chips" id="pn-home-chips" aria-label="Editorias"></nav>
       <div class="pnh-grid" id="pn-home-grid"></div>
       <div class="pnh-int" id="pnh-int"></div>
-      <a class="pn-strip" href="#/biomas">
-        <span class="pn-strip-t"><b>Painel dos biomas</b>Como está o desmatamento em cada bioma brasileiro, com dados do MapBiomas e do INPE</span>
-        <span class="pn-strip-n"><b>984.794 ha</b>desmatados no Brasil em 2025</span>
-        <span class="pn-strip-n"><b>−20,6%</b>em relação a 2024</span>
-        <span class="pn-strip-n"><b>2.698 ha</b>perdidos por dia</span>
-        <span class="pn-strip-go" aria-hidden="true">→</span>
-      </a>
+
+    </div>
+  </section>
+
+  <section class="bmh" id="painel-biomas" aria-labelledby="bmh-h">
+    <div class="wrap">
+      <div class="bmh-head">
+        <div>
+          <span class="eyebrow">Dados ambientais · MapBiomas e INPE</span>
+          <h2 id="bmh-h">Painel dos biomas brasileiros</h2>
+          <p>Como está o desmatamento na Amazônia, no Cerrado, na Caatinga, na Mata Atlântica, no Pantanal e no Pampa. Escolha um bioma para ver gráficos, números ano a ano e comparações.</p>
+        </div>
+        <a class="btn primary" href="#/biomas">Abrir o painel completo →</a>
+      </div>
+      <div class="bmh-kpis"><span><b>984.794 ha</b>desmatados no Brasil em 2025</span><span><b>−20,6%</b>em relação a 2024</span><span><b>2.698 ha</b>perdidos por dia</span></div>
+      <div class="bmh-grid" id="bmh-grid"></div>
     </div>
   </section>
 
@@ -366,15 +376,15 @@
 
 <button class="to-top" id="to-top" type="button" aria-label="Voltar ao topo"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
 
-<script src="js/site-03.js"></script>
-<script src="js/site-04.js"></script>
-<script src="js/site-05.js"></script>
+<script src="js/site-03.js?v=20261220"></script>
+<script src="js/site-04.js?v=20261220"></script>
+<script src="js/site-05.js?v=20261220"></script>
 <dialog class="ph-zoom" id="ph-zoom" aria-label="Foto ampliada"><img id="phz-img" src="" alt=""><div class="fz-bar"><span id="phz-cap"></span><span class="fz-act"><a id="phz-dl" href="" download>Baixar foto</a><button type="button" id="phz-close">Fechar</button></span></div></dialog>
-<script src="js/site-06.js"></script>
+<script src="js/site-06.js?v=20261220"></script>
 
-<script src="js/site-07.js"></script>
+<script src="js/site-07.js?v=20261220"></script>
 
-<script src="js/site-08.js"></script>
-<script src="js/site-09.js"></script><script src="js/extra.js" defer></script>
+<script src="js/site-08.js?v=20261220"></script>
+<script src="js/site-09.js?v=20261220"></script><script src="js/extra.js?v=20261220" defer></script>
 </body>
 </html>

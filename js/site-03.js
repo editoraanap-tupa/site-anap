@@ -2793,9 +2793,11 @@ try{(function () {
   /* ----- portal ----- */
   var main = document.getElementById("inicio"), portal = document.getElementById("portal"), view = document.getElementById("pn-view");
   var navIn = portal.querySelector(".pn-nav-in");
+  var navW = navIn; navIn = document.createElement("div"); navIn.className = "pn-nav-sc"; navW.appendChild(navIn); navW.classList.add("has-bio");
   var NAV = [["", "Destaques"]].concat(Object.keys(PN_EDITORIAS).map(function (k) { return [k, PN_EDITORIAS[k].nome]; }));
   navIn.innerHTML = NAV.map(function (n) { return '<a href="#/noticias' + (n[0] ? "/" + n[0] : "") + '" data-r="noticias' + (n[0] ? "/" + n[0] : "") + '"' + (n[0] ? ' style="--c:' + PN_EDITORIAS[n[0]].cor + '"' : "") + '>' + e(n[1]) + '</a>'; }).join("") +
-    '<span class="sep" aria-hidden="true"></span><a href="#/regiao/interior" data-r="regiao/interior">Interior de SP</a><a href="#/regiao/brasil" data-r="regiao/brasil">Brasil</a><a href="#/regiao/mundo" data-r="regiao/mundo">Mundo</a><span class="sep" aria-hidden="true"></span><a href="#/biomas" data-r="biomas" style="--c:#0c3527">Painel dos biomas</a>';
+    '<span class="sep" aria-hidden="true"></span><a href="#/regiao/interior" data-r="regiao/interior">Interior de SP</a><a href="#/regiao/brasil" data-r="regiao/brasil">Brasil</a><a href="#/regiao/mundo" data-r="regiao/mundo">Mundo</a>';
+  (function () { var nb = document.createElement("a"); nb.href = "#/biomas"; nb.className = "pn-nav-bio"; nb.dataset.r = "biomas"; nb.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="8" width="3" height="7" rx="1" fill="#1e7b45"/><rect x="5" y="4" width="3" height="11" rx="1" fill="#a0620f"/><rect x="9" y="6" width="3" height="9" rx="1" fill="#b4472b"/><rect x="13" y="2" width="2.5" height="13" rx="1" fill="#2a63b8"/></svg><span class="lg">Painel dos biomas</span><span class="sh">Biomas</span>'; navW.appendChild(nb); })();
 
   function side() {
     var nums = A.filter(function (a) { return a.num; }).slice(0, 4);
@@ -2932,8 +2934,18 @@ try{(function () {
     return h;
   }
 
+  /* ----- destaque do painel na home ----- */
+  (function () {
+    var g = document.getElementById("bmh-grid"); if (!g) return;
+    g.innerHTML = B.lista.map(function (b) {
+      var mx = Math.max.apply(null, b.serie), pts = b.serie.map(function (v, k) { return (k * 100 / (b.serie.length - 1)).toFixed(1) + "," + (34 - v / mx * 30).toFixed(1); }).join(" ");
+      return '<a class="bmh-c" href="#/biomas/' + b.k + '" style="--bc:' + b.cor + '"><span class="bmh-n">' + e(b.nome) + '</span><b>' + nf(b.serie[b.serie.length - 1]) + ' ha</b><span class="bmh-l">desmatados em 2025</span><span class="bmh-v">' + (b.var > 0 ? "▲ " : "▼ ") + e(fp(b.var)) + ' vs 2024</span>' +
+        '<svg viewBox="0 -2 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,36 ' + pts + ' 100,36" class="ar"/><polyline points="' + pts + '" class="ln"/></svg><span class="bmh-t">' + e(b.territorio.toLocaleString("pt-BR")) + '% do território · série 2019–2025</span><span class="bmh-go">Explorar →</span></a>';
+    }).join("");
+  })();
+
   /* ----- roteador ----- */
-  function setNav(r) { navIn.querySelectorAll("a").forEach(function (x) { if (x.dataset.r === r) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); var on = navIn.querySelector('[aria-current="page"]'); if (on && on.scrollIntoView) { var L = on.offsetLeft - navIn.clientWidth / 2 + on.clientWidth / 2; navIn.scrollLeft = L; } }
+  function setNav(r) { var nb = portal.querySelector(".pn-nav-bio"); if (nb) { if (r === "biomas") nb.setAttribute("aria-current", "page"); else nb.removeAttribute("aria-current"); } document.querySelectorAll("nav.main .nav-bio").forEach(function (x) { if (r === "biomas") x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); navIn.querySelectorAll("a").forEach(function (x) { if (x.dataset.r === r) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); var on = navIn.querySelector('[aria-current="page"]'); if (on && on.scrollIntoView) { var L = on.offsetLeft - navIn.clientWidth / 2 + on.clientWidth / 2; navIn.scrollLeft = L; } }
   var TITLE = document.title;
   function render(r) {
     var parts = r.split("/"), h = "", nav = r, tt = "ANAP Notícias";
@@ -2943,7 +2955,7 @@ try{(function () {
     else if (parts[0] === "regiao" && parts[1] === "interior") { h = vList("Interior de SP", "Região", "Meio ambiente no interior paulista: oeste, Alta Paulista, Pontal do Paranapanema e as bacias do Tietê, Aguapeí, Peixe e Paranapanema.", A.filter(function (a) { return a.regiao === "interior"; }), "#17603f"); }
     else if (parts[0] === "regiao" && (parts[1] === "brasil" || parts[1] === "mundo")) { var br = parts[1] === "brasil"; h = vList(br ? "Brasil" : "Mundo", "Região", br ? "O que está acontecendo no meio ambiente no Brasil." : "Clima, natureza e política ambiental no mundo.", A.filter(function (a) { return a.regiao === parts[1]; })); }
     else if (parts[0] === "busca") { var q = decodeURIComponent(parts.slice(1).join("/")); var qq = q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); h = vList("Resultados para “" + q + "”", "Busca", "", A.filter(function (a) { return JSON.stringify([a.titulo, a.linha, a.corpo, a.fonte.veiculo]).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").indexOf(qq) >= 0; })); nav = ""; }
-    else if (parts[0] === "biomas") { h = vBiomas(); tt = "Painel dos biomas · ANAP Notícias"; }
+    else if (parts[0] === "biomas") { if (parts[1]) B.lista.forEach(function (b, j) { if (b.k === parts[1]) bioSel = j; }); h = vBiomas(); tt = "Painel dos biomas · ANAP Notícias"; }
     else { h = vHome(); nav = "noticias"; }
     if (view) view.innerHTML = h; setNav(nav); document.title = tt;
   }
