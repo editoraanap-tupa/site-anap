@@ -29,3 +29,13 @@ node scripts/gerar-conhecimento.mjs <pasta-do-site>
 ```
 
 e publique de novo. Perguntas que o site não responde podem ser ensinadas direto no painel, em "Base de conhecimento".
+
+## Painel administrativo: Financeiro e Contabilidade
+
+- Menu lateral por área (Atendimento, Financeiro, Contabilidade). Para uma área nova, acrescente um bloco em `areas()` no `public/painel/painel.js`.
+- Financeiro (só administradores): despesas e entradas no modelo da "Movimentação de caixa" da ANAP, notas anexadas, extratos por conta e mês, recibos numerados (AAAA-001) em PDF, planilha do mês/ano e malote ZIP.
+- Todo dia `fin_dia_envio` (padrão 10) o servidor fecha o mês anterior: envia sozinho à contabilidade (se ligado) ou manda lembrete aos administradores.
+- Contabilidade: login com papel `contabilidade`, criado em Financeiro › Configurações. Só consulta e baixa; não vê atendimento nem configurações.
+- Arquivos (notas e extratos) ficam no banco, conferidos pelo conteúdo (PDF/JPG/PNG, até 10 MB) e cifrados com AES-256-GCM. **Defina `FIN_CHAVE`** (32 bytes em base64) e guarde uma cópia: sem ela os arquivos não abrem. Em produção, sem a chave, o envio de arquivos é recusado.
+- Todo acesso, download, envio e exclusão de documento financeiro vai para `fin_auditoria` (visível em Financeiro › Configurações).
+- Nenhum dado financeiro fica no repositório: a planilha antiga entra pelo botão de importar no painel.
