@@ -289,3 +289,13 @@ footer a{display:inline-flex;align-items:center;min-height:32px}
 .an-promo strong{display:block;font-family:var(--f-display);font-size:1.25rem;font-weight:500;margin:.25rem 0}
 .an-promo span{color:var(--muted);font-size:.92rem}
 .an-promo:hover{border-color:var(--green)}
+
+/* Submenu em telas: só a seção escolhida aparece */
+.tab-off{display:none!important}
+.has-tabs > section[id]:not(.tab-off){min-height:50vh}
+.tabnav{border-top:1px solid var(--line);background:var(--surface,#f6f8f6)}
+.tabnav .wrap{display:flex;justify-content:space-between;gap:1rem;padding-block:1.4rem;flex-wrap:wrap}
+.tabnav a{display:flex;flex-direction:column;gap:.15rem;padding:.75rem 1.1rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--green,#17603f);font-weight:600;text-decoration:none;transition:background .2s,border-color .2s}
+.tabnav a small{font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tabnav a:hover{background:var(--green-soft);border-color:var(--green,#17603f)}
+.tabnav .tn-next{margin-left:auto;text-align:right}

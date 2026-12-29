@@ -161,7 +161,7 @@ try{(function () {
       var inMonth = dated.filter(function (e) { var a = d(e.inicio), b = d(e.fim || e.inicio); return a.getFullYear() * 12 + a.getMonth() <= view.getFullYear() * 12 + view.getMonth() && b.getFullYear() * 12 + b.getMonth() >= view.getFullYear() * 12 + view.getMonth(); });
       if (open.length) html += "<h4>Inscrições abertas</h4>" + open.map(item).join("");
       if (upcoming.length) html += "<h4>Próximos eventos</h4>" + upcoming.map(item).join("");
-      if (!open.length && !upcoming.length) html += '<p class="ag-empty">Os eventos de ' + now.getFullYear() + ' já foram realizados. Veja abaixo o histórico, com anais e páginas de cada evento.</p>';
+      if (!open.length && !upcoming.length) html += '<p class="ag-empty">Os eventos de ' + now.getFullYear() + ' já foram realizados. Veja o <a href="#historico">histórico</a>, com anais e páginas de cada evento.</p>';
       html += "<h4>Em " + MESES[view.getMonth()] + " de " + view.getFullYear() + "</h4>";
       html += inMonth.length ? inMonth.map(item).join("") : '<p class="ag-empty">Nenhum evento com data marcada neste mês. Use as setas para navegar ou veja o histórico abaixo.</p>';
     }
