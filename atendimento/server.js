@@ -166,6 +166,16 @@ function cors(req, res, next) {
 app.use("/api/publico", cors);
 
 app.get("/api/publico/assuntos", (req, res) => res.json({ assuntos: ASSUNTOS }));
+// Conferência pública de recibo: só confirma número, data, valor e situação (sem dados pessoais além das iniciais).
+app.get("/api/publico/recibo", assync(async (req, res) => {
+  if (!limitar("recibo:" + req.ip, 20, 15 * 60e3)) return res.status(429).json({ erro: "Muitas consultas. Aguarde alguns minutos." });
+  const numero = txt(req.query.numero, 20), codigo = txt(req.query.codigo, 10).toUpperCase();
+  if (!/^\d{4}-\d{3,}$/.test(numero) || !/^[0-9A-F]{10}$/.test(codigo)) return res.status(400).json({ erro: "Confira o número (ex.: 2027-001) e o código de 10 letras e números." });
+  const r = await one("SELECT numero, data, valor, nome, cancelado FROM fin_recibos WHERE numero = ? AND codigo = ?", [numero, codigo]);
+  if (!r) return res.json({ encontrado: false });
+  const iniciais = String(r.nome).replace(/[^\p{L}\s]/gu, " ").trim().split(/\s+/).filter((p) => p && !/^(de|da|do|das|dos|e)$/i.test(p)).map((p) => p[0].toUpperCase() + ".").join(" ");
+  res.json({ encontrado: true, numero: r.numero, data: String(r.data).slice(0, 10), valor: Number(r.valor), pagador: iniciais, cancelado: !!r.cancelado });
+}));
 
 app.post("/api/publico/mensagem", assync(async (req, res) => {
   const b = req.body || {};
@@ -509,6 +519,7 @@ painel.put("/setores/:id", exigirAdmin, assync(async (req, res) => {
 }));
 
 // ---------- arquivos do painel ----------
+app.use("/verificar", express.static(path.join(aqui, "public", "verificar"), { index: "index.html", maxAge: "1h" }));
 app.use("/painel", express.static(path.join(aqui, "public", "painel"), { index: "index.html", maxAge: "1h" }));
 app.get("/", (req, res) => res.redirect("/painel/"));
 app.get("/saude", (req, res) => res.json({ ok: true }));

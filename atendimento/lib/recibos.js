@@ -113,7 +113,12 @@ async function cfgRecibo() {
 // ---------- PDF ----------
 export async function pdfRecibo(r) {
   const c = await cfgRecibo();
-  const doc = new PDFDocument({ size: "A4", margin: 50, info: { Title: `Recibo nº ${r.numero}`, Author: c.rec_emitente } });
+  // PDF protegido: abre sem senha, mas não deixa editar nem copiar o conteúdo (inclusive a imagem da assinatura).
+  const doc = new PDFDocument({
+    size: "A4", margin: 50, pdfVersion: "1.7", info: { Title: `Recibo nº ${r.numero}`, Author: c.rec_emitente },
+    ownerPassword: crypto.randomBytes(18).toString("base64url"),
+    permissions: { printing: "highResolution", modifying: false, copying: false, annotating: false, fillingForms: false, contentAccessibility: true, documentAssembly: false },
+  });
   const partes = [];
   doc.on("data", (b) => partes.push(b));
   const fim = new Promise((ok) => doc.on("end", () => ok(Buffer.concat(partes))));
@@ -163,6 +168,7 @@ export async function pdfRecibo(r) {
   const y = Math.max(doc.y + (ass ? 95 : 70), ass ? 545 : 520);
   if (ass) {
     try { doc.image(ass, L + W / 2 - 110, y - 72, { fit: [220, 68], align: "center", valign: "bottom" }); } catch (e) { console.error("Imagem da assinatura:", e.message); }
+    protegerAssinatura(doc, r, L + W / 2 - 130, y - 80, 260, 84);
   }
   doc.moveTo(L + W / 2 - 150, y).lineTo(L + W / 2 + 150, y).lineWidth(0.8).strokeColor("#1d2a33").stroke();
   doc.font("Helvetica-Bold").fontSize(11).fillColor(AZUL).text(c.rec_assinante || c.rec_emitente, L, y + 6, { width: W, align: "center" });
@@ -172,7 +178,10 @@ export async function pdfRecibo(r) {
   if (c.rec_cnpj) doc.text(`CNPJ ${c.rec_cnpj}`, { width: W, align: "center" });
 
   // rodapé
-  const yb = doc.page.height - 70;
+  const yb = doc.page.height - 82;
+  const site = (process.env.URL_PAINEL || "https://atendimento.amigosdanatureza.org").replace(/\/$/, "").replace(/^https?:\/\//, "");
+  doc.font("Helvetica").fontSize(8.5).fillColor(VERDE)
+    .text(`Confira se este recibo é verdadeiro em ${site}/verificar com o número ${r.numero} e o código ${r.codigo}.`, L, yb - 16, { width: W, align: "center", lineBreak: false });
   doc.moveTo(L, yb).lineTo(L + W, yb).lineWidth(0.6).strokeColor("#dfe5e9").stroke();
   doc.font("Helvetica").fontSize(8).fillColor(CINZA)
     .text(`Recibo nº ${r.numero} · emitido em ${String(r.data).slice(0, 10).split("-").reverse().join("/")} · código de controle ${r.codigo}`, L, yb + 8, { width: W, align: "center", lineBreak: false });
@@ -184,6 +193,24 @@ export async function pdfRecibo(r) {
   }
   doc.end();
   return fim;
+}
+
+// Proteção por cima da assinatura: linhas onduladas e microtexto com o número do recibo.
+// Quem recortar a assinatura leva junto o número e o código deste recibo, que podem ser conferidos.
+function protegerAssinatura(doc, r, x, y, w, h) {
+  doc.save();
+  doc.rect(x, y, w, h).clip();
+  doc.lineWidth(0.3).strokeColor("#1f7a52").opacity(0.35);
+  for (let k = 0; k < 6; k++) {
+    const base = y + 10 + k * (h / 6), fase = k * 0.9, amp = 3 + (k % 3);
+    doc.moveTo(x, base);
+    for (let t = 0; t <= w; t += 4) doc.lineTo(x + t, base + Math.sin(t / 11 + fase) * amp);
+    doc.stroke();
+  }
+  doc.opacity(0.4).fillColor("#17603f").font("Helvetica").fontSize(3.6);
+  const linha = `ANAP · RECIBO Nº ${r.numero} · CÓDIGO ${r.codigo} · VÁLIDO SÓ NESTE RECIBO · `.repeat(3);
+  for (let k = 0; k < 3; k++) doc.text(linha, x - 10 - k * 17, y + 22 + k * 24, { lineBreak: false });
+  doc.restore();
 }
 
 // ---------- dados ----------
