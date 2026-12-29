@@ -61,7 +61,7 @@ async function evento(mensagemId, tipo, autor, texto, extra = {}) {
 }
 
 function rodape(cfg, m) {
-  return `\n\n--\n${cfg.assinatura}\n\nProtocolo do seu atendimento: ${m.protocolo}\nSua mensagem: "${m.mensagem.slice(0, 400)}${m.mensagem.length > 400 ? "…" : ""}"`;
+  return `\n\nProtocolo do seu atendimento: ${m.protocolo}\n\n--\n${cfg.assinatura}\n\n> Sua mensagem: "${m.mensagem.slice(0, 400)}${m.mensagem.length > 400 ? "…" : ""}"`;
 }
 
 const listaEmails = (t) => String(t || "").split(/[,;\s]+/).filter(emailValido);

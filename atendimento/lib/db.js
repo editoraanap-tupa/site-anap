@@ -121,8 +121,20 @@ export const CONFIG_PADRAO = {
   email_avisos: "",
   texto_encaminhamento:
     "Prezado(a) {nome},\n\nAgradecemos o seu contato com a ANAP. Sua mensagem foi recebida e encaminhada ao setor responsável ({setor}). Em breve você receberá notícias por este e-mail.\n\nAtenciosamente,",
-  assinatura:
-    "Equipe ANAP – Associação Amigos da Natureza da Alta Paulista\nTupã-SP · amigosdanatureza.org",
+  assinatura: [
+    "Associação Amigos da Natureza da Alta Paulista (ANAP)",
+    "Pessoa de Direito Privado Sem Fins Lucrativos · Fundada em 14 de setembro de 2003",
+    "Rua Bolívia, 88 | Jardim América | Tupã-SP | CEP 17605-310",
+    "Telefone: (14) 99808-5947 | editoraanap@gmail.com",
+    "",
+    "Site: https://www.amigosdanatureza.org/",
+    "Editora ANAP: https://www.editoraanap.org/",
+    "Estante da ANAP: https://www.estantedaanap.org/",
+    "Periódicos: https://publicacoes.amigosdanatureza.org.br/",
+    "Eventos: https://www.amigosdanatureza.org/eventos.html",
+    "EDAN: https://www.edan.org.br",
+    "EducaANAP: https://educaanap.org.br",
+  ].join("\n"),
 };
 
 export const ASSUNTOS = [

@@ -373,7 +373,7 @@
       var iaSozinha = h("input", { type: "checkbox", checked: c.ia_responde_sozinha === "1", disabled: !admin });
       var limite = h("input", { type: "number", id: "cl", min: "0", step: "1", value: c.limite_mensal_usd, disabled: !admin });
       var avisos = h("input", { type: "text", id: "ca", value: c.email_avisos, placeholder: "outro@exemplo.org", disabled: !admin });
-      var assin = h("textarea", { id: "cs", style: "min-height:80px", disabled: !admin }); assin.value = c.assinatura;
+      var assin = h("textarea", { id: "cs", style: "min-height:240px", disabled: !admin }); assin.value = c.assinatura;
       var encam = h("textarea", { id: "ce", style: "min-height:120px", disabled: !admin }); encam.value = c.texto_encaminhamento || "";
       var btnCfg = h("button", { classe: "btn", type: "button", texto: "Salvar configurações", onclick: function () {
         ocupado(btnCfg, function () {
