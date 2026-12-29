@@ -25,7 +25,7 @@
       <div class="am-box">
         <span class="eyebrow">Caixa de mensagens</span>
         <h2 id="am-h">Deixe sua mensagem</h2>
-        <p class="lead" style="margin:0">Escreva sua dúvida ou pedido. A resposta chega no seu e-mail: na hora, quando a informação já está no site, ou pela equipe da ANAP, em dias úteis.</p>
+        <p class="lead" style="margin:0">Escreva sua dúvida ou pedido. A resposta chega no seu e-mail. Quando a informação já está no site, você recebe na hora; nos demais casos, sua mensagem segue para o setor responsável da ANAP.</p>
         <form id="anap-msg" data-api="https://ENDERECO-DO-SERVIDOR" novalidate>
           <div class="am-grid">
             <div><label for="am-nome">Nome</label><input id="am-nome" name="nome" type="text" autocomplete="name" required maxlength="150"></div>
@@ -33,14 +33,14 @@
             <div><label for="am-tel">Telefone ou WhatsApp <span style="font-weight:400">(opcional)</span></label><input id="am-tel" name="telefone" type="tel" autocomplete="tel" maxlength="40"></div>
             <div><label for="am-ass">Assunto</label>
               <select id="am-ass" name="assunto" required>
-                <option>Eventos</option><option>Publicações e Editora</option><option>Educação ambiental</option><option>Instituto ANAP e Atlas</option><option>Parcerias</option><option>Imprensa</option><option selected>Outro assunto</option>
+                <option>Institucional (sobre a ANAP)</option><option>Livros e Editora ANAP</option><option>Revistas científicas (periódicos)</option><option>Eventos</option><option>Educação ambiental (EducaANAP e cursos EDAN)</option><option>Instituto ANAP e Atlas</option><option>Parcerias e apoio</option><option>Imprensa</option><option selected>Outro assunto</option>
               </select></div>
             <div class="am-full"><label for="am-msg">Mensagem</label><textarea id="am-msg" name="mensagem" required minlength="5" maxlength="5000"></textarea></div>
             <div class="am-hp" aria-hidden="true"><label for="am-site">Não preencha</label><input id="am-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
             <div class="am-full"><label class="am-chk"><input name="consentimento" type="checkbox" required> Concordo que a ANAP use meu nome e contato apenas para responder esta mensagem.</label></div>
           </div>
           <div class="am-acoes"><button class="btn primary" type="submit">Enviar mensagem</button><span class="am-status" role="alert"></span></div>
-          <p class="am-nota">Uma assistente de inteligência artificial lê as mensagens e responde as dúvidas que o site já explica. O que ela não souber vai para a equipe.</p>
+          <p class="am-nota">Uma assistente de inteligência artificial lê as mensagens e responde as dúvidas que o site já explica. O que não estiver no site segue para o setor responsável.</p>
         </form>
         <div id="anap-msg-ok" class="am-ok" hidden tabindex="-1">
           <h3>Mensagem enviada!</h3>

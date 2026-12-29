@@ -2,9 +2,9 @@
 (function () {
   "use strict";
   var app = document.getElementById("app");
-  var EU = null, RESUMO = null, USUARIOS = [];
+  var EU = null, RESUMO = null, USUARIOS = [], SETORES = [];
   var NOMES = { nova: "Nova", aguardando: "Para responder", respondida_ia: "Respondida pela IA", respondida: "Respondida", arquivada: "Arquivada" };
-  var FILTROS = [["responder", "Para responder"], ["minhas", "Comigo"], ["respondida_ia", "Respondidas pela IA"], ["respondida", "Respondidas"], ["arquivada", "Arquivadas"], ["todas", "Todas"]];
+  var FILTROS = [["responder", "Para responder"], ["meus_setores", "Meus setores"], ["minhas", "Comigo"], ["respondida_ia", "Respondidas pela IA"], ["respondida", "Respondidas"], ["arquivada", "Arquivadas"], ["todas", "Todas"]];
 
   // ---------- utilidades ----------
   function h(tag, attrs) {
@@ -98,6 +98,8 @@
   }
   function render(ativo, conteudo) { app.replaceChildren.apply(app, moldura(ativo, conteudo)); }
 
+  var ASSUNTOS = [];
+  function carregarSetores() { return api("GET", "/setores").then(function (r) { SETORES = r.itens; ASSUNTOS = r.assuntos; }); }
   function atualizarResumo() { return api("GET", "/resumo").then(function (r) { RESUMO = r; return r; }); }
 
   // ---------- início ----------
@@ -124,6 +126,11 @@
           kpi(r.porStatus.respondida_ia, "respondidas pela IA (conferir)", "#/mensagens/respondida_ia"),
           kpi(r.porStatus.respondida, "respondidas pela equipe", "#/mensagens/respondida"),
           kpi(r.porStatus.arquivada, "arquivadas", "#/mensagens/arquivada")),
+        h("div", { classe: "card", style: "margin-top:16px" },
+          h("h3", { texto: "Para responder, por setor" }),
+          h("div", { classe: "setores-res" }, (r.porSetor || []).map(function (x) {
+            return h("a", { href: "#/mensagens/responder/" + x.id, classe: "setor-res" + (x.n ? " tem" : "") }, h("strong", { texto: x.n }), h("span", { texto: x.nome }));
+          }))),
         h("div", { classe: "grade g2", style: "margin-top:16px" },
           h("div", { classe: "card" },
             h("h3", { texto: "Mensagens nos últimos 14 dias" }),
@@ -145,29 +152,32 @@
   }
 
   // ---------- mensagens ----------
-  var estado = { filtro: "responder", busca: "" };
-  function telaMensagens(filtro, id) {
-    if (filtro) estado.filtro = filtro;
+  var estado = { filtro: "responder", busca: "", setor: "" };
+  function telaMensagens(filtro, id, setor) {
+    if (filtro) { estado.filtro = filtro; estado.setor = setor || ""; }
     var lista = h("div", { classe: "lista" }, h("div", { classe: "vazio", texto: "Carregando…" }));
     var busca = h("input", { type: "search", placeholder: "Buscar por nome, e-mail, protocolo ou texto", value: estado.busca, "aria-label": "Buscar" });
+    var selSetor = h("select", { "aria-label": "Setor", style: "max-width:150px", onchange: function () { estado.setor = selSetor.value; carregarLista(); } },
+      h("option", { value: "", texto: "Todos os setores" }),
+      SETORES.filter(function (x) { return x.ativo; }).map(function (x) { return h("option", { value: x.id, selected: String(x.id) === String(estado.setor), texto: x.nome }); }));
     var tBusca;
     busca.addEventListener("input", function () { clearTimeout(tBusca); tBusca = setTimeout(function () { estado.busca = busca.value; carregarLista(); }, 350); });
     var detalhe = h("div", { classe: "card detalhe" }, h("div", { classe: "vazio", texto: "Escolha uma mensagem na lista para ler e responder." }));
     var caixa = h("div", { classe: "caixa" + (id ? " com-detalhe" : "") },
       h("div", { classe: "col-lista" },
         h("div", { classe: "filtros" }, FILTROS.map(function (f) { return h("a", { href: "#/mensagens/" + f[0], classe: estado.filtro === f[0] ? "ativo" : "", texto: f[1] }); })),
-        h("div", { style: "margin-bottom:10px" }, busca),
+        h("div", { classe: "linha", style: "margin-bottom:10px;flex-wrap:nowrap" }, busca, selSetor),
         lista),
       detalhe);
     render("mensagens", caixa);
 
     function carregarLista() {
-      api("GET", "/mensagens?filtro=" + encodeURIComponent(estado.filtro) + "&busca=" + encodeURIComponent(estado.busca)).then(function (r) {
+      api("GET", "/mensagens?filtro=" + encodeURIComponent(estado.filtro) + "&busca=" + encodeURIComponent(estado.busca) + (estado.setor ? "&setor=" + estado.setor : "")).then(function (r) {
         if (!r.itens.length) { lista.replaceChildren(h("div", { classe: "vazio", texto: estado.filtro === "responder" && !estado.busca ? "Nenhuma mensagem esperando resposta." : "Nada encontrado." })); return; }
         lista.replaceChildren.apply(lista, r.itens.map(function (m) {
           return h("a", { href: "#/m/" + m.id, classe: "item" + (m.lida ? "" : " nl") + (String(m.id) === String(id) ? " sel" : "") },
             h("div", { classe: "topo-i" }, h("span", { classe: "nome", texto: m.nome }), h("span", { classe: "data", texto: quando(m.criado_em) })),
-            h("div", { classe: "linha", style: "gap:6px;margin:2px 0" }, etq(m.status), h("span", { classe: "ass", texto: m.assunto }), m.responsavel ? h("span", { classe: "ajuda", style: "margin:0", texto: "· " + m.responsavel }) : null),
+            h("div", { classe: "linha", style: "gap:6px;margin:2px 0" }, etq(m.status), h("span", { classe: "ass", texto: m.setor || m.assunto }), m.responsavel ? h("span", { classe: "ajuda", style: "margin:0", texto: "· " + m.responsavel }) : null),
             h("div", { classe: "tr", texto: m.ia_resumo || m.trecho }));
         }));
       }).catch(function (e) { aviso(e.message, true); });
@@ -183,6 +193,12 @@
       var tel = soDigitos(m.telefone);
       var sel = h("select", { "aria-label": "Situação", onchange: function () { mudar({ status: sel.value }); } },
         Object.keys(NOMES).map(function (s) { return h("option", { value: s, selected: s === m.status, texto: NOMES[s] }); }));
+      var selSt = h("select", { "aria-label": "Setor", onchange: function () {
+        var nome = selSt.options[selSt.selectedIndex].textContent;
+        if (confirm("Encaminhar para " + nome + "? O setor recebe um aviso por e-mail.")) mudar({ setor_id: selSt.value }); else selSt.value = m.setor_id || "";
+      } },
+        m.setor_id ? null : h("option", { value: "", texto: "Sem setor" }),
+        SETORES.filter(function (x) { return x.ativo || x.id === m.setor_id; }).map(function (x) { return h("option", { value: x.id, selected: x.id === m.setor_id, texto: x.nome }); }));
       var resp = h("select", { "aria-label": "Responsável", onchange: function () { mudar({ responsavel_id: resp.value || null }); } },
         h("option", { value: "", texto: "Ninguém" }),
         USUARIOS.filter(function (u) { return u.ativo; }).map(function (u) { return h("option", { value: u.id, selected: String(u.id) === String(m.responsavel_id), texto: u.nome }); }));
@@ -248,9 +264,10 @@
             h("div", { classe: "meta", texto: "Protocolo " + m.protocolo + " · recebida " + quando(m.criado_em) + (m.pagina ? " · enviada da página " + m.pagina : "") })),
           h("div", { classe: "direita" }, etq(m.status))),
         h("div", { classe: "lado" },
+          h("div", null, h("label", { texto: "Setor" }), selSt),
           h("div", null, h("label", { texto: "Situação" }), sel),
           h("div", null, h("label", { texto: "Responsável" }), resp)),
-        h("h3", { texto: m.assunto }),
+        h("h3", { texto: "Assunto: " + m.assunto }),
         h("p", { classe: "msg", texto: m.mensagem }),
         ia,
         d.eventos.length ? h("h3", { texto: "Histórico" }) : null,
@@ -349,7 +366,7 @@
 
   // ---------- configurações ----------
   function telaConfig() {
-    Promise.all([api("GET", "/config"), api("GET", "/usuarios"), atualizarResumo()]).then(function (res) {
+    Promise.all([api("GET", "/config"), api("GET", "/usuarios"), atualizarResumo(), carregarSetores()]).then(function (res) {
       var c = res[0]; USUARIOS = res[1].itens; var r = res[2];
       var admin = EU.papel === "admin";
       var iaAtiva = h("input", { type: "checkbox", checked: c.ia_ativa === "1", disabled: !admin });
@@ -357,9 +374,10 @@
       var limite = h("input", { type: "number", id: "cl", min: "0", step: "1", value: c.limite_mensal_usd, disabled: !admin });
       var avisos = h("input", { type: "text", id: "ca", value: c.email_avisos, placeholder: "outro@exemplo.org", disabled: !admin });
       var assin = h("textarea", { id: "cs", style: "min-height:80px", disabled: !admin }); assin.value = c.assinatura;
+      var encam = h("textarea", { id: "ce", style: "min-height:120px", disabled: !admin }); encam.value = c.texto_encaminhamento || "";
       var btnCfg = h("button", { classe: "btn", type: "button", texto: "Salvar configurações", onclick: function () {
         ocupado(btnCfg, function () {
-          return api("PUT", "/config", { ia_ativa: iaAtiva.checked, ia_responde_sozinha: iaSozinha.checked, limite_mensal_usd: limite.value, email_avisos: avisos.value, assinatura: assin.value })
+          return api("PUT", "/config", { ia_ativa: iaAtiva.checked, ia_responde_sozinha: iaSozinha.checked, limite_mensal_usd: limite.value, email_avisos: avisos.value, assinatura: assin.value, texto_encaminhamento: encam.value })
             .then(function () { aviso("Configurações salvas."); }).catch(function (e) { aviso(e.message, true); });
         });
       } });
@@ -376,19 +394,22 @@
       var equipe = null;
       if (admin) {
         var nn = h("input", { type: "text", id: "nn" }), ne = h("input", { type: "email", id: "ne" }), ns = h("input", { type: "text", id: "ns", autocomplete: "off" });
+        var nsets = SETORES.filter(function (x) { return x.ativo; }).map(function (x) { return h("label", { classe: "chk" }, h("input", { type: "checkbox", value: x.id }), x.nome); });
         var np = h("select", { id: "np" }, h("option", { value: "atendente", texto: "Atendente" }), h("option", { value: "admin", texto: "Administrador" }));
         var btnNovo = h("button", { classe: "btn sec", type: "button", texto: "Cadastrar pessoa", onclick: function () {
-          ocupado(btnNovo, function () { return api("POST", "/usuarios", { nome: nn.value, email: ne.value, senha: ns.value, papel: np.value }).then(function () { aviso("Pessoa cadastrada. Passe a senha inicial a ela por um canal seguro."); telaConfig(); }).catch(function (e) { aviso(e.message, true); }); });
+          ocupado(btnNovo, function () { return api("POST", "/usuarios", { nome: nn.value, email: ne.value, senha: ns.value, papel: np.value, setores: nsets.map(function (l) { var i = l.querySelector("input"); return i.checked ? Number(i.value) : 0; }).filter(Boolean) }).then(function () { aviso("Pessoa cadastrada. Passe a senha inicial a ela por um canal seguro."); telaConfig(); }).catch(function (e) { aviso(e.message, true); }); });
         } });
         equipe = h("div", { classe: "card" },
           h("h3", { texto: "Equipe com acesso ao painel" }),
           h("table", null, h("tbody", null, USUARIOS.map(function (u) {
-            return h("tr", null, h("td", null, h("strong", { texto: u.nome }), h("div", { classe: "ajuda", texto: u.email })),
+            var nomesSet = SETORES.filter(function (x) { return (u.setores || []).indexOf(x.id) >= 0; }).map(function (x) { return x.nome; }).join(", ");
+            return h("tr", null, h("td", null, h("strong", { texto: u.nome }), h("div", { classe: "ajuda", texto: u.email }), h("div", { classe: "ajuda", texto: nomesSet ? "Setores: " + nomesSet : "Sem setor" })),
               h("td", { texto: (u.papel === "admin" ? "Administrador" : "Atendente") + (u.ativo ? "" : " · sem acesso") }),
               h("td", { style: "text-align:right" },
                 u.id !== EU.id ? h("button", { classe: "btn sec peq", type: "button", texto: u.ativo ? "Tirar acesso" : "Devolver acesso", onclick: function () {
                   api("PATCH", "/usuarios/" + u.id, { ativo: !u.ativo }).then(telaConfig).catch(function (e) { aviso(e.message, true); });
                 } }) : null, " ",
+                h("button", { classe: "btn sec peq", type: "button", texto: "Setores", onclick: function (e) { editarSetoresUsuario(u, e.currentTarget); } }), " ",
                 h("button", { classe: "btn sec peq", type: "button", texto: "Nova senha", onclick: function () {
                   var s = prompt("Nova senha para " + u.nome + " (mínimo 10 caracteres):");
                   if (s) api("PATCH", "/usuarios/" + u.id, { senha: s }).then(function () { aviso("Senha alterada."); }).catch(function (e) { aviso(e.message, true); });
@@ -397,8 +418,15 @@
           h("h3", { style: "margin-top:18px", texto: "Cadastrar alguém" }),
           h("label", { for: "nn", texto: "Nome" }), nn, h("label", { for: "ne", texto: "E-mail" }), ne,
           h("label", { for: "ns", texto: "Senha inicial (mínimo 10 caracteres)" }), ns, h("label", { for: "np", texto: "Papel" }), np,
+          h("label", { texto: "Setores que esta pessoa atende (recebe os avisos deles)" }), nsets,
           h("div", { style: "margin-top:12px" }, btnNovo));
       }
+
+      var cardSetores = h("div", { classe: "card", style: "margin-top:16px" },
+        h("h3", { texto: "Setores da ANAP" }),
+        h("p", { classe: "ajuda", style: "margin-top:-6px", texto: "Cada mensagem vai para um setor, pelo assunto escolhido no site ou pela leitura da IA. O setor recebe o aviso por e-mail (nos e-mails abaixo e nas pessoas ligadas a ele). Sem ninguém no setor, o aviso vai para o setor padrão." }),
+        SETORES.map(function (x) { return formSetor(x, admin); }),
+        admin ? h("details", { style: "margin-top:12px" }, h("summary", { texto: "Criar outro setor" }), formSetor(null, true)) : null);
 
       render("config", [
         h("h2", { texto: "Configurações" }),
@@ -413,6 +441,8 @@
             h("h3", { style: "margin-top:18px", texto: "E-mails" }),
             h("div", { classe: "alerta" + (r.email.configurado ? " ok" : ""), texto: r.email.configurado ? "Envio de e-mails configurado." : "Envio de e-mails ainda não configurado no servidor." }),
             h("label", { for: "ca", texto: "Outros e-mails que recebem aviso de mensagem nova (separe por vírgula)" }), avisos,
+            h("label", { for: "ce", texto: "Confirmação automática quando a mensagem vai para um setor" }), encam,
+            h("p", { classe: "ajuda", texto: "{nome} vira o primeiro nome da pessoa e {setor} o nome do setor. A assinatura e o protocolo entram no final." }),
             h("label", { for: "cs", texto: "Assinatura dos e-mails" }), assin,
             admin ? h("div", { style: "margin-top:14px" }, btnCfg) : h("p", { classe: "ajuda", texto: "Só administradores mudam estas configurações." }),
             admin ? h("p", { style: "margin-top:16px" }, h("a", { href: "/api/exportar.csv", texto: "Baixar todas as mensagens (planilha CSV)" })) : null),
@@ -424,15 +454,60 @@
               h("label", { for: "sa", texto: "Senha atual" }), sa, h("label", { for: "sn", texto: "Nova senha (mínimo 10 caracteres)" }), sn,
               h("div", { style: "margin-top:12px" }, btnSenha)),
             equipe)),
+        cardSetores,
       ]);
     }).catch(function (e) { aviso(e.message, true); });
+  }
+
+  function formSetor(x, admin) {
+    var nome = h("input", { type: "text", value: x ? x.nome : "", disabled: !admin, "aria-label": "Nome do setor" });
+    var desc = h("textarea", { style: "min-height:70px", disabled: !admin, "aria-label": "O que o setor atende" }); desc.value = x ? x.descricao : "";
+    var emails = h("input", { type: "text", value: x ? x.emails : "", disabled: !admin, placeholder: "responsavel@exemplo.org", "aria-label": "E-mails do setor" });
+    var atuais = x ? x.assuntos.split(",") : [];
+    var assuntos = ASSUNTOS.map(function (a) { return h("label", { classe: "chk", style: "display:inline-flex;margin:0 14px 4px 0" }, h("input", { type: "checkbox", value: a, checked: atuais.indexOf(a) >= 0, disabled: !admin }), a); });
+    var ativo = h("input", { type: "checkbox", checked: x ? !!x.ativo : true, disabled: !admin || !!(x && x.padrao) });
+    var btn = h("button", { classe: "btn sec peq", type: "button", texto: x ? "Salvar setor" : "Criar setor", onclick: function () {
+      ocupado(btn, function () {
+        return api(x ? "PUT" : "POST", "/setores" + (x ? "/" + x.id : ""), {
+          nome: nome.value, descricao: desc.value, emails: emails.value, ativo: ativo.checked,
+          assuntos: assuntos.map(function (l) { var i = l.querySelector("input"); return i.checked ? i.value : ""; }).filter(Boolean),
+        }).then(function () { aviso("Setor salvo."); telaConfig(); }).catch(function (e) { aviso(e.message, true); });
+      });
+    } });
+    var corpo = [
+      h("label", { texto: "Nome" }), nome,
+      h("label", { texto: "O que este setor atende (a IA usa isto para encaminhar)" }), desc,
+      h("label", { texto: "E-mails que recebem os avisos (separe por vírgula)" }), emails,
+      h("label", { texto: "Assuntos do formulário que vêm direto para cá" }), h("div", null, assuntos),
+      h("label", { classe: "chk" }, ativo, x && x.padrao ? "Ativo (o setor padrão fica sempre ativo)" : "Ativo"),
+      admin ? h("div", { style: "margin-top:8px" }, btn) : null];
+    if (!x) return h("div", { classe: "kb" }, corpo);
+    var qtd = listaEm(x.emails).length;
+    return h("details", { classe: "kb" + (x.ativo ? "" : " off") },
+      h("summary", { classe: "linha" }, h("span", { classe: "t", texto: x.nome }), x.padrao ? h("span", { classe: "etq s-nova", texto: "padrão" }) : null,
+        h("span", { classe: "ajuda direita", style: "margin:0", texto: (x.ativo ? "" : "desligado · ") + (qtd ? qtd + " e-mail(s) de aviso" : "sem e-mail de aviso próprio") })),
+      corpo);
+  }
+  function listaEm(t) { return String(t || "").split(/[,;\s]+/).filter(function (e) { return /@/.test(e); }); }
+
+  function editarSetoresUsuario(u, btn) {
+    var tr = btn.closest("tr"), prox = tr.nextElementSibling;
+    if (prox && prox.classList.contains("ed-set")) { prox.remove(); return; }
+    var caixas = SETORES.filter(function (x) { return x.ativo; }).map(function (x) {
+      return h("label", { classe: "chk" }, h("input", { type: "checkbox", value: x.id, checked: (u.setores || []).indexOf(x.id) >= 0 }), x.nome);
+    });
+    var salvar = h("button", { classe: "btn peq", type: "button", texto: "Salvar setores", onclick: function () {
+      var ids = caixas.map(function (l) { var i = l.querySelector("input"); return i.checked ? Number(i.value) : 0; }).filter(Boolean);
+      api("PATCH", "/usuarios/" + u.id, { setores: ids }).then(function () { aviso("Setores atualizados."); telaConfig(); }).catch(function (e) { aviso(e.message, true); });
+    } });
+    tr.after(h("tr", { classe: "ed-set" }, h("td", { colspan: "3" }, h("div", { classe: "ajuda", texto: "Setores que " + u.nome + " atende:" }), caixas, salvar)));
   }
 
   // ---------- rotas ----------
   function rota() {
     if (!EU) return;
     var p = location.hash.replace(/^#\/?/, "").split("/");
-    if (p[0] === "mensagens") telaMensagens(p[1] || null, null);
+    if (p[0] === "mensagens") telaMensagens(p[1] || "responder", null, p[2] || "");
     else if (p[0] === "m" && p[1]) telaMensagens(null, p[1]);
     else if (p[0] === "conhecimento") telaConhecimento();
     else if (p[0] === "config") telaConfig();
@@ -443,7 +518,7 @@
   function iniciar() {
     return api("GET", "/eu").then(function (u) {
       EU = u;
-      return Promise.all([api("GET", "/usuarios").then(function (r) { USUARIOS = r.itens; }), atualizarResumo()]);
+      return Promise.all([api("GET", "/usuarios").then(function (r) { USUARIOS = r.itens; }), carregarSetores(), atualizarResumo()]);
     }).then(rota);
   }
   // Atualiza o contador a cada minuto, sem recarregar a tela.

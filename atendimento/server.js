@@ -4,7 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { q, one, migrar, lerConfig, gravarConfig } from "./lib/db.js";
+import { q, one, migrar, lerConfig, gravarConfig, ASSUNTOS } from "./lib/db.js";
 import { criarSessao, encerrarSessao, exigirLogin, exigirAdmin, gerarHash, conferirSenha, garantirAdmin, limparSessoesVencidas } from "./lib/auth.js";
 import { enviarEmail, emailConfigurado } from "./lib/email.js";
 import { analisarMensagem, iaConfigurada, gastoDoMes, textoDoSite, MODELO } from "./lib/ia.js";
@@ -18,7 +18,6 @@ const ORIGENS = (process.env.ORIGENS_PERMITIDAS ||
   "https://amigosdanatureza.org,https://www.amigosdanatureza.org,https://editoraanap-tupa.github.io")
   .split(",").map((s) => s.trim()).filter(Boolean);
 
-const ASSUNTOS = ["Eventos", "Publicações e Editora", "Educação ambiental", "Instituto ANAP e Atlas", "Parcerias", "Imprensa", "Outro assunto"];
 const STATUS = ["nova", "aguardando", "respondida_ia", "respondida", "arquivada"];
 
 app.use((req, res, next) => {
@@ -65,10 +64,39 @@ function rodape(cfg, m) {
   return `\n\n--\n${cfg.assinatura}\n\nProtocolo do seu atendimento: ${m.protocolo}\nSua mensagem: "${m.mensagem.slice(0, 400)}${m.mensagem.length > 400 ? "…" : ""}"`;
 }
 
-async function emailsDaEquipe(cfg) {
-  const us = await q("SELECT email FROM usuarios WHERE ativo = 1 AND recebe_avisos = 1");
-  const extra = (cfg.email_avisos || "").split(/[,;\s]+/).filter(emailValido);
-  return [...new Set([...us.map((u) => u.email), ...extra])];
+const listaEmails = (t) => String(t || "").split(/[,;\s]+/).filter(emailValido);
+
+async function setorPadrao() {
+  return (await one("SELECT * FROM setores WHERE ativo = 1 ORDER BY padrao DESC, ordem, id LIMIT 1")) || null;
+}
+async function setorPorAssunto(assunto) {
+  const ss = await q("SELECT * FROM setores WHERE ativo = 1 ORDER BY ordem, id");
+  return ss.find((x) => x.assuntos.split(",").map((a) => a.trim()).includes(assunto)) || ss.find((x) => x.padrao) || ss[0] || null;
+}
+
+// Quem recebe o aviso: e-mails do setor + pessoas ligadas ao setor. Sem ninguém, vai para o setor padrão; sem ninguém lá, para toda a equipe.
+async function emailsDoSetor(setorId, cfg) {
+  const juntar = async (id) => {
+    const st = id ? await one("SELECT emails FROM setores WHERE id = ?", [id]) : null;
+    const us = id ? await q("SELECT u.email FROM usuario_setor x JOIN usuarios u ON u.id = x.usuario_id WHERE x.setor_id = ? AND u.ativo = 1 AND u.recebe_avisos = 1", [id]) : [];
+    return [...listaEmails(st?.emails), ...us.map((u) => u.email)];
+  };
+  let lista = await juntar(setorId);
+  if (!lista.length) { const p = await setorPadrao(); if (p && p.id !== setorId) lista = await juntar(p.id); }
+  if (!lista.length) lista = (await q("SELECT email FROM usuarios WHERE ativo = 1 AND recebe_avisos = 1")).map((u) => u.email);
+  return [...new Set([...lista, ...listaEmails(cfg.email_avisos)])];
+}
+
+async function avisarSetor(m, setorId, cfg, resumo, motivo) {
+  const para = await emailsDoSetor(setorId, cfg);
+  if (!para.length) return;
+  const st = setorId ? await one("SELECT nome FROM setores WHERE id = ?", [setorId]) : null;
+  const link = (process.env.URL_PAINEL || "").replace(/\/$/, "");
+  await enviarEmail({
+    para: para.join(","),
+    assunto: `[Painel ANAP] ${motivo || "Nova mensagem para responder"}${st ? " – " + st.nome : ""}: ${m.assunto}`,
+    texto: `Há uma mensagem do site para ${st ? "o setor " + st.nome : "a equipe"} responder.\n\nDe: ${m.nome}\nAssunto: ${m.assunto}\nResumo: ${resumo || m.mensagem.slice(0, 200)}\nProtocolo: ${m.protocolo}\n\nAbra o painel para responder${link ? `: ${link}/painel/#/m/${m.id}` : "."}`,
+  });
 }
 
 // ---------- processamento de uma mensagem nova ----------
@@ -79,6 +107,10 @@ async function processar(id) {
   let ia = { ok: false, erro: "IA desligada no painel" };
   if (cfg.ia_ativa === "1") ia = await analisarMensagem(m);
 
+  if (ia.ok && ia.setor && (await one("SELECT id FROM setores WHERE id = ? AND ativo = 1", [ia.setor]))) {
+    await q("UPDATE mensagens SET setor_id = ? WHERE id = ?", [ia.setor, id]);
+    m.setor_id = ia.setor;
+  }
   if (ia.ok) {
     await q("UPDATE mensagens SET ia_situacao = ?, ia_sugestao = ?, ia_motivo = ?, ia_resumo = ? WHERE id = ?", [
       ia.spam ? "spam" : ia.situacao, ia.resposta, txt(ia.falta, 500) || null, txt(ia.resumo, 300), id,
@@ -101,21 +133,16 @@ async function processar(id) {
     await evento(id, "sistema", "sistema", `A IA não analisou esta mensagem: ${ia.erro}. Ela seguiu para a equipe.`);
   }
 
-  // Encaminha ao responsável: confirmação automática para a pessoa e aviso para a equipe.
-  const conf = `Olá, ${primeiroNome(m.nome)},\n\nRecebemos sua mensagem e ela foi encaminhada ao responsável, que vai responder por este e-mail. Nosso atendimento é de segunda a sexta, das 9h às 18h.\n\nObrigado por falar com a ANAP.` + rodape(cfg, m);
+  // Encaminha ao setor responsável: confirmação padrão para a pessoa e aviso para o setor.
+  const st = m.setor_id ? await one("SELECT nome FROM setores WHERE id = ?", [m.setor_id]) : null;
+  const conf = (cfg.texto_encaminhamento || "")
+    .replaceAll("{nome}", primeiroNome(m.nome))
+    .replaceAll("{setor}", st ? st.nome : "equipe da ANAP")
+    .replaceAll("{protocolo}", m.protocolo) + rodape(cfg, m);
   const r = await enviarEmail({ para: m.email, assunto: `Recebemos sua mensagem – ANAP (protocolo ${m.protocolo})`, texto: conf });
-  await evento(id, "resposta", "automatico", "Confirmação automática: mensagem recebida e encaminhada ao responsável.", { enviado: r.ok, erro: r.erro });
+  await evento(id, "resposta", "automatico", `Confirmação automática: mensagem recebida e encaminhada${st ? " para " + st.nome : ""}.`, { enviado: r.ok, erro: r.erro });
   await q("UPDATE mensagens SET status = 'aguardando' WHERE id = ? AND status = 'nova'", [id]);
-
-  const equipe = await emailsDaEquipe(cfg);
-  if (equipe.length) {
-    const link = (process.env.URL_PAINEL || "").replace(/\/$/, "");
-    await enviarEmail({
-      para: equipe.join(","),
-      assunto: `[Painel ANAP] Nova mensagem para responder: ${m.assunto}`,
-      texto: `Chegou uma mensagem pelo site que precisa de resposta.\n\nDe: ${m.nome}\nAssunto: ${m.assunto}\nResumo: ${ia.ok ? ia.resumo : m.mensagem.slice(0, 200)}\n\nAbra o painel para responder${link ? `: ${link}/painel/#/m/${id}` : "."}`,
-    });
-  }
+  await avisarSetor(m, m.setor_id, cfg, ia.ok ? ia.resumo : null);
 }
 
 // ---------- rotas públicas (formulário do site) ----------
@@ -152,8 +179,9 @@ app.post("/api/publico/mensagem", assync(async (req, res) => {
   if (!limitar("email:" + m.email, 5, 24 * 3600e3)) return res.status(429).json({ erro: "Recebemos várias mensagens deste e-mail hoje. Aguarde a resposta da equipe." });
 
   const protocolo = await novoProtocolo();
-  const r = await q("INSERT INTO mensagens (protocolo, nome, email, telefone, assunto, mensagem, pagina) VALUES (?,?,?,?,?,?,?)", [
-    protocolo, m.nome, m.email, m.telefone || null, m.assunto, m.mensagem, m.pagina || null,
+  const setor = await setorPorAssunto(m.assunto);
+  const r = await q("INSERT INTO mensagens (protocolo, nome, email, telefone, assunto, mensagem, pagina, setor_id) VALUES (?,?,?,?,?,?,?,?)", [
+    protocolo, m.nome, m.email, m.telefone || null, m.assunto, m.mensagem, m.pagina || null, setor?.id || null,
   ]);
   res.json({ ok: true, protocolo });
   processar(r.insertId).catch((e) => console.error("Erro ao processar mensagem", r.insertId, e));
@@ -175,7 +203,10 @@ const painel = express.Router();
 painel.use(exigirLogin);
 app.use("/api", painel);
 
-painel.get("/eu", (req, res) => res.json(req.usuario));
+painel.get("/eu", assync(async (req, res) => {
+  const ss = await q("SELECT setor_id FROM usuario_setor WHERE usuario_id = ?", [req.usuario.id]);
+  res.json({ ...req.usuario, setores: ss.map((x) => x.setor_id) });
+}));
 painel.patch("/eu/senha", assync(async (req, res) => {
   const { atual, nova } = req.body || {};
   const u = await one("SELECT senha_hash FROM usuarios WHERE id = ?", [req.usuario.id]);
@@ -197,7 +228,10 @@ painel.get("/resumo", assync(async (req, res) => {
   const semana = await q("SELECT DATE(criado_em) AS dia, COUNT(*) AS n FROM mensagens WHERE criado_em >= DATE_SUB(UTC_DATE(), INTERVAL 13 DAY) GROUP BY DATE(criado_em) ORDER BY dia");
   const cfg = await lerConfig();
   const gasto = await gastoDoMes();
+  const porSetor = await q(`SELECT s.id, s.nome, COUNT(m.id) AS n FROM setores s LEFT JOIN mensagens m ON m.setor_id = s.id AND m.status IN ('nova','aguardando')
+    WHERE s.ativo = 1 GROUP BY s.id, s.nome ORDER BY s.ordem, s.id`);
   res.json({
+    porSetor: porSetor.map((x) => ({ ...x, n: Number(x.n) })),
     porStatus, paraResponder: porStatus.nova + porStatus.aguardando, naoLidas: Number(naoLidas.n), ultimosDias: semana,
     ia: { configurada: iaConfigurada(), ativa: cfg.ia_ativa === "1", respondeSozinha: cfg.ia_responde_sozinha === "1", modelo: MODELO, gastoMes: gasto.total, chamadasMes: gasto.chamadas, limite: Number(cfg.limite_mensal_usd) },
     email: { configurado: emailConfigurado() },
@@ -210,6 +244,8 @@ painel.get("/mensagens", assync(async (req, res) => {
   if (filtro === "responder") where.push("m.status IN ('nova','aguardando')");
   else if (STATUS.includes(filtro)) { where.push("m.status = ?"); p.push(filtro); }
   else if (filtro === "minhas") { where.push("m.responsavel_id = ? AND m.status IN ('nova','aguardando')"); p.push(req.usuario.id); }
+  else if (filtro === "meus_setores") { where.push("m.setor_id IN (SELECT setor_id FROM usuario_setor WHERE usuario_id = ?) AND m.status IN ('nova','aguardando')"); p.push(req.usuario.id); }
+  if (req.query.setor) { where.push("m.setor_id = ?"); p.push(Number(req.query.setor)); }
   const busca = txt(req.query.busca, 100);
   if (busca) {
     where.push("(m.nome LIKE ? OR m.email LIKE ? OR m.mensagem LIKE ? OR m.protocolo LIKE ? OR m.assunto LIKE ?)");
@@ -219,15 +255,15 @@ painel.get("/mensagens", assync(async (req, res) => {
   const pag = Math.max(1, Number(req.query.pagina) || 1);
   const rows = await q(
     `SELECT m.id, m.protocolo, m.nome, m.email, m.assunto, LEFT(m.mensagem, 160) AS trecho, m.status, m.lida, m.ia_situacao, m.ia_resumo,
-            m.criado_em, m.atualizado_em, u.nome AS responsavel
-       FROM mensagens m LEFT JOIN usuarios u ON u.id = m.responsavel_id
+            m.criado_em, m.atualizado_em, u.nome AS responsavel, s.nome AS setor
+       FROM mensagens m LEFT JOIN usuarios u ON u.id = m.responsavel_id LEFT JOIN setores s ON s.id = m.setor_id
       ${where.length ? "WHERE " + where.join(" AND ") : ""}
       ORDER BY m.criado_em DESC LIMIT 50 OFFSET ?`, [...p, (pag - 1) * 50]);
   res.json({ itens: rows });
 }));
 
 painel.get("/mensagens/:id", assync(async (req, res) => {
-  const m = await one("SELECT m.*, u.nome AS responsavel FROM mensagens m LEFT JOIN usuarios u ON u.id = m.responsavel_id WHERE m.id = ?", [req.params.id]);
+  const m = await one("SELECT m.*, u.nome AS responsavel, s.nome AS setor FROM mensagens m LEFT JOIN usuarios u ON u.id = m.responsavel_id LEFT JOIN setores s ON s.id = m.setor_id WHERE m.id = ?", [req.params.id]);
   if (!m) return res.status(404).json({ erro: "Mensagem não encontrada." });
   if (!m.lida) await q("UPDATE mensagens SET lida = 1 WHERE id = ?", [m.id]);
   const eventos = await q("SELECT e.*, u.nome AS usuario FROM eventos e LEFT JOIN usuarios u ON u.id = e.usuario_id WHERE e.mensagem_id = ? ORDER BY e.criado_em, e.id", [m.id]);
@@ -272,6 +308,14 @@ painel.patch("/mensagens/:id", assync(async (req, res) => {
     if (rid && !u) return res.status(400).json({ erro: "Responsável inválido." });
     await q("UPDATE mensagens SET responsavel_id = ? WHERE id = ?", [rid, m.id]);
     await evento(m.id, "sistema", "sistema", u ? `${req.usuario.nome} passou o atendimento para ${u.nome}.` : `${req.usuario.nome} tirou o responsável.`);
+  }
+  if (b.setor_id !== undefined) {
+    const st = await one("SELECT id, nome FROM setores WHERE id = ?", [Number(b.setor_id)]);
+    if (!st) return res.status(400).json({ erro: "Setor inválido." });
+    await q("UPDATE mensagens SET setor_id = ? WHERE id = ?", [st.id, m.id]);
+    await evento(m.id, "sistema", "sistema", `${req.usuario.nome} encaminhou para o setor ${st.nome}.`);
+    const full = await one("SELECT * FROM mensagens WHERE id = ?", [m.id]);
+    if (["nova", "aguardando"].includes(full.status)) avisarSetor(full, st.id, await lerConfig(), full.ia_resumo, "Mensagem encaminhada").catch(() => {});
   }
   if (b.lida !== undefined) await q("UPDATE mensagens SET lida = ? WHERE id = ?", [b.lida ? 1 : 0, m.id]);
   res.json({ ok: true });
@@ -343,11 +387,18 @@ painel.put("/config", exigirAdmin, assync(async (req, res) => {
   }
   if (b.email_avisos !== undefined) await gravarConfig("email_avisos", txt(b.email_avisos, 500));
   if (b.assinatura !== undefined) await gravarConfig("assinatura", txt(b.assinatura, 600));
+  if (b.texto_encaminhamento !== undefined) {
+    const t = txt(b.texto_encaminhamento, 2000);
+    if (t.length < 10) return res.status(400).json({ erro: "Escreva o texto da confirmação." });
+    await gravarConfig("texto_encaminhamento", t);
+  }
   res.json({ ok: true });
 }));
 
 painel.get("/usuarios", assync(async (req, res) => {
-  res.json({ itens: await q("SELECT id, nome, email, papel, ativo, recebe_avisos, criado_em FROM usuarios ORDER BY nome") });
+  const us = await q("SELECT id, nome, email, papel, ativo, recebe_avisos, criado_em FROM usuarios ORDER BY nome");
+  const ligs = await q("SELECT usuario_id, setor_id FROM usuario_setor");
+  res.json({ itens: us.map((u) => ({ ...u, setores: ligs.filter((l) => l.usuario_id === u.id).map((l) => l.setor_id) })) });
 }));
 painel.post("/usuarios", exigirAdmin, assync(async (req, res) => {
   const nome = txt(req.body?.nome, 120), email = txt(req.body?.email, 190).toLowerCase(), senha = String(req.body?.senha || "");
@@ -355,19 +406,54 @@ painel.post("/usuarios", exigirAdmin, assync(async (req, res) => {
   if (!nome || !emailValido(email)) return res.status(400).json({ erro: "Preencha nome e e-mail válidos." });
   if (senha.length < 10) return res.status(400).json({ erro: "A senha inicial precisa ter pelo menos 10 caracteres." });
   if (await one("SELECT id FROM usuarios WHERE email = ?", [email])) return res.status(400).json({ erro: "Já existe alguém com este e-mail." });
-  await q("INSERT INTO usuarios (nome, email, senha_hash, papel) VALUES (?,?,?,?)", [nome, email, await gerarHash(senha), papel]);
+  const r = await q("INSERT INTO usuarios (nome, email, senha_hash, papel) VALUES (?,?,?,?)", [nome, email, await gerarHash(senha), papel]);
+  await gravarSetoresDoUsuario(r.insertId, req.body?.setores);
   res.json({ ok: true });
 }));
 painel.patch("/usuarios/:id", exigirAdmin, assync(async (req, res) => {
   const id = Number(req.params.id), b = req.body || {};
   if (id === req.usuario.id && (b.ativo === false || b.papel === "atendente")) return res.status(400).json({ erro: "Você não pode tirar o seu próprio acesso de administrador." });
   if (b.ativo !== undefined) { await q("UPDATE usuarios SET ativo = ? WHERE id = ?", [b.ativo ? 1 : 0, id]); if (!b.ativo) await q("DELETE FROM sessoes WHERE usuario_id = ?", [id]); }
+  if (Array.isArray(b.setores)) await gravarSetoresDoUsuario(id, b.setores);
   if (b.papel) await q("UPDATE usuarios SET papel = ? WHERE id = ?", [b.papel === "admin" ? "admin" : "atendente", id]);
   if (b.senha) {
     if (String(b.senha).length < 10) return res.status(400).json({ erro: "A senha precisa ter pelo menos 10 caracteres." });
     await q("UPDATE usuarios SET senha_hash = ? WHERE id = ?", [await gerarHash(String(b.senha)), id]);
     await q("DELETE FROM sessoes WHERE usuario_id = ?", [id]);
   }
+  res.json({ ok: true });
+}));
+
+async function gravarSetoresDoUsuario(id, setores) {
+  if (!Array.isArray(setores)) return;
+  await q("DELETE FROM usuario_setor WHERE usuario_id = ?", [id]);
+  for (const sid of setores.map(Number).filter(Boolean)) await q("INSERT IGNORE INTO usuario_setor (usuario_id, setor_id) VALUES (?, ?)", [id, sid]);
+}
+
+// ---------- setores ----------
+painel.get("/setores", assync(async (req, res) => {
+  res.json({ itens: await q("SELECT * FROM setores ORDER BY ordem, id"), assuntos: ASSUNTOS });
+}));
+function lerSetor(b) {
+  return {
+    nome: txt(b.nome, 120), descricao: txt(b.descricao, 1000),
+    assuntos: (Array.isArray(b.assuntos) ? b.assuntos : []).filter((a) => ASSUNTOS.includes(a)).join(","),
+    emails: listaEmails(b.emails).join(", "), ativo: b.ativo === false ? 0 : 1,
+  };
+}
+painel.post("/setores", exigirAdmin, assync(async (req, res) => {
+  const x = lerSetor(req.body || {});
+  if (!x.nome || !x.descricao) return res.status(400).json({ erro: "Preencha o nome e o que o setor atende." });
+  await q("INSERT INTO setores (nome, descricao, assuntos, emails, ativo, ordem) VALUES (?,?,?,?,?, 99)", [x.nome, x.descricao, x.assuntos, x.emails, x.ativo]);
+  res.json({ ok: true });
+}));
+painel.put("/setores/:id", exigirAdmin, assync(async (req, res) => {
+  const x = lerSetor(req.body || {});
+  if (!x.nome || !x.descricao) return res.status(400).json({ erro: "Preencha o nome e o que o setor atende." });
+  const atual = await one("SELECT padrao FROM setores WHERE id = ?", [req.params.id]);
+  if (!atual) return res.status(404).json({ erro: "Setor não encontrado." });
+  if (atual.padrao && !x.ativo) return res.status(400).json({ erro: "O setor padrão não pode ser desligado." });
+  await q("UPDATE setores SET nome = ?, descricao = ?, assuntos = ?, emails = ?, ativo = ? WHERE id = ?", [x.nome, x.descricao, x.assuntos, x.emails, x.ativo, req.params.id]);
   res.json({ ok: true });
 }));
 

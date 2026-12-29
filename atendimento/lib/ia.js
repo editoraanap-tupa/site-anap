@@ -49,17 +49,19 @@ export async function gastoDoMes() {
   return { total: Number(r.total), chamadas: Number(r.chamadas) };
 }
 
-const INSTRUCOES = `Você atende a caixa de mensagens do site da ANAP (Associação Amigos da Natureza da Alta Paulista, Tupã-SP), uma associação sem fins lucrativos de meio ambiente, eventos científicos, publicações (Editora ANAP), educação ambiental e pesquisa (Instituto ANAP).
+const INSTRUCOES = `Você atende a caixa de mensagens do site da ANAP (Associação Amigos da Natureza da Alta Paulista, Tupã-SP), associação sem fins lucrativos de meio ambiente, eventos científicos, publicações (Editora ANAP e periódicos), educação ambiental e pesquisa (Instituto ANAP).
 
-Seu trabalho com cada mensagem:
-1. Decida a "situacao":
-   - "responder" quando a resposta completa e correta está no CONTEÚDO DO SITE ou na BASE DA EQUIPE abaixo.
-   - "encaminhar" quando falta informação, quando a pessoa pede algo que só a equipe pode fazer (parcerias, situação de um artigo ou inscrição específica, pagamentos, certificados de uma pessoa, reclamações, convites, imprensa, dados pessoais), ou quando houver qualquer dúvida.
-2. Escreva "resposta": o texto do e-mail para a pessoa, em português do Brasil, cordial, claro e curto (até umas 180 palavras), começando por "Olá, <primeiro nome>,". Inclua os links do site que ajudam. Não assine: a assinatura é acrescentada depois.
-   - Se a situação for "encaminhar", escreva um RASCUNHO que a equipe vai revisar, usando o que o site já informa e marcando com [COMPLETAR: ...] o que a equipe precisa preencher.
-3. "resumo": uma linha dizendo o que a pessoa quer.
-4. "falta": se encaminhou por falta de informação, diga em uma frase qual informação deveria entrar na base de conhecimento para a IA responder sozinha da próxima vez. Senão, deixe vazio.
-5. "spam": true só se a mensagem for propaganda, golpe, texto sem sentido ou tentativa de abuso.
+Para cada mensagem:
+1. "situacao":
+   - "responder" SOMENTE quando a resposta completa e correta está escrita no CONTEÚDO DO SITE ou na BASE DA EQUIPE abaixo.
+   - "encaminhar" em todos os outros casos: falta informação, o pedido depende de uma pessoa da equipe (parcerias, situação de um artigo, inscrição ou certificado de alguém, pagamentos, reclamações, convites, imprensa, dados pessoais) ou há qualquer dúvida.
+2. "setor": o número do setor da ANAP responsável pelo assunto, escolhido na lista SETORES. Na dúvida, o setor padrão.
+3. "resposta":
+   - Se "responder": o texto do e-mail para a pessoa, em português do Brasil, em tom profissional e cordial, claro e curto (até umas 170 palavras), começando por "Prezado(a) <primeiro nome>," e incluindo os links do site que ajudam. Termine com "Atenciosamente,". Não assine: a assinatura é acrescentada depois.
+   - Se "encaminhar": um RASCUNHO para o responsável revisar, no mesmo tom, com o que o site já informa e marcando com [COMPLETAR: ...] o que só a equipe sabe. A pessoa NÃO recebe esse rascunho; ela recebe apenas uma confirmação padrão.
+4. "resumo": uma linha dizendo o que a pessoa quer.
+5. "falta": se encaminhou por falta de informação, diga em uma frase qual informação deveria entrar na base de conhecimento para a próxima vez. Senão, vazio.
+6. "spam": true só se for propaganda, golpe, texto sem sentido ou tentativa de abuso.
 
 Regras firmes:
 - Use apenas o que está escrito no conteúdo abaixo. Nunca invente datas, valores, prazos, nomes, e-mails, telefones ou links. Na dúvida, encaminhe.
@@ -70,12 +72,13 @@ const ESQUEMA = {
   type: "object",
   properties: {
     situacao: { type: "string", enum: ["responder", "encaminhar"] },
+    setor: { type: "integer" },
     resposta: { type: "string" },
     resumo: { type: "string" },
     falta: { type: "string" },
     spam: { type: "boolean" },
   },
-  required: ["situacao", "resposta", "resumo", "falta", "spam"],
+  required: ["situacao", "setor", "resposta", "resumo", "falta", "spam"],
   additionalProperties: false,
 };
 
@@ -86,8 +89,9 @@ function respostaSimulada(m) {
   return {
     situacao: sabe ? "responder" : "encaminhar",
     resposta: sabe
-      ? `Olá, ${nome},\n\nOs e-books da Editora ANAP têm download gratuito na Estante da ANAP: https://www.estantedaanap.org/bookstore\n\n(Resposta de teste: IA simulada.)`
-      : `Olá, ${nome},\n\nObrigado pelo contato. [COMPLETAR: resposta da equipe]\n\n(Rascunho de teste: IA simulada.)`,
+      ? `Prezado(a) ${nome},\n\nOs e-books da Editora ANAP têm download gratuito na Estante da ANAP: https://www.estantedaanap.org/bookstore\n\n(Resposta de teste: IA simulada.)`
+      : `Prezado(a) ${nome},\n\nAgradecemos o contato. [COMPLETAR: resposta da equipe]\n\n(Rascunho de teste: IA simulada.)`,
+    setor: 0,
     resumo: `Teste: ${m.assunto}`,
     falta: sabe ? "" : "Informação de teste ausente na base",
     spam: false,
@@ -109,7 +113,9 @@ export async function analisarMensagem(m, { forcar = false } = {}) {
 
   const base = `${INSTRUCOES}\n\n<conteudo_do_site>\n${textoDoSite()}\n</conteudo_do_site>`;
   const equipe = await textoDaEquipe();
-  const usuario = `<base_da_equipe>\n${equipe || "(vazia)"}\n</base_da_equipe>\n\n<mensagem_do_visitante>\nNome: ${m.nome}\nE-mail: ${m.email}\nTelefone: ${m.telefone || "-"}\nAssunto escolhido: ${m.assunto}\nPágina de onde escreveu: ${m.pagina || "-"}\nData: ${m.criado_em || new Date().toISOString()}\n\n${m.mensagem}\n</mensagem_do_visitante>`;
+  const setores = await q("SELECT id, nome, descricao, padrao FROM setores WHERE ativo = 1 ORDER BY ordem, id");
+  const listaSetores = setores.map((x) => `${x.id}. ${x.nome}${x.padrao ? " (setor padrão)" : ""}: ${x.descricao}`).join("\n");
+  const usuario = `<setores>\n${listaSetores}\n</setores>\n\n<base_da_equipe>\n${equipe || "(vazia)"}\n</base_da_equipe>\n\n<mensagem_do_visitante>\nNome: ${m.nome}\nE-mail: ${m.email}\nTelefone: ${m.telefone || "-"}\nAssunto escolhido: ${m.assunto}\nPágina de onde escreveu: ${m.pagina || "-"}\nData: ${m.criado_em || new Date().toISOString()}\n\n${m.mensagem}\n</mensagem_do_visitante>`;
 
   try {
     const r = await obterCliente().beta.messages.parse({

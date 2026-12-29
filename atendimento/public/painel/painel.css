@@ -129,3 +129,9 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--borda)}
   .topo nav{order:3;flex:1 0 100%;margin:0 0 4px}
   .topo .quem{margin-left:auto}
 }
+.setores-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.setor-res{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--borda);border-radius:6px;text-decoration:none;color:var(--cinza);font-size:14px}
+.setor-res strong{font-size:22px;color:#b9c3c9;min-width:24px}
+.setor-res.tem{border-color:#f0dca5;background:var(--amar-cl);color:#5b4300}
+.setor-res.tem strong{color:#8a5a00}
+.kb summary{cursor:pointer;list-style:revert}

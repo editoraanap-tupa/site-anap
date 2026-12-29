@@ -51,6 +51,7 @@ const TABELAS = [
     pagina VARCHAR(255) NULL,
     status ENUM('nova','aguardando','respondida_ia','respondida','arquivada') NOT NULL DEFAULT 'nova',
     responsavel_id INT NULL,
+    setor_id INT NULL,
     ia_situacao VARCHAR(30) NULL,
     ia_sugestao TEXT NULL,
     ia_motivo VARCHAR(500) NULL,
@@ -92,6 +93,21 @@ const TABELAS = [
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX (criado_em)
   ) CHARACTER SET utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS setores (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(120) NOT NULL,
+    descricao VARCHAR(1000) NOT NULL,
+    assuntos VARCHAR(500) NOT NULL DEFAULT '',
+    emails VARCHAR(500) NOT NULL DEFAULT '',
+    padrao TINYINT(1) NOT NULL DEFAULT 0,
+    ativo TINYINT(1) NOT NULL DEFAULT 1,
+    ordem INT NOT NULL DEFAULT 0
+  ) CHARACTER SET utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS usuario_setor (
+    usuario_id INT NOT NULL,
+    setor_id INT NOT NULL,
+    PRIMARY KEY (usuario_id, setor_id)
+  ) CHARACTER SET utf8mb4`,
   `CREATE TABLE IF NOT EXISTS config (
     chave VARCHAR(60) PRIMARY KEY,
     valor TEXT NOT NULL
@@ -103,12 +119,40 @@ export const CONFIG_PADRAO = {
   ia_responde_sozinha: "1",
   limite_mensal_usd: "80",
   email_avisos: "",
+  texto_encaminhamento:
+    "Prezado(a) {nome},\n\nAgradecemos o seu contato com a ANAP. Sua mensagem foi recebida e encaminhada ao setor responsável ({setor}). Em breve você receberá notícias por este e-mail.\n\nAtenciosamente,",
   assinatura:
     "Equipe ANAP – Associação Amigos da Natureza da Alta Paulista\nTupã-SP · amigosdanatureza.org",
 };
 
+export const ASSUNTOS = [
+  "Institucional (sobre a ANAP)", "Livros e Editora ANAP", "Revistas científicas (periódicos)", "Eventos",
+  "Educação ambiental (EducaANAP e cursos EDAN)", "Instituto ANAP e Atlas", "Parcerias e apoio", "Imprensa", "Outro assunto",
+];
+
+// Setores para onde as mensagens são encaminhadas, seguindo a estrutura da ANAP (diretoria, departamentos e projetos).
+// Tudo pode ser renomeado, ajustado ou desligado no painel.
+export const SETORES_INICIAIS = [
+  ["Administração geral da ANAP", "Institucional: a associação, diretoria, associados, sede, documentos, declarações, imprensa, sugestões, reclamações e tudo o que não for de outro setor.", "Institucional (sobre a ANAP),Imprensa,Outro assunto", 1],
+  ["Editora ANAP (livros)", "Livros e e-books: publicar livro ou capítulo, ISBN, Conselho Editorial, Qualis Livro, Estante da ANAP, download ou compra de livros.", "Livros e Editora ANAP", 0],
+  ["Editor-chefe dos periódicos", "Revistas científicas (periódicos) da ANAP: submissão de artigos, normas, avaliação por pares, prazos, situação de um artigo, publicação e indexação.", "Revistas científicas (periódicos)", 0],
+  ["Gestão de eventos", "Departamento de Eventos: congressos, simpósios, fóruns e palestras, inscrições, envio de trabalhos para eventos, programação, certificados de eventos e anais.", "Eventos", 0],
+  ["Educação ambiental", "Departamento de Educação Ambiental: EducaANAP (Eco Legal Interativo), cursos EDAN e certificados de curso, palestras em escolas.", "Educação ambiental (EducaANAP e cursos EDAN)", 0],
+  ["Instituto ANAP (pesquisa e Atlas)", "Departamento de Estudo e Pesquisa Científica e Instituto ANAP: pesquisas, Atlas de Tupã, de São Paulo e do Brasil, dados e mapas.", "Instituto ANAP e Atlas", 0],
+  ["Planejamento e fomento (parcerias)", "Parcerias, convênios, apoio, patrocínio e projetos com órgãos públicos, universidades, escolas e organizações.", "Parcerias e apoio", 0],
+];
+
 export async function migrar() {
   for (const sql of TABELAS) await q(sql);
+  const col = await q("SHOW COLUMNS FROM mensagens LIKE 'setor_id'");
+  if (!col.length) await q("ALTER TABLE mensagens ADD COLUMN setor_id INT NULL AFTER responsavel_id");
+  const n = await q("SELECT COUNT(*) AS n FROM setores");
+  if (Number(n[0].n) === 0) {
+    let i = 0;
+    for (const [nome, descricao, assuntos, padrao] of SETORES_INICIAIS) {
+      await q("INSERT INTO setores (nome, descricao, assuntos, padrao, ordem) VALUES (?,?,?,?,?)", [nome, descricao, assuntos, padrao, i++]);
+    }
+  }
   for (const [k, v] of Object.entries(CONFIG_PADRAO)) {
     await q("INSERT IGNORE INTO config (chave, valor) VALUES (?, ?)", [k, v]);
   }
