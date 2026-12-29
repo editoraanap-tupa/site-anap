@@ -69,7 +69,8 @@
       var secs = [].slice.call(page.querySelectorAll(":scope > section[id], :scope > div > section[id]")).filter(function (s) { return s.offsetParent !== null || s.getClientRects().length; });
       var entries = secs.map(function (s) {
         var h = s.querySelector("h2"), eb = s.querySelector(".eyebrow");
-        var label = (eb && eb.textContent.trim()) || (h && h.textContent.trim()) || "";
+        var label = s.getAttribute("data-tab") || (eb && eb.textContent.trim()) || (h && h.textContent.trim()) || "";
+        if (s.getAttribute("data-tab")) return { s: s, label: label };
         label = label.replace(/\s+/g, " ").split(" · ")[0];
         if (label.length > 28 && h) label = h.textContent.trim();
         if (label.length > 30) label = label.slice(0, 28).replace(/\s+\S*$/, "") + "…";
@@ -84,19 +85,81 @@
         });
         var hero = page.querySelector(".page-hero");
         if (hero) hero.after(nav); else page.prepend(nav);
+        var anchor = document.createElement("div"); anchor.className = "subnav-pos"; nav.before(anchor);
+        /* Cada item do submenu é uma "tela": só a seção escolhida aparece (pedido da pessoa: sem página corrida). */
+        var groups = entries.map(function (x) {
+          var els = [x.s], n = x.s.nextElementSibling;
+          while (n && !entries.some(function (y) { return y.s === n || n.contains(y.s); }) && !n.classList.contains("pnx") && !n.classList.contains("page-hero") && n !== nav) { els.push(n); n = n.nextElementSibling; }
+          return els;
+        });
+        for (var pv = entries[0].s.previousElementSibling; pv; pv = pv.previousElementSibling) {
+          if (pv === nav || pv.classList.contains("page-hero") || pv.classList.contains("pnx")) break;
+          groups[0].unshift(pv);
+        }
+        groups.forEach(function (els, i) {
+          var tn = document.createElement("div"); tn.className = "tabnav";
+          var ww = document.createElement("div"); ww.className = "wrap"; tn.appendChild(ww);
+          if (i > 0) { var pa = document.createElement("a"); pa.className = "tn-prev"; pa.href = "#" + entries[i - 1].s.id; pa.innerHTML = "<small>Anterior</small>"; pa.appendChild(document.createTextNode("← " + entries[i - 1].label)); ww.appendChild(pa); }
+          if (i < groups.length - 1) { var na = document.createElement("a"); na.className = "tn-next"; na.href = "#" + entries[i + 1].s.id; na.innerHTML = "<small>Próxima</small>"; na.appendChild(document.createTextNode(entries[i + 1].label + " →")); ww.appendChild(na); }
+          els[els.length - 1].after(tn); els.push(tn);
+        });
+        page.classList.add("has-tabs");
         var active = null;
         function mark(i) {
-          if (active === i) return; active = i;
-          links.forEach(function (a, k) { a.classList.toggle("on", k === i); if (k === i) { a.setAttribute("aria-current", "true"); var r = a.offsetLeft - w.clientWidth / 2 + a.clientWidth / 2; w.scrollTo({ left: r, behavior: reduce ? "auto" : "smooth" }); } else a.removeAttribute("aria-current"); });
+          links.forEach(function (a, k) { a.classList.toggle("on", k === i); if (k === i) { a.setAttribute("aria-current", "page"); var r = a.offsetLeft - w.clientWidth / 2 + a.clientWidth / 2; w.scrollTo({ left: r, behavior: reduce ? "auto" : "smooth" }); } else a.removeAttribute("aria-current"); });
         }
-        function spy() {
-          var y = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr")) || 76) + nav.offsetHeight + 40, idx = 0;
-          entries.forEach(function (x, i) { if (x.s.getBoundingClientRect().top - y <= 0) idx = i; });
-          mark(idx);
+        function groupOf(id) {
+          var el = id && document.getElementById(id); if (!el) return -1;
+          for (var i = 0; i < groups.length; i++) for (var j = 0; j < groups[i].length; j++) if (groups[i][j] === el || groups[i][j].contains(el)) return i;
+          return -1;
         }
-        var tick = false;
-        window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; spy(); }); } }, { passive: true });
-        spy();
+        function toTop() {
+          var hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr")) || 76;
+          var y = anchor.getBoundingClientRect().top + window.pageYOffset - hdr; /* o submenu é fixo (sticky): mede pela marca logo antes dele */
+          window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+        }
+        function showTab(i) {
+          if (i === active) return false;
+          active = i;
+          groups.forEach(function (els, k) { els.forEach(function (el) { el.classList.toggle("tab-off", k !== i); }); });
+          mark(i);
+          window.dispatchEvent(new Event("resize"));
+          return true;
+        }
+        function fromHash(scroll) {
+          var h = decodeURIComponent(location.hash.slice(1));
+          if (h.charAt(0) === "/") return;
+          var g = groupOf(h);
+          if (g < 0) { if (active === null) showTab(0); return; }
+          showTab(g);
+          if (scroll) {
+            var isSec = entries[g].s.id === h;
+            /* depois do rolamento padrão das outras rotinas */
+            requestAnimationFrame(function () { requestAnimationFrame(function () {
+              if (isSec) toTop(); else { var el = document.getElementById(h); if (el) el.scrollIntoView(); }
+            }); });
+          }
+        }
+        links.forEach(function (a, i) {
+          a.addEventListener("click", function (e) {
+            if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+            e.preventDefault();
+            var id = entries[i].s.id;
+            if (location.hash.slice(1) !== id) history.pushState(null, "", "#" + id);
+            showTab(i); toTop();
+          });
+        });
+        document.addEventListener("click", function (e) {
+          var a = e.target.closest && e.target.closest('.tabnav a');
+          if (!a) return;
+          e.preventDefault();
+          var id = a.getAttribute("href").slice(1);
+          history.pushState(null, "", "#" + id);
+          showTab(groupOf(id)); toTop();
+        });
+        window.addEventListener("hashchange", function () { fromHash(true); });
+        window.addEventListener("popstate", function () { fromHash(true); });
+        fromHash(!!location.hash);
       }
     }
   } catch (e) { console.warn("ANAP subnav:", e && e.message); }
