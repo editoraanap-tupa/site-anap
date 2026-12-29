@@ -158,6 +158,8 @@ export async function migrar() {
   for (const sql of TABELAS) await q(sql);
   const col = await q("SHOW COLUMNS FROM mensagens LIKE 'setor_id'");
   if (!col.length) await q("ALTER TABLE mensagens ADD COLUMN setor_id INT NULL AFTER responsavel_id");
+  const ts = await q("SHOW COLUMNS FROM usuarios LIKE 'trocar_senha'");
+  if (!ts.length) await q("ALTER TABLE usuarios ADD COLUMN trocar_senha TINYINT(1) NOT NULL DEFAULT 0 AFTER recebe_avisos");
   const n = await q("SELECT COUNT(*) AS n FROM setores");
   if (Number(n[0].n) === 0) {
     let i = 0;

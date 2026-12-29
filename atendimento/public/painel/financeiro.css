@@ -1,0 +1,68 @@
+/* Financeiro e Contabilidade */
+.fcab{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.fcab h2{font-size:28px;margin-bottom:14px}
+.fcab input[type=month]{width:auto;min-width:190px}
+.fsub{margin:6px 0 18px}
+.fsub .ver-contab{margin-left:auto;background:none;border-style:dashed}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.fkpi{border-radius:12px}
+.fkpi .rot{font-size:13px;color:var(--cinza)}
+.fkpi .val{font-size:26px;font-weight:700;color:var(--azul);margin:2px 0}
+.fkpi .sub{font-size:12px;color:var(--cinza)}
+.fkpi.mau .val{color:var(--verm)}
+.flanc,.card.flanc{margin-top:16px;border-radius:12px}
+.fgrade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 16px}
+.fgrade .campo.dupla{grid-column:span 2}
+.fgrade .campo.inteira{grid-column:1/-1}
+.fgrade input[type=date],.fgrade input[type=file]{width:100%;padding:7px 9px;border:1px solid #c9d3da;border-radius:6px;background:#fff}
+.abas.tipo{margin:0 0 0 12px;gap:4px}
+.abas.tipo button{border-radius:20px;border:1px solid var(--borda);padding:5px 14px;font-size:13px;background:#fff}
+.abas.tipo button.ativo{background:var(--azul);color:#fff;border-color:var(--azul);font-weight:600}
+.rolar{overflow-x:auto}
+.ftab td,.ftab th{vertical-align:top}
+.ftab th{font-size:12px;color:var(--cinza);font-weight:600}
+.ftab td.num,.ftab th:nth-last-child(-n+1){white-space:nowrap}
+.ftab td.num{text-align:right;font-variant-numeric:tabular-nums}
+.ftab td.cinza{color:var(--cinza)}
+.ftab td.acoes{white-space:nowrap;text-align:right}
+.ftab td.acoes .btn{margin-left:4px}
+.ftab tr.entrada td.num:first-of-type{color:var(--verde)}
+.ftab tr.vencida td:first-child{color:var(--verm);font-weight:600}
+.ftab tr.cancelado td{opacity:.55;text-decoration:line-through}
+.ftab tr.cancelado td.acoes,.ftab tr.cancelado td:first-child{text-decoration:none}
+.ftab tr.sel td{background:var(--azul-cl)}
+.sem-nota{color:var(--verm);font-size:13px}
+.lnk-anexar{display:inline;font-weight:400;color:var(--azul2);cursor:pointer;text-decoration:underline;font-size:13px;margin:0}
+label.btn{display:inline-flex;margin:0;color:var(--verde)}
+label.btn:hover{background:var(--verde-cl)}
+.anexos{margin-top:12px;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.anexo{background:#f4f6f8;border:1px solid var(--borda);border-radius:14px;padding:2px 4px 2px 10px}
+.x{border:0;background:none;color:var(--verm);font-size:18px;line-height:1;cursor:pointer;padding:0 6px}
+.extrato{border-left:4px solid #f0dca5}
+.extrato.ok{border-left-color:var(--verde2)}
+.anexo-l{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--borda);font-size:14px}
+.anexo-l a{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.conferir{list-style:none;padding:0;margin:0 0 6px}
+ul.conferir li{padding:6px 0 6px 26px;position:relative;font-size:14px}
+ul.conferir li::before{position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+ul.conferir li.ok::before{content:"✓";background:var(--verde-cl);color:var(--verde)}
+ul.conferir li.falta::before{content:"!";background:var(--amar-cl);color:#8a5a00}
+.senha{font-family:ui-monospace,Consolas,monospace;font-size:16px;background:#fff;padding:1px 6px;border-radius:4px}
+.contab{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start}
+ul.meses{list-style:none;margin:0;padding:0}
+ul.meses li a{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:8px 6px;border-radius:6px;text-decoration:none;color:var(--azul);font-size:14px}
+ul.meses li a span:first-child::first-letter{text-transform:uppercase}
+ul.meses li.sel a,ul.meses li a:hover{background:var(--azul-cl)}
+ul.lista-arq{padding-left:18px;margin:0;font-size:14px}
+ul.lista-arq li{padding:3px 0}
+@media (max-width:900px){
+  .fgrade{grid-template-columns:1fr 1fr}
+  .contab{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .fgrade{grid-template-columns:1fr}
+  .fgrade .campo.dupla{grid-column:auto}
+}
+.ftab td:has(.lnk-anexar),.ftab td .sem-nota{white-space:nowrap}
+.fcab select{width:auto;min-width:120px}
+@media (max-width:560px){.grade.g4{grid-template-columns:1fr 1fr}.fkpi .val{font-size:19px}.fkpi{padding:14px}}

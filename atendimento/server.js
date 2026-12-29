@@ -8,6 +8,7 @@ import { q, one, migrar, lerConfig, gravarConfig, ASSUNTOS } from "./lib/db.js";
 import { criarSessao, encerrarSessao, exigirLogin, exigirAdmin, gerarHash, conferirSenha, garantirAdmin, limparSessoesVencidas } from "./lib/auth.js";
 import { enviarEmail, emailConfigurado } from "./lib/email.js";
 import { analisarMensagem, iaConfigurada, gastoDoMes, textoDoSite, MODELO } from "./lib/ia.js";
+import { migrarFin, rotasFinanceiro, rotasContabilidade, verificarFechamento } from "./lib/financeiro.js";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -24,6 +25,10 @@ app.use((req, res, next) => {
   res.set("X-Content-Type-Options", "nosniff");
   res.set("Referrer-Policy", "same-origin");
   res.set("X-Frame-Options", "DENY");
+  res.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  res.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  res.set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  if (req.path.startsWith("/api")) res.set("Cache-Control", "no-store");
   next();
 });
 app.use(express.json({ limit: "64kb" }));
@@ -83,7 +88,7 @@ async function emailsDoSetor(setorId, cfg) {
   };
   let lista = await juntar(setorId);
   if (!lista.length) { const p = await setorPadrao(); if (p && p.id !== setorId) lista = await juntar(p.id); }
-  if (!lista.length) lista = (await q("SELECT email FROM usuarios WHERE ativo = 1 AND recebe_avisos = 1")).map((u) => u.email);
+  if (!lista.length) lista = (await q("SELECT email FROM usuarios WHERE ativo = 1 AND recebe_avisos = 1 AND papel <> 'contabilidade'")).map((u) => u.email);
   return [...new Set([...lista, ...listaEmails(cfg.email_avisos)])];
 }
 
@@ -189,10 +194,14 @@ app.post("/api/publico/mensagem", assync(async (req, res) => {
 
 // ---------- login ----------
 app.post("/api/login", assync(async (req, res) => {
-  const email = txt(req.body?.email, 190).toLowerCase(), senha = String(req.body?.senha || "");
+  const email = txt(req.body?.email, 190).replace(/\s+/g, "").toLowerCase(), senha = String(req.body?.senha || "");
   if (!limitar("login:" + req.ip, 10, 15 * 60e3)) return res.status(429).json({ erro: "Muitas tentativas. Aguarde 15 minutos." });
+  const bloqueio = "loginerro:" + email;
+  if ((limites.get(bloqueio) || []).filter((t) => Date.now() - t < 30 * 60e3).length >= 8)
+    return res.status(429).json({ erro: "Muitas tentativas com este e-mail. Aguarde 30 minutos." });
   const u = await one("SELECT * FROM usuarios WHERE email = ? AND ativo = 1", [email]);
-  if (!u || !(await conferirSenha(senha, u.senha_hash))) return res.status(401).json({ erro: "E-mail ou senha incorretos." });
+  if (!u || !(await conferirSenha(senha, u.senha_hash))) { limitar(bloqueio, 1e9, 30 * 60e3); return res.status(401).json({ erro: "E-mail ou senha incorretos." }); }
+  limites.delete(bloqueio);
   await criarSessao(res, u.id);
   res.json({ ok: true });
 }));
@@ -201,6 +210,14 @@ app.post("/api/logout", assync(async (req, res) => { await encerrarSessao(req, r
 // Daqui para baixo, só a equipe logada.
 const painel = express.Router();
 painel.use(exigirLogin);
+// O escritório de contabilidade só vê a área da contabilidade (e a própria senha).
+painel.use((req, res, next) => {
+  if (req.usuario.papel !== "contabilidade") return next();
+  if (req.path === "/eu" || req.path === "/eu/senha" || req.path.startsWith("/contabilidade/")) return next();
+  res.status(403).json({ erro: "Este acesso é só da área da contabilidade." });
+});
+painel.use("/financeiro", rotasFinanceiro(exigirAdmin));
+painel.use("/contabilidade", rotasContabilidade());
 app.use("/api", painel);
 
 painel.get("/eu", assync(async (req, res) => {
@@ -209,10 +226,13 @@ painel.get("/eu", assync(async (req, res) => {
 }));
 painel.patch("/eu/senha", assync(async (req, res) => {
   const { atual, nova } = req.body || {};
-  const u = await one("SELECT senha_hash FROM usuarios WHERE id = ?", [req.usuario.id]);
-  if (!(await conferirSenha(String(atual || ""), u.senha_hash))) return res.status(400).json({ erro: "A senha atual não confere." });
-  if (String(nova || "").length < 10) return res.status(400).json({ erro: "A nova senha precisa ter pelo menos 10 caracteres." });
-  await q("UPDATE usuarios SET senha_hash = ? WHERE id = ?", [await gerarHash(String(nova)), req.usuario.id]);
+  const u = await one("SELECT senha_hash, trocar_senha FROM usuarios WHERE id = ?", [req.usuario.id]);
+  // No primeiro acesso a pessoa acabou de digitar a senha inicial para entrar: não pedimos de novo.
+  if (!u.trocar_senha && !(await conferirSenha(String(atual || ""), u.senha_hash))) return res.status(400).json({ erro: "A senha atual não confere." });
+  if (String(nova || "").length < 12) return res.status(400).json({ erro: "A nova senha precisa ter pelo menos 12 caracteres." });
+  await q("UPDATE usuarios SET senha_hash = ?, trocar_senha = 0 WHERE id = ?", [await gerarHash(String(nova)), req.usuario.id]);
+  // Trocar a senha encerra as outras sessões abertas (outros computadores/celulares).
+  await q("DELETE FROM sessoes WHERE usuario_id = ? AND token_hash <> ?", [req.usuario.id, req.tokenHash]);
   res.json({ ok: true });
 }));
 painel.patch("/eu/avisos", assync(async (req, res) => {
@@ -396,7 +416,7 @@ painel.put("/config", exigirAdmin, assync(async (req, res) => {
 }));
 
 painel.get("/usuarios", assync(async (req, res) => {
-  const us = await q("SELECT id, nome, email, papel, ativo, recebe_avisos, criado_em FROM usuarios ORDER BY nome");
+  const us = await q("SELECT id, nome, email, papel, ativo, recebe_avisos, criado_em FROM usuarios WHERE papel <> 'contabilidade' ORDER BY nome");
   const ligs = await q("SELECT usuario_id, setor_id FROM usuario_setor");
   res.json({ itens: us.map((u) => ({ ...u, setores: ligs.filter((l) => l.usuario_id === u.id).map((l) => l.setor_id) })) });
 }));
@@ -404,21 +424,22 @@ painel.post("/usuarios", exigirAdmin, assync(async (req, res) => {
   const nome = txt(req.body?.nome, 120), email = txt(req.body?.email, 190).toLowerCase(), senha = String(req.body?.senha || "");
   const papel = req.body?.papel === "admin" ? "admin" : "atendente";
   if (!nome || !emailValido(email)) return res.status(400).json({ erro: "Preencha nome e e-mail válidos." });
-  if (senha.length < 10) return res.status(400).json({ erro: "A senha inicial precisa ter pelo menos 10 caracteres." });
+  if (senha.length < 12) return res.status(400).json({ erro: "A senha inicial precisa ter pelo menos 12 caracteres." });
   if (await one("SELECT id FROM usuarios WHERE email = ?", [email])) return res.status(400).json({ erro: "Já existe alguém com este e-mail." });
-  const r = await q("INSERT INTO usuarios (nome, email, senha_hash, papel) VALUES (?,?,?,?)", [nome, email, await gerarHash(senha), papel]);
+  const r = await q("INSERT INTO usuarios (nome, email, senha_hash, papel, trocar_senha) VALUES (?,?,?,?,1)", [nome, email, await gerarHash(senha), papel]);
   await gravarSetoresDoUsuario(r.insertId, req.body?.setores);
   res.json({ ok: true });
 }));
 painel.patch("/usuarios/:id", exigirAdmin, assync(async (req, res) => {
   const id = Number(req.params.id), b = req.body || {};
+  if (await one("SELECT id FROM usuarios WHERE id = ? AND papel = 'contabilidade'", [id])) return res.status(400).json({ erro: "O acesso da contabilidade é gerenciado no Financeiro." });
   if (id === req.usuario.id && (b.ativo === false || b.papel === "atendente")) return res.status(400).json({ erro: "Você não pode tirar o seu próprio acesso de administrador." });
   if (b.ativo !== undefined) { await q("UPDATE usuarios SET ativo = ? WHERE id = ?", [b.ativo ? 1 : 0, id]); if (!b.ativo) await q("DELETE FROM sessoes WHERE usuario_id = ?", [id]); }
   if (Array.isArray(b.setores)) await gravarSetoresDoUsuario(id, b.setores);
   if (b.papel) await q("UPDATE usuarios SET papel = ? WHERE id = ?", [b.papel === "admin" ? "admin" : "atendente", id]);
   if (b.senha) {
-    if (String(b.senha).length < 10) return res.status(400).json({ erro: "A senha precisa ter pelo menos 10 caracteres." });
-    await q("UPDATE usuarios SET senha_hash = ? WHERE id = ?", [await gerarHash(String(b.senha)), id]);
+    if (String(b.senha).length < 12) return res.status(400).json({ erro: "A senha precisa ter pelo menos 12 caracteres." });
+    await q("UPDATE usuarios SET senha_hash = ?, trocar_senha = ? WHERE id = ?", [await gerarHash(String(b.senha)), id === req.usuario.id ? 0 : 1, id]);
     await q("DELETE FROM sessoes WHERE usuario_id = ?", [id]);
   }
   res.json({ ok: true });
@@ -474,6 +495,7 @@ app.listen(porta, () => console.log(`Atendimento ANAP rodando na porta ${porta}`
 async function preparar(tentativa = 1) {
   try {
     await migrar();
+    await migrarFin();
     await garantirAdmin();
     await limparSessoesVencidas();
   } catch (e) {
@@ -483,3 +505,6 @@ async function preparar(tentativa = 1) {
 }
 preparar();
 setInterval(() => limparSessoesVencidas().catch(() => {}), 6 * 3600e3).unref();
+// Fechamento mensal do financeiro (envio ou lembrete no dia configurado, padrão dia 10).
+setInterval(() => verificarFechamento().catch((e) => console.error("Fechamento do financeiro:", e.message)), 3600e3).unref();
+setTimeout(() => verificarFechamento().catch(() => {}), 120e3).unref();

@@ -21,20 +21,22 @@ function obterTransporte() {
 }
 
 // Envia e devolve { ok, erro }. Nunca lança erro para não travar o atendimento.
-export async function enviarEmail({ para, assunto, texto, responderPara }) {
+export async function enviarEmail({ para, copia, assunto, texto, responderPara, anexos }) {
   if (!emailConfigurado()) return { ok: false, erro: "Envio de e-mail ainda não configurado no servidor" };
   if (process.env.EMAIL_SIMULADO === "1") {
-    console.log(`[e-mail simulado] para=${para} assunto=${assunto}\n${texto}\n`);
+    console.log(`[e-mail simulado] para=${para}${copia ? " cc=" + copia : ""} assunto=${assunto} anexos=${(anexos || []).map((a) => a.filename + " (" + a.content.length + " bytes)").join(", ")}\n${texto}\n`);
     return { ok: true };
   }
   try {
     await obterTransporte().sendMail({
       from: process.env.EMAIL_REMETENTE || process.env.SMTP_USER,
       to: para,
+      cc: copia || undefined,
       replyTo: responderPara || process.env.EMAIL_RESPONDER_PARA || undefined,
       subject: assunto,
       text: texto,
       html: emHtml(texto),
+      attachments: anexos || undefined,
     });
     return { ok: true };
   } catch (e) {

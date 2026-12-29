@@ -71,29 +71,91 @@
         return api("POST", "/login", { email: email.value, senha: senha.value }).then(iniciar).catch(function (x) { erro.textContent = x.message; });
       });
     } },
-      h("div", { classe: "marca" }, h("i", { texto: "A" }), h("strong", { texto: "ANAP" })),
-      h("h1", { texto: "Painel de atendimento" }),
-      h("p", { texto: "Mensagens enviadas pelo site amigosdanatureza.org" }),
+      h("div", { classe: "marca" }, h("img", { src: "logo-anap.jpg", alt: "" }), h("strong", { texto: "Painel ANAP" })),
+      h("h1", { texto: "Painel administrativo" }),
+      h("p", { texto: "Atendimento, financeiro e contabilidade da ANAP" }),
       h("label", { for: "le", texto: "E-mail" }), email,
-      h("label", { for: "ls", texto: "Senha" }), senha,
+      h("label", { for: "ls", texto: "Senha" }), senha, verSenha([senha]),
       h("div", { style: "margin-top:18px" }, btn), erro);
     app.replaceChildren(h("div", { classe: "login" }, f));
     email.focus();
   }
+  // Caixinha "Mostrar senha", para conferir o que foi digitado.
+  function verSenha(campos) {
+    var c = h("input", { type: "checkbox", onchange: function () { campos.forEach(function (x) { x.type = c.checked ? "text" : "password"; }); } });
+    return h("label", { classe: "ver-senha" }, c, h("span", { texto: " Mostrar senha" }));
+  }
+  // Primeiro acesso (ou senha redefinida): a pessoa cria a própria senha antes de usar o painel.
+  function telaCriarSenha() {
+    var erro = h("div", { classe: "erro" });
+    var s1 = h("input", { type: "password", id: "n1", autocomplete: "new-password", required: true, minlength: 12 });
+    var s2 = h("input", { type: "password", id: "n2", autocomplete: "new-password", required: true, minlength: 12 });
+    var btn = h("button", { classe: "btn", type: "submit", texto: "Salvar minha senha" });
+    var f = h("form", { onsubmit: function (e) {
+      e.preventDefault(); erro.textContent = "";
+      if (s1.value !== s2.value) { erro.textContent = "As duas senhas não são iguais. Digite de novo."; return; }
+      ocupado(btn, function () {
+        return api("PATCH", "/eu/senha", { nova: s1.value }).then(function () { EU.trocar_senha = 0; aviso("Senha criada. A partir de agora, entre com ela."); return iniciar(); }).catch(function (x) { erro.textContent = x.message; });
+      });
+    } },
+      h("div", { classe: "marca" }, h("img", { src: "logo-anap.jpg", alt: "" }), h("strong", { texto: "Painel ANAP" })),
+      h("h1", { texto: "Crie a sua senha" }),
+      h("p", { texto: "Este é o seu primeiro acesso. Escolha uma senha só sua, com pelo menos 12 caracteres. Ela substitui a senha inicial." }),
+      h("label", { for: "n1", texto: "Nova senha" }), s1,
+      h("label", { for: "n2", texto: "Repita a nova senha" }), s2, verSenha([s1, s2]),
+      h("div", { style: "margin-top:18px" }, btn), erro);
+    app.replaceChildren(h("div", { classe: "login" }, f));
+    s1.focus();
+  }
 
   // ---------- estrutura ----------
+  // Áreas do painel administrativo. Para criar uma área nova, acrescente um bloco aqui (e as telas dela).
+  function areas() {
+    var n = RESUMO ? RESUMO.paraResponder : 0;
+    if (EU.papel === "contabilidade") return [{ nome: "Contabilidade", icone: "📒", itens: [["#/contabilidade", "Meses e documentos"]] }];
+    var lista = [
+      { nome: null, itens: [["#/", "Visão geral", "⌂"]] },
+      { nome: "Atendimento", icone: "✉", itens: [["#/atendimento", "Resumo"], ["#/mensagens", "Mensagens", null, n], ["#/conhecimento", "Base de conhecimento"], ["#/config", "Equipe, setores e IA"]] },
+    ];
+    if (EU.papel === "admin") {
+      lista.push({ nome: "Financeiro", icone: "R$", itens: [["#/financeiro", "Despesas e entradas"], ["#/financeiro/extratos", "Extratos bancários"], ["#/financeiro/recibos", "Recibos"], ["#/financeiro/envio", "Enviar à contabilidade"], ["#/financeiro/config", "Configurações"]] });
+      lista.push({ nome: "Contabilidade", icone: "📒", itens: [["#/contabilidade", "Área do escritório"]] });
+    }
+    return lista;
+  }
+  function linkAtivo(todos) {
+    var hs = location.hash || "#/", melhor = "";
+    if (/^#\/m\//.test(hs)) hs = "#/mensagens";
+    todos.forEach(function (l) {
+      var ok = l === "#/" ? (hs === "#/" || hs === "#" || hs === "") : (hs === l || hs.indexOf(l + "/") === 0);
+      if (ok && l.length > melhor.length) melhor = l;
+    });
+    return melhor;
+  }
   function moldura(ativo, conteudo) {
     var n = RESUMO ? RESUMO.paraResponder : 0;
-    document.title = (n ? "(" + n + ") " : "") + "Painel de atendimento · ANAP";
-    var links = [["#/", "Início", "inicio"], ["#/mensagens", "Mensagens", "mensagens"], ["#/conhecimento", "Base de conhecimento", "conhecimento"], ["#/config", "Configurações", "config"]];
+    document.title = (n && EU.papel !== "contabilidade" ? "(" + n + ") " : "") + "Painel ANAP";
+    var ar = areas(), todos = [];
+    ar.forEach(function (a) { a.itens.forEach(function (i) { todos.push(i[0]); }); });
+    var at = linkAtivo(todos);
+    var menu = h("nav", { classe: "menu-lateral", "aria-label": "Menu do painel" }, ar.map(function (a) {
+      var aberta = a.itens.some(function (i) { return i[0] === at; });
+      return h("div", { classe: "grupo" + (aberta ? " aberto" : "") },
+        a.nome ? h("div", { classe: "grupo-t" }, h("span", { classe: "ic", texto: a.icone || "•" }), a.nome) : null,
+        a.itens.map(function (i) {
+          return h("a", { href: i[0], classe: (i[0] === at ? "ativo" : "") + (a.nome ? "" : " topo-l"), "aria-current": i[0] === at ? "page" : null },
+            i[2] ? h("span", { classe: "ic", texto: i[2] }) : null, h("span", { texto: i[1] }), i[3] ? h("span", { classe: "badge", "data-badge": "mensagens", texto: i[3] }) : null);
+        }));
+    }));
+    var corpo = document.body;
+    var btnMenu = h("button", { classe: "abrir-menu", type: "button", "aria-label": "Abrir menu", texto: "☰", onclick: function () { corpo.classList.toggle("menu-aberto"); } });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) corpo.classList.remove("menu-aberto"); });
     return [
       h("header", { classe: "topo" },
-        h("div", { classe: "marca" }, h("i", { texto: "A" }), h("span", { texto: "Atendimento ANAP" })),
-        h("nav", { "aria-label": "Menu" }, links.map(function (l) {
-          return h("a", { href: l[0], classe: ativo === l[2] ? "ativo" : "" }, l[1], l[2] === "mensagens" && n ? h("span", { classe: "badge", texto: n }) : null);
-        })),
-        h("div", { classe: "quem" }, EU.nome, h("button", { type: "button", texto: "Sair", onclick: function () { api("POST", "/logout").finally(telaLogin); } }))),
-      h("main", null, conteudo),
+        btnMenu,
+        h("a", { classe: "marca", href: EU.papel === "contabilidade" ? "#/contabilidade" : "#/" }, h("img", { src: "logo-anap.jpg", alt: "" }), h("span", null, h("strong", { texto: "Painel ANAP" }), h("small", { texto: EU.papel === "contabilidade" ? "Área da contabilidade" : "Administração da associação" }))),
+        h("div", { classe: "quem" }, h("span", { classe: "quem-n", texto: EU.nome }), h("button", { type: "button", texto: "Sair", onclick: function () { api("POST", "/logout").finally(telaLogin); } }))),
+      h("div", { classe: "casca" }, menu, h("main", null, conteudo)),
     ];
   }
   function render(ativo, conteudo) { app.replaceChildren.apply(app, moldura(ativo, conteudo)); }
@@ -102,7 +164,43 @@
   function carregarSetores() { return api("GET", "/setores").then(function (r) { SETORES = r.itens; ASSUNTOS = r.assuntos; }); }
   function atualizarResumo() { return api("GET", "/resumo").then(function (r) { RESUMO = r; return r; }); }
 
-  // ---------- início ----------
+  // ---------- visão geral do painel (todas as áreas) ----------
+  function telaGeral() {
+    var adm = EU.papel === "admin";
+    Promise.all([atualizarResumo(), adm ? api("GET", "/financeiro/resumo").catch(function () { return null; }) : null]).then(function (r) {
+      var at = r[0], fin = r[1];
+      var hora = new Date().getHours(), saud = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
+      var cards = [
+        cardArea("✉", "Atendimento", at.paraResponder ? at.paraResponder + (at.paraResponder === 1 ? " mensagem esperando resposta" : " mensagens esperando resposta") : "Nenhuma mensagem esperando resposta",
+          [["não lidas", at.naoLidas], ["respondidas pela IA", at.porStatus.respondida_ia], ["respondidas pela equipe", at.porStatus.respondida]],
+          [["#/mensagens", "Abrir mensagens"], ["#/atendimento", "Resumo do atendimento"]], at.paraResponder ? "aviso" : "ok"),
+      ];
+      if (fin) {
+        var fr = window.ANAPFIN.util;
+        cards.push(cardArea("R$", "Financeiro", "Despesas pagas em " + fr.nomeMes(fin.mes) + ": " + fr.brl(fin.despesasMes),
+          [["a pagar", fr.brl(fin.aPagar)], ["vencidas", fr.brl(fin.vencidas)], ["sem nota no mês", fin.semNota]],
+          [["#/financeiro", "Lançar despesa"], ["#/financeiro/recibos", "Gerar recibo"]], fin.vencidas > 0 ? "aviso" : "ok"));
+        var ant = fin.anterior;
+        cards.push(cardArea("📒", "Contabilidade", ant.enviado_em ? fr.nomeMes(ant.mes) + " enviado ao escritório" + (ant.conferido_em ? " e conferido" : "") : "Envio de " + fr.nomeMes(ant.mes) + " até o dia " + fin.diaEnvio,
+          [["extratos de " + fr.nomeMes(ant.mes).split(" ")[0], ant.extratos + " de " + fin.contas], ["lançamentos", ant.lancamentos], ["observação do escritório", ant.obs ? "sim" : "não"]],
+          [["#/financeiro/envio/" + ant.mes, ant.enviado_em ? "Ver envio" : "Preparar envio"], ["#/contabilidade", "Área do escritório"]], ant.enviado_em ? "ok" : "aviso"));
+      }
+      render("inicio", [
+        h("h2", { texto: saud + ", " + EU.nome.split(" ")[0] }),
+        h("p", { classe: "ajuda", style: "margin-top:-10px;margin-bottom:18px", texto: "Resumo de todas as áreas do painel da ANAP." }),
+        h("div", { classe: "areas" }, cards),
+      ]);
+    }).catch(function (e) { aviso(e.message, true); });
+  }
+  function cardArea(ic, nome, destaque, numeros, links, estado) {
+    return h("section", { classe: "card area " + (estado || "") },
+      h("div", { classe: "area-cab" }, h("span", { classe: "area-ic", texto: ic }), h("h3", { texto: nome })),
+      h("p", { classe: "area-dest", texto: destaque }),
+      h("dl", { classe: "area-num" }, numeros.map(function (x) { return h("div", null, h("dt", { texto: x[0] }), h("dd", { texto: String(x[1]) })); })),
+      h("div", { classe: "linha" }, links.map(function (l, i) { return h("a", { classe: "btn" + (i ? " sec" : ""), href: l[0], texto: l[1] }); })));
+  }
+
+  // ---------- início do atendimento ----------
   function telaInicio() {
     atualizarResumo().then(function (r) {
       var avisos = [];
@@ -115,7 +213,7 @@
       for (var i = 13; i >= 0; i--) { var d = new Date(Date.now() - i * 864e5); var k = d.toISOString().slice(0, 10); dias.push([k, mapa[k] || 0]); }
       var max = Math.max.apply(null, dias.map(function (x) { return x[1]; }).concat([1]));
       render("inicio", [
-        h("h2", { texto: "Olá, " + EU.nome.split(" ")[0] }),
+        h("h2", { texto: "Atendimento" }),
         avisos,
         h("div", { classe: "card destaque" },
           h("div", { classe: "num", texto: r.paraResponder }),
@@ -411,13 +509,13 @@
                 } }) : null, " ",
                 h("button", { classe: "btn sec peq", type: "button", texto: "Setores", onclick: function (e) { editarSetoresUsuario(u, e.currentTarget); } }), " ",
                 h("button", { classe: "btn sec peq", type: "button", texto: "Nova senha", onclick: function () {
-                  var s = prompt("Nova senha para " + u.nome + " (mínimo 10 caracteres):");
+                  var s = prompt("Nova senha para " + u.nome + " (mínimo 12 caracteres):");
                   if (s) api("PATCH", "/usuarios/" + u.id, { senha: s }).then(function () { aviso("Senha alterada."); }).catch(function (e) { aviso(e.message, true); });
                 } })));
           }))),
           h("h3", { style: "margin-top:18px", texto: "Cadastrar alguém" }),
           h("label", { for: "nn", texto: "Nome" }), nn, h("label", { for: "ne", texto: "E-mail" }), ne,
-          h("label", { for: "ns", texto: "Senha inicial (mínimo 10 caracteres)" }), ns, h("label", { for: "np", texto: "Papel" }), np,
+          h("label", { for: "ns", texto: "Senha inicial (mínimo 12 caracteres)" }), ns, h("label", { for: "np", texto: "Papel" }), np,
           h("label", { texto: "Setores que esta pessoa atende (recebe os avisos deles)" }), nsets,
           h("div", { style: "margin-top:12px" }, btnNovo));
       }
@@ -451,7 +549,7 @@
               h("h3", { texto: "Minha conta" }),
               h("p", { classe: "ajuda", style: "margin-top:-6px", texto: EU.nome + " · " + EU.email }),
               h("label", { classe: "chk" }, meusAvisos, "Receber e-mail quando chegar mensagem para a equipe"),
-              h("label", { for: "sa", texto: "Senha atual" }), sa, h("label", { for: "sn", texto: "Nova senha (mínimo 10 caracteres)" }), sn,
+              h("label", { for: "sa", texto: "Senha atual" }), sa, h("label", { for: "sn", texto: "Nova senha (mínimo 12 caracteres)" }), sn,
               h("div", { style: "margin-top:12px" }, btnSenha)),
             equipe)),
         cardSetores,
@@ -504,30 +602,37 @@
   }
 
   // ---------- rotas ----------
+  window.ANAP = { h: h, api: api, aviso: aviso, render: render, ocupado: ocupado, quando: quando, eu: function () { return EU; } };
   function rota() {
     if (!EU) return;
     var p = location.hash.replace(/^#\/?/, "").split("/");
+    if (EU.papel === "contabilidade") { if (p[0] !== "contabilidade") history.replaceState(null, "", "#/contabilidade"); return window.ANAPFIN.contabilidade(p[0] === "contabilidade" ? p.slice(1) : []); }
+    if (p[0] === "financeiro" && EU.papel === "admin") return window.ANAPFIN.financeiro(p.slice(1));
+    if (p[0] === "contabilidade" && EU.papel === "admin") return window.ANAPFIN.contabilidade(p.slice(1));
     if (p[0] === "mensagens") telaMensagens(p[1] || "responder", null, p[2] || "");
     else if (p[0] === "m" && p[1]) telaMensagens(null, p[1]);
     else if (p[0] === "conhecimento") telaConhecimento();
     else if (p[0] === "config") telaConfig();
-    else telaInicio();
+    else if (p[0] === "atendimento") telaInicio();
+    else telaGeral();
   }
   window.addEventListener("hashchange", rota);
 
   function iniciar() {
     return api("GET", "/eu").then(function (u) {
       EU = u;
+      if (u.trocar_senha) { telaCriarSenha(); return "parar"; }
+      if (u.papel === "contabilidade") return null;
       return Promise.all([api("GET", "/usuarios").then(function (r) { USUARIOS = r.itens; }), carregarSetores(), atualizarResumo()]);
-    }).then(rota);
+    }).then(function (x) { if (x !== "parar") rota(); });
   }
   // Atualiza o contador a cada minuto, sem recarregar a tela.
   setInterval(function () {
-    if (!EU || document.hidden) return;
+    if (!EU || document.hidden || EU.papel === "contabilidade") return;
     atualizarResumo().then(function (r) {
       var n = r.paraResponder;
-      document.title = (n ? "(" + n + ") " : "") + "Painel de atendimento · ANAP";
-      var b = document.querySelector('.topo nav a[href="#/mensagens"]');
+      document.title = (n ? "(" + n + ") " : "") + "Painel ANAP";
+      var b = document.querySelector('.menu-lateral a[href="#/mensagens"]');
       if (b) { var s = b.querySelector(".badge"); if (n) { if (!s) { s = h("span", { classe: "badge" }); b.appendChild(s); } s.textContent = n; } else if (s) s.remove(); }
     }).catch(function () {});
   }, 60000);
