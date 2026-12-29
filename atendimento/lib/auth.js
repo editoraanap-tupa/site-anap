@@ -4,17 +4,17 @@ import bcrypt from "bcryptjs";
 import { q, one } from "./db.js";
 
 const COOKIE = "anap_sessao";
-const DIAS = 7;
+const HORAS = 12; // sessão expira em 12 horas
 const hash = (t) => crypto.createHash("sha256").update(t).digest("hex");
 
 export async function criarSessao(res, usuarioId) {
   const token = crypto.randomBytes(32).toString("base64url");
-  await q("INSERT INTO sessoes (token_hash, usuario_id, expira_em) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? DAY))", [hash(token), usuarioId, DIAS]);
+  await q("INSERT INTO sessoes (token_hash, usuario_id, expira_em) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? HOUR))", [hash(token), usuarioId, HORAS]);
   res.cookie(COOKIE, token, {
     httpOnly: true,
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
-    maxAge: DIAS * 864e5,
+    maxAge: HORAS * 3600e3,
     path: "/",
   });
 }
@@ -42,6 +42,10 @@ export async function exigirLogin(req, res, next) {
       );
       if (u) {
         req.usuario = u;
+        req.tokenHash = hash(t);
+        // Enquanto a senha inicial não for trocada, só é possível criar a nova senha.
+        const livre = ["/eu", "/eu/senha", "/logout"].includes(req.path);
+        if (u.trocar_senha && !livre) return res.status(403).json({ erro: "Crie a sua senha antes de usar o painel." });
         return next();
       }
     }

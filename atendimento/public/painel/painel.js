@@ -88,8 +88,8 @@
   // Primeiro acesso (ou senha redefinida): a pessoa cria a própria senha antes de usar o painel.
   function telaCriarSenha() {
     var erro = h("div", { classe: "erro" });
-    var s1 = h("input", { type: "password", id: "n1", autocomplete: "new-password", required: true, minlength: 8 });
-    var s2 = h("input", { type: "password", id: "n2", autocomplete: "new-password", required: true, minlength: 8 });
+    var s1 = h("input", { type: "password", id: "n1", autocomplete: "new-password", required: true, minlength: 12 });
+    var s2 = h("input", { type: "password", id: "n2", autocomplete: "new-password", required: true, minlength: 12 });
     var btn = h("button", { classe: "btn", type: "submit", texto: "Salvar minha senha" });
     var f = h("form", { onsubmit: function (e) {
       e.preventDefault(); erro.textContent = "";
@@ -100,7 +100,7 @@
     } },
       h("div", { classe: "marca" }, h("i", { texto: "A" }), h("strong", { texto: "ANAP" })),
       h("h1", { texto: "Crie a sua senha" }),
-      h("p", { texto: "Este é o seu primeiro acesso. Escolha uma senha só sua, com pelo menos 8 caracteres. Ela substitui a senha inicial." }),
+      h("p", { texto: "Este é o seu primeiro acesso. Escolha uma senha só sua, com pelo menos 12 caracteres. Ela substitui a senha inicial." }),
       h("label", { for: "n1", texto: "Nova senha" }), s1,
       h("label", { for: "n2", texto: "Repita a nova senha" }), s2, verSenha([s1, s2]),
       h("div", { style: "margin-top:18px" }, btn), erro);
@@ -438,13 +438,13 @@
                 } }) : null, " ",
                 h("button", { classe: "btn sec peq", type: "button", texto: "Setores", onclick: function (e) { editarSetoresUsuario(u, e.currentTarget); } }), " ",
                 h("button", { classe: "btn sec peq", type: "button", texto: "Nova senha", onclick: function () {
-                  var s = prompt("Nova senha para " + u.nome + " (mínimo 10 caracteres):");
+                  var s = prompt("Nova senha para " + u.nome + " (mínimo 12 caracteres):");
                   if (s) api("PATCH", "/usuarios/" + u.id, { senha: s }).then(function () { aviso("Senha alterada."); }).catch(function (e) { aviso(e.message, true); });
                 } })));
           }))),
           h("h3", { style: "margin-top:18px", texto: "Cadastrar alguém" }),
           h("label", { for: "nn", texto: "Nome" }), nn, h("label", { for: "ne", texto: "E-mail" }), ne,
-          h("label", { for: "ns", texto: "Senha inicial (mínimo 10 caracteres)" }), ns, h("label", { for: "np", texto: "Papel" }), np,
+          h("label", { for: "ns", texto: "Senha inicial (mínimo 12 caracteres)" }), ns, h("label", { for: "np", texto: "Papel" }), np,
           h("label", { texto: "Setores que esta pessoa atende (recebe os avisos deles)" }), nsets,
           h("div", { style: "margin-top:12px" }, btnNovo));
       }
@@ -478,7 +478,7 @@
               h("h3", { texto: "Minha conta" }),
               h("p", { classe: "ajuda", style: "margin-top:-6px", texto: EU.nome + " · " + EU.email }),
               h("label", { classe: "chk" }, meusAvisos, "Receber e-mail quando chegar mensagem para a equipe"),
-              h("label", { for: "sa", texto: "Senha atual" }), sa, h("label", { for: "sn", texto: "Nova senha (mínimo 8 caracteres)" }), sn,
+              h("label", { for: "sa", texto: "Senha atual" }), sa, h("label", { for: "sn", texto: "Nova senha (mínimo 12 caracteres)" }), sn,
               h("div", { style: "margin-top:12px" }, btnSenha)),
             equipe)),
         cardSetores,
