@@ -117,6 +117,7 @@ const TABELAS = [
 export const CONFIG_PADRAO = {
   ia_ativa: "1",
   ia_responde_sozinha: "1",
+  assistente_ativo: "1",
   limite_mensal_usd: "80",
   email_avisos: "",
   texto_encaminhamento:
