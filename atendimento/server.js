@@ -469,8 +469,17 @@ app.use((err, req, res, next) => {
 
 // ---------- início ----------
 const porta = Number(process.env.PORT || 3000);
-await migrar();
-await garantirAdmin();
-await limparSessoesVencidas();
-setInterval(() => limparSessoesVencidas().catch(() => {}), 6 * 3600e3).unref();
+// Sem "await" no topo do arquivo: a Hostinger (LiteSpeed) carrega o app com require().
 app.listen(porta, () => console.log(`Atendimento ANAP rodando na porta ${porta}`));
+async function preparar(tentativa = 1) {
+  try {
+    await migrar();
+    await garantirAdmin();
+    await limparSessoesVencidas();
+  } catch (e) {
+    console.error(`Falha ao preparar o banco de dados (tentativa ${tentativa}):`, e.message);
+    setTimeout(() => preparar(tentativa + 1), Math.min(60, 5 * tentativa) * 1000).unref();
+  }
+}
+preparar();
+setInterval(() => limparSessoesVencidas().catch(() => {}), 6 * 3600e3).unref();
