@@ -48,10 +48,8 @@
   var ABAS = [["", "Despesas e entradas"], ["extratos", "Extratos bancários"], ["recibos", "Recibos"], ["envio", "Enviar à contabilidade"], ["config", "Configurações"]];
   function telaFin(aba, titulo, sub, extra, corpo) {
     A().render("financeiro", [
+      h("div", { classe: "migalha" }, h("span", { texto: "Financeiro" }), " › ", h("span", { texto: (ABAS.filter(function (a) { return a[0] === aba; })[0] || ["", titulo])[1] })),
       h("div", { classe: "fcab" }, h("div", null, h("h2", { texto: titulo }), sub ? h("p", { classe: "ajuda", style: "margin-top:-10px", texto: sub }) : null), extra || null),
-      h("nav", { classe: "filtros fsub", "aria-label": "Financeiro" }, ABAS.map(function (a) {
-        return h("a", { href: "#/financeiro" + (a[0] ? "/" + a[0] : ""), classe: aba === a[0] ? "ativo" : "", texto: a[1] });
-      }), h("a", { href: "#/contabilidade", classe: "ver-contab", texto: "Ver como a contabilidade vê" })),
       corpo,
     ]);
     document.title = titulo + " · Financeiro ANAP";
@@ -569,6 +567,7 @@
   }
 
   window.ANAPFIN = {
+    util: { brl: brl, nomeMes: nomeMes },
     financeiro: function (p) {
       if (p[0] === "extratos") return telaExtratos(p[1]);
       if (p[0] === "recibos") return telaRecibos(p[1]);

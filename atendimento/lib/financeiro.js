@@ -638,6 +638,26 @@ export function rotasFinanceiro(exigirAdmin) {
     });
   }));
   rotasConsulta(r);
+  r.get("/resumo", assync(async (req, res) => {
+    const cfg = await lerConfig();
+    const hoje = hojeSP(), mes = hoje.slice(0, 7);
+    const [a, m] = mes.split("-").map(Number);
+    const ant = m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, "0")}`;
+    const soma = async (sql, p) => Number((await one(sql, p)).v || 0);
+    const st = (await one("SELECT * FROM fin_meses WHERE mes = ?", [ant])) || {};
+    res.json({
+      mes, diaEnvio: Number(cfg.fin_dia_envio || 10), contas: listaCfg(cfg.fin_contas).length,
+      despesasMes: await soma("SELECT SUM(valor) AS v FROM fin_lancamentos WHERE tipo='saida' AND situacao='pago' AND data >= ? AND data < ?", [`${mes}-01`, fimDoPeriodo(mes)]),
+      aPagar: await soma("SELECT SUM(valor) AS v FROM fin_lancamentos WHERE situacao='a_pagar' AND data >= ?", [hoje]),
+      vencidas: await soma("SELECT SUM(valor) AS v FROM fin_lancamentos WHERE situacao='a_pagar' AND data < ?", [hoje]),
+      semNota: await soma(`SELECT COUNT(*) AS v FROM fin_lancamentos l WHERE tipo='saida' AND situacao='pago' AND data >= ? AND data < ? AND NOT EXISTS (SELECT 1 FROM fin_arquivos a WHERE a.lancamento_id = l.id)`, [`${mes}-01`, fimDoPeriodo(mes)]),
+      anterior: {
+        mes: ant, enviado_em: st.enviado_em || null, conferido_em: st.conferido_em || null, obs: !!st.obs_contab,
+        lancamentos: await soma("SELECT COUNT(*) AS v FROM fin_lancamentos WHERE situacao='pago' AND data >= ? AND data < ?", [`${ant}-01`, fimDoPeriodo(ant)]),
+        extratos: await soma("SELECT COUNT(DISTINCT extrato_conta) AS v FROM fin_arquivos WHERE extrato_mes = ?", [ant]),
+      },
+    });
+  }));
   r.post("/lancamentos", assync(async (req, res) => {
     const x = lerLancamento(req.body || {}); const e = validar(x);
     if (e) return res.status(400).json({ erro: e });
