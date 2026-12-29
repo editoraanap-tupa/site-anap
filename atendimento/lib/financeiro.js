@@ -827,6 +827,7 @@ export function rotasFinanceiro(exigirAdmin) {
     const buf = req.body;
     const mime = Buffer.isBuffer(buf) && buf.length ? tipoReal(buf) : null;
     if (!mime || mime === "application/pdf") return res.status(400).json({ erro: "Envie a assinatura como imagem PNG ou JPG (até 2 MB)." });
+    if (!chave() && process.env.FIN_SEM_CIFRA !== "1") return res.status(400).json({ erro: "A assinatura só pode ser guardada depois da mudança para a hospedagem nova da ANAP (falta a chave de cifragem)." });
     await q(`INSERT INTO fin_imagens (chave, mime, cifrado, conteudo, usuario_id) VALUES ('assinatura', ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE mime = VALUES(mime), cifrado = VALUES(cifrado), conteudo = VALUES(conteudo), usuario_id = VALUES(usuario_id)`,
       [mime, chave() ? 1 : 0, chave() ? cifrar(buf) : buf, req.usuario.id]);
