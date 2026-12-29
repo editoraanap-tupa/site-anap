@@ -1,0 +1,52 @@
+  <!-- Caixa de mensagens (servidor de atendimento ANAP). Trocar data-api pelo endereço do servidor. -->
+  <section id="mensagem" class="am-sec" aria-labelledby="am-h">
+    <style>
+      .am-sec{padding:3rem 0;background:var(--bg-alt,#f4f6f3)}
+      .am-box{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line,#dde3e0);border-radius:var(--radius,10px);padding:clamp(1.25rem,3vw,2.25rem)}
+      .am-box h2{margin:.2rem 0 .4rem}
+      .am-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+      .am-grid .am-full{grid-column:1/-1}
+      .am-box label{display:block;font-weight:600;font-size:.92rem;margin:.9rem 0 .3rem;color:var(--navy,#0d2b3e)}
+      .am-box input,.am-box select,.am-box textarea{width:100%;padding:.7rem .8rem;border:1px solid #c5cfd4;border-radius:6px;font:inherit;background:#fff}
+      .am-box textarea{min-height:150px;resize:vertical}
+      .am-box input:focus,.am-box select:focus,.am-box textarea:focus{outline:3px solid var(--focus,#1769aa);outline-offset:1px}
+      .am-chk{display:flex!important;gap:.6rem;align-items:flex-start;font-weight:400!important;font-size:.9rem!important;color:inherit!important}
+      .am-chk input{width:auto;margin-top:.25rem}
+      .am-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+      .am-acoes{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:1.2rem}
+      .am-status{font-size:.92rem}
+      .am-erro{color:#b53a22}
+      .am-nota{font-size:.85rem;color:var(--muted,#5b6770);margin:.9rem 0 0}
+      .am-ok{text-align:center;padding:1.5rem 0 .5rem}.am-ok h3{margin:0 0 .6rem}.am-ok p{margin:0 0 1.2rem}
+      .am-ok strong.am-prot{font-family:var(--f-mono,monospace);font-size:1.1rem}
+      @media (max-width:640px){.am-grid{grid-template-columns:1fr}}
+    </style>
+    <div class="wrap">
+      <div class="am-box">
+        <span class="eyebrow">Caixa de mensagens</span>
+        <h2 id="am-h">Deixe sua mensagem</h2>
+        <p class="lead" style="margin:0">Escreva sua dúvida ou pedido. A resposta chega no seu e-mail. Quando a informação já está no site, você recebe na hora; nos demais casos, sua mensagem segue para o setor responsável da ANAP.</p>
+        <form id="anap-msg" data-api="https://ENDERECO-DO-SERVIDOR" novalidate>
+          <div class="am-grid">
+            <div><label for="am-nome">Nome</label><input id="am-nome" name="nome" type="text" autocomplete="name" required maxlength="150"></div>
+            <div><label for="am-email">E-mail para a resposta</label><input id="am-email" name="email" type="email" autocomplete="email" required maxlength="190"></div>
+            <div><label for="am-tel">Telefone ou WhatsApp <span style="font-weight:400">(opcional)</span></label><input id="am-tel" name="telefone" type="tel" autocomplete="tel" maxlength="40"></div>
+            <div><label for="am-ass">Assunto</label>
+              <select id="am-ass" name="assunto" required>
+                <option>Institucional (sobre a ANAP)</option><option>Livros e Editora ANAP</option><option>Revistas científicas (periódicos)</option><option>Eventos</option><option>Educação ambiental (EducaANAP e cursos EDAN)</option><option>Instituto ANAP e Atlas</option><option>Parcerias e apoio</option><option>Imprensa</option><option selected>Outro assunto</option>
+              </select></div>
+            <div class="am-full"><label for="am-msg">Mensagem</label><textarea id="am-msg" name="mensagem" required minlength="5" maxlength="5000"></textarea></div>
+            <div class="am-hp" aria-hidden="true"><label for="am-site">Não preencha</label><input id="am-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+            <div class="am-full"><label class="am-chk"><input name="consentimento" type="checkbox" required> Concordo que a ANAP use meu nome e contato apenas para responder esta mensagem.</label></div>
+          </div>
+          <div class="am-acoes"><button class="btn primary" type="submit">Enviar mensagem</button><span class="am-status" role="alert"></span></div>
+          <p class="am-nota">Uma assistente de inteligência artificial lê as mensagens e responde as dúvidas que o site já explica. O que não estiver no site segue para o setor responsável.</p>
+        </form>
+        <div id="anap-msg-ok" class="am-ok" hidden tabindex="-1">
+          <h3>Mensagem enviada!</h3>
+          <p>Seu protocolo é <strong class="am-prot"></strong>. A resposta vai para <strong class="am-email"></strong>. Confira também a caixa de spam.</p>
+          <button class="btn ghost" type="button" id="anap-msg-outra">Enviar outra mensagem</button>
+        </div>
+      </div>
+    </div>
+  </section>
