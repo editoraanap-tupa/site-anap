@@ -66,3 +66,5 @@ ul.lista-arq li{padding:3px 0}
 .ftab td:has(.lnk-anexar),.ftab td .sem-nota{white-space:nowrap}
 .fcab select{width:auto;min-width:120px}
 @media (max-width:560px){.grade.g4{grid-template-columns:1fr 1fr}.fkpi .val{font-size:19px}.fkpi{padding:14px}}
+.ass-prev{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;min-height:60px;padding:12px;border:1px dashed var(--borda);border-radius:8px;background:repeating-linear-gradient(45deg,#fff,#fff 8px,#f7f9fa 8px,#f7f9fa 16px)}
+.ass-prev img{max-height:90px;max-width:320px}

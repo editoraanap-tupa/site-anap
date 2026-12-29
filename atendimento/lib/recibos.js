@@ -32,6 +32,10 @@ export const TABELA_RECIBOS = `CREATE TABLE IF NOT EXISTS fin_recibos (
   UNIQUE KEY (ano, seq), INDEX (data)
 ) CHARACTER SET utf8mb4`;
 
+// A imagem da assinatura fica no banco (nunca no repositório); o Financeiro injeta quem a lê.
+let carregarAssinatura = async () => null;
+export function definirCarregadorAssinatura(fn) { carregarAssinatura = fn; }
+
 export const CONFIG_RECIBO = {
   rec_emitente: "Associação Amigos da Natureza da Alta Paulista – ANAP",
   rec_cnpj: "05.877.406/0001-70",
@@ -154,7 +158,12 @@ export async function pdfRecibo(r) {
   doc.text(`${c.rec_cidade}, ${dataExtenso(String(r.data).slice(0, 10))}.`, { width: W, align: "right" });
 
   // assinatura
-  const y = Math.max(doc.y + 70, 520);
+  let ass = null;
+  try { ass = await carregarAssinatura(); } catch (e) { console.error("Assinatura do recibo:", e.message); }
+  const y = Math.max(doc.y + (ass ? 95 : 70), ass ? 545 : 520);
+  if (ass) {
+    try { doc.image(ass, L + W / 2 - 110, y - 72, { fit: [220, 68], align: "center", valign: "bottom" }); } catch (e) { console.error("Imagem da assinatura:", e.message); }
+  }
   doc.moveTo(L + W / 2 - 150, y).lineTo(L + W / 2 + 150, y).lineWidth(0.8).strokeColor("#1d2a33").stroke();
   doc.font("Helvetica-Bold").fontSize(11).fillColor(AZUL).text(c.rec_assinante || c.rec_emitente, L, y + 6, { width: W, align: "center" });
   doc.font("Helvetica").fontSize(9.5).fillColor(CINZA);
