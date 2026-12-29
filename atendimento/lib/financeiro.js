@@ -524,7 +524,7 @@ async function gravarArquivo(req, extra) {
   if (!Buffer.isBuffer(buf) || !buf.length) return { erro: "Arquivo vazio." };
   const mime = tipoReal(buf);
   if (!mime) return { erro: "Envie PDF, JPG ou PNG." };
-  if (!chave() && process.env.NODE_ENV === "production") return { erro: "O servidor ainda não tem a chave de cifragem (FIN_CHAVE). Os arquivos só são aceitos com ela." };
+  if (!chave() && process.env.FIN_SEM_CIFRA !== "1") return { erro: "O servidor ainda não tem a chave de cifragem (FIN_CHAVE). Os arquivos só são aceitos com ela." };
   const sha = crypto.createHash("sha256").update(buf).digest("hex");
   const ext = { "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png" }[mime];
   const nome = nomeArquivo(req).replace(/\.[a-z0-9]{2,5}$/i, "") + ext;
