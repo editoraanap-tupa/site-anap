@@ -8,6 +8,7 @@ import { q, one, migrar, lerConfig, gravarConfig, ASSUNTOS } from "./lib/db.js";
 import { criarSessao, encerrarSessao, exigirLogin, exigirAdmin, gerarHash, conferirSenha, garantirAdmin, limparSessoesVencidas } from "./lib/auth.js";
 import { enviarEmail, emailConfigurado } from "./lib/email.js";
 import { analisarMensagem, iaConfigurada, gastoDoMes, textoDoSite, MODELO } from "./lib/ia.js";
+import { migrarFin, rotasFinanceiro, rotasContabilidade, verificarFechamento } from "./lib/financeiro.js";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -87,7 +88,7 @@ async function emailsDoSetor(setorId, cfg) {
   };
   let lista = await juntar(setorId);
   if (!lista.length) { const p = await setorPadrao(); if (p && p.id !== setorId) lista = await juntar(p.id); }
-  if (!lista.length) lista = (await q("SELECT email FROM usuarios WHERE ativo = 1 AND recebe_avisos = 1")).map((u) => u.email);
+  if (!lista.length) lista = (await q("SELECT email FROM usuarios WHERE ativo = 1 AND recebe_avisos = 1 AND papel <> 'contabilidade'")).map((u) => u.email);
   return [...new Set([...lista, ...listaEmails(cfg.email_avisos)])];
 }
 
@@ -209,6 +210,14 @@ app.post("/api/logout", assync(async (req, res) => { await encerrarSessao(req, r
 // Daqui para baixo, só a equipe logada.
 const painel = express.Router();
 painel.use(exigirLogin);
+// O escritório de contabilidade só vê a área da contabilidade (e a própria senha).
+painel.use((req, res, next) => {
+  if (req.usuario.papel !== "contabilidade") return next();
+  if (req.path === "/eu" || req.path === "/eu/senha" || req.path.startsWith("/contabilidade/")) return next();
+  res.status(403).json({ erro: "Este acesso é só da área da contabilidade." });
+});
+painel.use("/financeiro", rotasFinanceiro(exigirAdmin));
+painel.use("/contabilidade", rotasContabilidade());
 app.use("/api", painel);
 
 painel.get("/eu", assync(async (req, res) => {
@@ -407,7 +416,7 @@ painel.put("/config", exigirAdmin, assync(async (req, res) => {
 }));
 
 painel.get("/usuarios", assync(async (req, res) => {
-  const us = await q("SELECT id, nome, email, papel, ativo, recebe_avisos, criado_em FROM usuarios ORDER BY nome");
+  const us = await q("SELECT id, nome, email, papel, ativo, recebe_avisos, criado_em FROM usuarios WHERE papel <> 'contabilidade' ORDER BY nome");
   const ligs = await q("SELECT usuario_id, setor_id FROM usuario_setor");
   res.json({ itens: us.map((u) => ({ ...u, setores: ligs.filter((l) => l.usuario_id === u.id).map((l) => l.setor_id) })) });
 }));
@@ -423,6 +432,7 @@ painel.post("/usuarios", exigirAdmin, assync(async (req, res) => {
 }));
 painel.patch("/usuarios/:id", exigirAdmin, assync(async (req, res) => {
   const id = Number(req.params.id), b = req.body || {};
+  if (await one("SELECT id FROM usuarios WHERE id = ? AND papel = 'contabilidade'", [id])) return res.status(400).json({ erro: "O acesso da contabilidade é gerenciado no Financeiro." });
   if (id === req.usuario.id && (b.ativo === false || b.papel === "atendente")) return res.status(400).json({ erro: "Você não pode tirar o seu próprio acesso de administrador." });
   if (b.ativo !== undefined) { await q("UPDATE usuarios SET ativo = ? WHERE id = ?", [b.ativo ? 1 : 0, id]); if (!b.ativo) await q("DELETE FROM sessoes WHERE usuario_id = ?", [id]); }
   if (Array.isArray(b.setores)) await gravarSetoresDoUsuario(id, b.setores);
@@ -485,6 +495,7 @@ app.listen(porta, () => console.log(`Atendimento ANAP rodando na porta ${porta}`
 async function preparar(tentativa = 1) {
   try {
     await migrar();
+    await migrarFin();
     await garantirAdmin();
     await limparSessoesVencidas();
   } catch (e) {
@@ -494,3 +505,6 @@ async function preparar(tentativa = 1) {
 }
 preparar();
 setInterval(() => limparSessoesVencidas().catch(() => {}), 6 * 3600e3).unref();
+// Fechamento mensal do financeiro (envio ou lembrete no dia configurado, padrão dia 10).
+setInterval(() => verificarFechamento().catch((e) => console.error("Fechamento do financeiro:", e.message)), 3600e3).unref();
+setTimeout(() => verificarFechamento().catch(() => {}), 120e3).unref();

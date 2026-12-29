@@ -113,6 +113,8 @@
     var n = RESUMO ? RESUMO.paraResponder : 0;
     document.title = (n ? "(" + n + ") " : "") + "Painel de atendimento · ANAP";
     var links = [["#/", "Início", "inicio"], ["#/mensagens", "Mensagens", "mensagens"], ["#/conhecimento", "Base de conhecimento", "conhecimento"], ["#/config", "Configurações", "config"]];
+    if (EU.papel === "admin") links.splice(3, 0, ["#/financeiro", "Financeiro", "financeiro"]);
+    if (EU.papel === "contabilidade") links = [["#/contabilidade", "Contabilidade", "contabilidade"]];
     return [
       h("header", { classe: "topo" },
         h("div", { classe: "marca" }, h("i", { texto: "A" }), h("span", { texto: "Atendimento ANAP" })),
@@ -531,9 +533,13 @@
   }
 
   // ---------- rotas ----------
+  window.ANAP = { h: h, api: api, aviso: aviso, render: render, ocupado: ocupado, quando: quando, eu: function () { return EU; } };
   function rota() {
     if (!EU) return;
     var p = location.hash.replace(/^#\/?/, "").split("/");
+    if (EU.papel === "contabilidade") return window.ANAPFIN.contabilidade(p.slice(1));
+    if (p[0] === "financeiro" && EU.papel === "admin") return window.ANAPFIN.financeiro(p.slice(1));
+    if (p[0] === "contabilidade" && EU.papel === "admin") return window.ANAPFIN.contabilidade(p.slice(1));
     if (p[0] === "mensagens") telaMensagens(p[1] || "responder", null, p[2] || "");
     else if (p[0] === "m" && p[1]) telaMensagens(null, p[1]);
     else if (p[0] === "conhecimento") telaConhecimento();
@@ -546,12 +552,13 @@
     return api("GET", "/eu").then(function (u) {
       EU = u;
       if (u.trocar_senha) { telaCriarSenha(); return "parar"; }
+      if (u.papel === "contabilidade") return null;
       return Promise.all([api("GET", "/usuarios").then(function (r) { USUARIOS = r.itens; }), carregarSetores(), atualizarResumo()]);
     }).then(function (x) { if (x !== "parar") rota(); });
   }
   // Atualiza o contador a cada minuto, sem recarregar a tela.
   setInterval(function () {
-    if (!EU || document.hidden) return;
+    if (!EU || document.hidden || EU.papel === "contabilidade") return;
     atualizarResumo().then(function (r) {
       var n = r.paraResponder;
       document.title = (n ? "(" + n + ") " : "") + "Painel de atendimento · ANAP";
