@@ -135,3 +135,6 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--borda)}
 .setor-res.tem{border-color:#f0dca5;background:var(--amar-cl);color:#5b4300}
 .setor-res.tem strong{color:#8a5a00}
 .kb summary{cursor:pointer;list-style:revert}
+
+.login .ver-senha{display:flex;align-items:center;gap:6px;margin-top:8px;font-weight:400;font-size:.9rem;color:#4a5a63;cursor:pointer}
+.login .ver-senha input{width:auto;margin:0}

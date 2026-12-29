@@ -189,7 +189,7 @@ app.post("/api/publico/mensagem", assync(async (req, res) => {
 
 // ---------- login ----------
 app.post("/api/login", assync(async (req, res) => {
-  const email = txt(req.body?.email, 190).toLowerCase(), senha = String(req.body?.senha || "");
+  const email = txt(req.body?.email, 190).replace(/\s+/g, "").toLowerCase(), senha = String(req.body?.senha || "");
   if (!limitar("login:" + req.ip, 10, 15 * 60e3)) return res.status(429).json({ erro: "Muitas tentativas. Aguarde 15 minutos." });
   const u = await one("SELECT * FROM usuarios WHERE email = ? AND ativo = 1", [email]);
   if (!u || !(await conferirSenha(senha, u.senha_hash))) return res.status(401).json({ erro: "E-mail ou senha incorretos." });
@@ -209,10 +209,11 @@ painel.get("/eu", assync(async (req, res) => {
 }));
 painel.patch("/eu/senha", assync(async (req, res) => {
   const { atual, nova } = req.body || {};
-  const u = await one("SELECT senha_hash FROM usuarios WHERE id = ?", [req.usuario.id]);
-  if (!(await conferirSenha(String(atual || ""), u.senha_hash))) return res.status(400).json({ erro: "A senha atual não confere." });
-  if (String(nova || "").length < 10) return res.status(400).json({ erro: "A nova senha precisa ter pelo menos 10 caracteres." });
-  await q("UPDATE usuarios SET senha_hash = ? WHERE id = ?", [await gerarHash(String(nova)), req.usuario.id]);
+  const u = await one("SELECT senha_hash, trocar_senha FROM usuarios WHERE id = ?", [req.usuario.id]);
+  // No primeiro acesso a pessoa acabou de digitar a senha inicial para entrar: não pedimos de novo.
+  if (!u.trocar_senha && !(await conferirSenha(String(atual || ""), u.senha_hash))) return res.status(400).json({ erro: "A senha atual não confere." });
+  if (String(nova || "").length < 8) return res.status(400).json({ erro: "A nova senha precisa ter pelo menos 8 caracteres." });
+  await q("UPDATE usuarios SET senha_hash = ?, trocar_senha = 0 WHERE id = ?", [await gerarHash(String(nova)), req.usuario.id]);
   res.json({ ok: true });
 }));
 painel.patch("/eu/avisos", assync(async (req, res) => {
@@ -406,7 +407,7 @@ painel.post("/usuarios", exigirAdmin, assync(async (req, res) => {
   if (!nome || !emailValido(email)) return res.status(400).json({ erro: "Preencha nome e e-mail válidos." });
   if (senha.length < 10) return res.status(400).json({ erro: "A senha inicial precisa ter pelo menos 10 caracteres." });
   if (await one("SELECT id FROM usuarios WHERE email = ?", [email])) return res.status(400).json({ erro: "Já existe alguém com este e-mail." });
-  const r = await q("INSERT INTO usuarios (nome, email, senha_hash, papel) VALUES (?,?,?,?)", [nome, email, await gerarHash(senha), papel]);
+  const r = await q("INSERT INTO usuarios (nome, email, senha_hash, papel, trocar_senha) VALUES (?,?,?,?,1)", [nome, email, await gerarHash(senha), papel]);
   await gravarSetoresDoUsuario(r.insertId, req.body?.setores);
   res.json({ ok: true });
 }));
@@ -418,7 +419,7 @@ painel.patch("/usuarios/:id", exigirAdmin, assync(async (req, res) => {
   if (b.papel) await q("UPDATE usuarios SET papel = ? WHERE id = ?", [b.papel === "admin" ? "admin" : "atendente", id]);
   if (b.senha) {
     if (String(b.senha).length < 10) return res.status(400).json({ erro: "A senha precisa ter pelo menos 10 caracteres." });
-    await q("UPDATE usuarios SET senha_hash = ? WHERE id = ?", [await gerarHash(String(b.senha)), id]);
+    await q("UPDATE usuarios SET senha_hash = ?, trocar_senha = ? WHERE id = ?", [await gerarHash(String(b.senha)), id === req.usuario.id ? 0 : 1, id]);
     await q("DELETE FROM sessoes WHERE usuario_id = ?", [id]);
   }
   res.json({ ok: true });

@@ -75,10 +75,37 @@
       h("h1", { texto: "Painel de atendimento" }),
       h("p", { texto: "Mensagens enviadas pelo site amigosdanatureza.org" }),
       h("label", { for: "le", texto: "E-mail" }), email,
-      h("label", { for: "ls", texto: "Senha" }), senha,
+      h("label", { for: "ls", texto: "Senha" }), senha, verSenha([senha]),
       h("div", { style: "margin-top:18px" }, btn), erro);
     app.replaceChildren(h("div", { classe: "login" }, f));
     email.focus();
+  }
+  // Caixinha "Mostrar senha", para conferir o que foi digitado.
+  function verSenha(campos) {
+    var c = h("input", { type: "checkbox", onchange: function () { campos.forEach(function (x) { x.type = c.checked ? "text" : "password"; }); } });
+    return h("label", { classe: "ver-senha" }, c, h("span", { texto: " Mostrar senha" }));
+  }
+  // Primeiro acesso (ou senha redefinida): a pessoa cria a própria senha antes de usar o painel.
+  function telaCriarSenha() {
+    var erro = h("div", { classe: "erro" });
+    var s1 = h("input", { type: "password", id: "n1", autocomplete: "new-password", required: true, minlength: 8 });
+    var s2 = h("input", { type: "password", id: "n2", autocomplete: "new-password", required: true, minlength: 8 });
+    var btn = h("button", { classe: "btn", type: "submit", texto: "Salvar minha senha" });
+    var f = h("form", { onsubmit: function (e) {
+      e.preventDefault(); erro.textContent = "";
+      if (s1.value !== s2.value) { erro.textContent = "As duas senhas não são iguais. Digite de novo."; return; }
+      ocupado(btn, function () {
+        return api("PATCH", "/eu/senha", { nova: s1.value }).then(function () { EU.trocar_senha = 0; aviso("Senha criada. A partir de agora, entre com ela."); return iniciar(); }).catch(function (x) { erro.textContent = x.message; });
+      });
+    } },
+      h("div", { classe: "marca" }, h("i", { texto: "A" }), h("strong", { texto: "ANAP" })),
+      h("h1", { texto: "Crie a sua senha" }),
+      h("p", { texto: "Este é o seu primeiro acesso. Escolha uma senha só sua, com pelo menos 8 caracteres. Ela substitui a senha inicial." }),
+      h("label", { for: "n1", texto: "Nova senha" }), s1,
+      h("label", { for: "n2", texto: "Repita a nova senha" }), s2, verSenha([s1, s2]),
+      h("div", { style: "margin-top:18px" }, btn), erro);
+    app.replaceChildren(h("div", { classe: "login" }, f));
+    s1.focus();
   }
 
   // ---------- estrutura ----------
@@ -451,7 +478,7 @@
               h("h3", { texto: "Minha conta" }),
               h("p", { classe: "ajuda", style: "margin-top:-6px", texto: EU.nome + " · " + EU.email }),
               h("label", { classe: "chk" }, meusAvisos, "Receber e-mail quando chegar mensagem para a equipe"),
-              h("label", { for: "sa", texto: "Senha atual" }), sa, h("label", { for: "sn", texto: "Nova senha (mínimo 10 caracteres)" }), sn,
+              h("label", { for: "sa", texto: "Senha atual" }), sa, h("label", { for: "sn", texto: "Nova senha (mínimo 8 caracteres)" }), sn,
               h("div", { style: "margin-top:12px" }, btnSenha)),
             equipe)),
         cardSetores,
@@ -518,8 +545,9 @@
   function iniciar() {
     return api("GET", "/eu").then(function (u) {
       EU = u;
+      if (u.trocar_senha) { telaCriarSenha(); return "parar"; }
       return Promise.all([api("GET", "/usuarios").then(function (r) { USUARIOS = r.itens; }), carregarSetores(), atualizarResumo()]);
-    }).then(rota);
+    }).then(function (x) { if (x !== "parar") rota(); });
   }
   // Atualiza o contador a cada minuto, sem recarregar a tela.
   setInterval(function () {
