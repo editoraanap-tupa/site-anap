@@ -469,13 +469,14 @@
       var admin = EU.papel === "admin";
       var iaAtiva = h("input", { type: "checkbox", checked: c.ia_ativa === "1", disabled: !admin });
       var iaSozinha = h("input", { type: "checkbox", checked: c.ia_responde_sozinha === "1", disabled: !admin });
+      var iaChat = h("input", { type: "checkbox", checked: c.assistente_ativo === "1", disabled: !admin });
       var limite = h("input", { type: "number", id: "cl", min: "0", step: "1", value: c.limite_mensal_usd, disabled: !admin });
       var avisos = h("input", { type: "text", id: "ca", value: c.email_avisos, placeholder: "outro@exemplo.org", disabled: !admin });
       var assin = h("textarea", { id: "cs", style: "min-height:240px", disabled: !admin }); assin.value = c.assinatura;
       var encam = h("textarea", { id: "ce", style: "min-height:120px", disabled: !admin }); encam.value = c.texto_encaminhamento || "";
       var btnCfg = h("button", { classe: "btn", type: "button", texto: "Salvar configurações", onclick: function () {
         ocupado(btnCfg, function () {
-          return api("PUT", "/config", { ia_ativa: iaAtiva.checked, ia_responde_sozinha: iaSozinha.checked, limite_mensal_usd: limite.value, email_avisos: avisos.value, assinatura: assin.value, texto_encaminhamento: encam.value })
+          return api("PUT", "/config", { ia_ativa: iaAtiva.checked, ia_responde_sozinha: iaSozinha.checked, assistente_ativo: iaChat.checked, limite_mensal_usd: limite.value, email_avisos: avisos.value, assinatura: assin.value, texto_encaminhamento: encam.value })
             .then(function () { aviso("Configurações salvas."); }).catch(function (e) { aviso(e.message, true); });
         });
       } });
@@ -534,6 +535,7 @@
             h("div", { classe: "alerta" + (r.ia.configurada ? " ok" : ""), texto: r.ia.configurada ? "Chave da API instalada no servidor (modelo " + r.ia.modelo + ")." : "Falta instalar a chave da API no servidor." }),
             h("label", { classe: "chk" }, iaAtiva, "Usar a IA para ler as mensagens novas"),
             h("label", { classe: "chk" }, iaSozinha, "Deixar a IA responder sozinha quando a resposta estiver no site ou na base (senão, ela só sugere e a equipe envia)"),
+            h("label", { classe: "chk" }, iaChat, "Mostrar a janelinha do assistente nas páginas do site (conversa na hora, só com o que está no site; o resto vira mensagem para a equipe)"),
             h("label", { for: "cl", texto: "Limite de gasto por mês (US$)" }), limite,
             h("p", { classe: "ajuda", texto: "Gasto neste mês: " + usd(r.ia.gastoMes) + ". Ao chegar no limite, a IA para até o mês seguinte. Deixe abaixo dos créditos mensais da conta para nunca passar deles." }),
             h("h3", { style: "margin-top:18px", texto: "E-mails" }),
