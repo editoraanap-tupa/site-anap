@@ -58,6 +58,7 @@ try{(function () {
   var card = document.querySelector(".hag-ev"), past = document.querySelector(".hag-past");
   if (card) {
     var e = prox[0] || feitos[0], aberto = !!prox[0];
+    var agora = aberto && dt(e.inicio) <= hoje;
     if (e) {
       card.href = site(e);
       card.innerHTML = '<span class="hag-date"><b>' + dias(e) + "</b>" + mesAno(e) + '</span><span class="hag-body"><small>' +
@@ -65,6 +66,12 @@ try{(function () {
         "</small><strong>" + h(e.titulo) + "</strong><em>" + h(aberto ? (e.resumo || "Evento científico " + (e.formato || "online").toLowerCase()) : "Anais, certificados e gravações no site do evento") +
         '</em></span><span class="hag-go">' + (aberto ? "Inscreva-se →" : "Acessar o site do evento →") + "</span>";
       var h2 = document.getElementById("hag-h"); if (h2 && !aberto) h2.textContent = "Último evento";
+      if (agora) {
+        if (h2) h2.textContent = "Acontecendo agora";
+        card.classList.add("hag-live");
+        var sm = card.querySelector(".hag-body small"); if (sm) sm.innerHTML = '<i class="hag-dot"></i>Ao vivo · ' + h(e.formato || "Online");
+        var go = card.querySelector(".hag-go"); if (go) go.textContent = "Acompanhe →";
+      }
     }
     var p = aberto ? feitos[0] : feitos[1];
     if (past && p) {
