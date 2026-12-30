@@ -76,6 +76,7 @@ async function setorPadrao() {
   return (await one("SELECT * FROM setores WHERE ativo = 1 ORDER BY padrao DESC, ordem, id LIMIT 1")) || null;
 }
 async function setorPorAssunto(assunto) {
+  if ((await lerConfig()).so_padrao === "1") return setorPadrao();
   const ss = await q("SELECT * FROM setores WHERE ativo = 1 ORDER BY ordem, id");
   return ss.find((x) => x.assuntos.split(",").map((a) => a.trim()).includes(assunto)) || ss.find((x) => x.padrao) || ss[0] || null;
 }
@@ -113,7 +114,10 @@ async function processar(id) {
   let ia = { ok: false, erro: "IA desligada no painel" };
   if (cfg.ia_ativa === "1") ia = await analisarMensagem(m);
 
-  if (ia.ok && ia.setor && (await one("SELECT id FROM setores WHERE id = ? AND ativo = 1", [ia.setor]))) {
+  if (cfg.so_padrao === "1") {
+    const p = await setorPadrao();
+    if (p && m.setor_id !== p.id) { await q("UPDATE mensagens SET setor_id = ? WHERE id = ?", [p.id, id]); m.setor_id = p.id; }
+  } else if (ia.ok && ia.setor && (await one("SELECT id FROM setores WHERE id = ? AND ativo = 1", [ia.setor]))) {
     await q("UPDATE mensagens SET setor_id = ? WHERE id = ?", [ia.setor, id]);
     m.setor_id = ia.setor;
   }
@@ -428,6 +432,7 @@ painel.put("/config", exigirAdmin, assync(async (req, res) => {
   const b = req.body || {};
   if (b.ia_ativa !== undefined) await gravarConfig("ia_ativa", b.ia_ativa ? "1" : "0");
   if (b.ia_responde_sozinha !== undefined) await gravarConfig("ia_responde_sozinha", b.ia_responde_sozinha ? "1" : "0");
+  if (b.so_padrao !== undefined) await gravarConfig("so_padrao", b.so_padrao ? "1" : "0");
   if (b.assistente_ativo !== undefined) await gravarConfig("assistente_ativo", b.assistente_ativo ? "1" : "0");
   if (b.limite_mensal_usd !== undefined) {
     const v = Number(b.limite_mensal_usd);
@@ -504,6 +509,16 @@ painel.put("/setores/:id", exigirAdmin, assync(async (req, res) => {
   if (!atual) return res.status(404).json({ erro: "Setor não encontrado." });
   if (atual.padrao && !x.ativo) return res.status(400).json({ erro: "O setor padrão não pode ser desligado." });
   await q("UPDATE setores SET nome = ?, descricao = ?, assuntos = ?, emails = ?, ativo = ? WHERE id = ?", [x.nome, x.descricao, x.assuntos, x.emails, x.ativo, req.params.id]);
+  res.json({ ok: true });
+}));
+painel.delete("/setores/:id", exigirAdmin, assync(async (req, res) => {
+  const atual = await one("SELECT id, nome, padrao FROM setores WHERE id = ?", [req.params.id]);
+  if (!atual) return res.status(404).json({ erro: "Setor não encontrado." });
+  if (atual.padrao) return res.status(400).json({ erro: "O setor padrão não pode ser excluído." });
+  const p = await setorPadrao();
+  await q("UPDATE mensagens SET setor_id = ? WHERE setor_id = ?", [p ? p.id : null, atual.id]);
+  await q("DELETE FROM usuario_setor WHERE setor_id = ?", [atual.id]);
+  await q("DELETE FROM setores WHERE id = ?", [atual.id]);
   res.json({ ok: true });
 }));
 

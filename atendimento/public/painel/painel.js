@@ -521,9 +521,13 @@
           h("div", { style: "margin-top:12px" }, btnNovo));
       }
 
+      var soPadrao = h("input", { type: "checkbox", checked: c.so_padrao === "1", disabled: !admin, onchange: function () {
+        api("PUT", "/config", { so_padrao: soPadrao.checked }).then(function () { aviso(soPadrao.checked ? "Pronto: todas as mensagens vão para o setor padrão." : "Pronto: cada mensagem vai para o setor do assunto."); }).catch(function (e) { aviso(e.message, true); soPadrao.checked = !soPadrao.checked; });
+      } });
       var cardSetores = h("div", { classe: "card", style: "margin-top:16px" },
         h("h3", { texto: "Setores da ANAP" }),
-        h("p", { classe: "ajuda", style: "margin-top:-6px", texto: "Cada mensagem vai para um setor, pelo assunto escolhido no site ou pela leitura da IA. O setor recebe o aviso por e-mail (nos e-mails abaixo e nas pessoas ligadas a ele). Sem ninguém no setor, o aviso vai para o setor padrão." }),
+        h("p", { classe: "ajuda", style: "margin-top:-6px", texto: "Cada mensagem vai para um setor, pelo assunto escolhido no site ou pela leitura da IA. O setor recebe o aviso por e-mail (nos e-mails abaixo e nas pessoas ligadas a ele). Sem ninguém no setor, o aviso vai para o setor padrão. O setor padrão não precisa de e-mail: tudo dele aparece aqui no painel." }),
+        h("label", { classe: "chk", style: "margin:4px 0 12px" }, soPadrao, "Por enquanto, mandar todas as mensagens para o setor padrão (" + ((SETORES.filter(function (x) { return x.padrao; })[0] || {}).nome || "Administração geral") + ")"),
         SETORES.map(function (x) { return formSetor(x, admin); }),
         admin ? h("details", { style: "margin-top:12px" }, h("summary", { texto: "Criar outro setor" }), formSetor(null, true)) : null);
 
@@ -574,13 +578,17 @@
         }).then(function () { aviso("Setor salvo."); telaConfig(); }).catch(function (e) { aviso(e.message, true); });
       });
     } });
+    var btnExcluir = x && !x.padrao ? h("button", { classe: "btn sec peq", type: "button", style: "color:#b42318", texto: "Excluir setor", onclick: function () {
+      if (!confirm("Excluir o setor " + x.nome + "? As mensagens dele passam para o setor padrão. Isso não pode ser desfeito.")) return;
+      ocupado(btnExcluir, function () { return api("DELETE", "/setores/" + x.id).then(function () { aviso("Setor excluído."); telaConfig(); }).catch(function (e) { aviso(e.message, true); }); });
+    } }) : null;
     var corpo = [
       h("label", { texto: "Nome" }), nome,
       h("label", { texto: "O que este setor atende (a IA usa isto para encaminhar)" }), desc,
       h("label", { texto: "E-mails que recebem os avisos (separe por vírgula)" }), emails,
       h("label", { texto: "Assuntos do formulário que vêm direto para cá" }), h("div", null, assuntos),
       h("label", { classe: "chk" }, ativo, x && x.padrao ? "Ativo (o setor padrão fica sempre ativo)" : "Ativo"),
-      admin ? h("div", { style: "margin-top:8px" }, btn) : null];
+      admin ? h("div", { style: "margin-top:8px" }, btn, x && !x.padrao ? [" ", btnExcluir] : null) : null];
     if (!x) return h("div", { classe: "kb" }, corpo);
     var qtd = listaEm(x.emails).length;
     return h("details", { classe: "kb" + (x.ativo ? "" : " off") },
