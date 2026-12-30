@@ -1,4 +1,4 @@
-import { respostaPronta } from "./respostas.js";
+import { respostaPronta, SEM_ATENDENTES } from "./respostas.js";
 // Conversas ao vivo do atendimento do site: o visitante conversa na janelinha, a IA responde só com o
 // conteúdo do site e a equipe acompanha tudo no painel, podendo assumir a conversa e responder ali mesmo.
 import crypto from "node:crypto";
@@ -92,7 +92,7 @@ export function rotasPublicas(app, { assync, limitar, txt, assistenteAtivo, conv
       } else if (respostaPronta(texto)) {
         await addMsg(c.id, "ia", respostaPronta(texto));
       } else if (!(await assistenteAtivo())) {
-        await addMsg(c.id, "sistema", "O atendimento automático está indisponível agora. Deixe sua mensagem para a equipe, que responde por e-mail.");
+        await addMsg(c.id, "sistema", SEM_ATENDENTES);
         encaminhar = true;
       } else {
         const r = await conversarAssistente(hist, ASSUNTOS);
@@ -101,7 +101,7 @@ export function rotasPublicas(app, { assync, limitar, txt, assistenteAtivo, conv
           encaminhar = !!r.encaminhar;
           if (ASSUNTOS.includes(r.assunto)) { assunto = r.assunto; await q("UPDATE conversas SET assunto = ? WHERE id = ?", [assunto, c.id]); }
         } else {
-          await addMsg(c.id, "sistema", "Não consegui responder agora. Deixe sua mensagem para a equipe, que responde por e-mail.");
+          await addMsg(c.id, "sistema", SEM_ATENDENTES);
           encaminhar = true;
         }
       }
