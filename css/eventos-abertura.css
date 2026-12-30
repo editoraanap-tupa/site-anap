@@ -1,0 +1,59 @@
+/* Eventos: tela "Eventos ANAP" (retrospectiva 2026). Artes inteiras: sem corte e sem distorção. */
+.ev26{padding:0 0 clamp(2.5rem,2rem + 2vw,4rem);background:var(--surface)}
+.ev26-band{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:#0d2b3e;padding:clamp(2.75rem,2rem + 3vw,4.5rem) 0 clamp(8rem,6rem + 6vw,11rem)}
+.ev26-bg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:.32;filter:saturate(.7)}
+.ev26-band::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#0d2b3e 18%,rgb(13 43 62/.82) 55%,rgb(23 96 63/.7))}
+.ev26-eyebrow{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--f-mono);font-size:.75rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#f5c96a}
+.ev26-eyebrow::before{content:"";width:28px;height:2px;background:#f5b521}
+.ev26-band h2{margin:.6rem 0 .8rem;color:#fff;font-size:clamp(2.2rem,1.6rem + 2.6vw,3.6rem);line-height:1.05}
+.ev26-lead{max-width:46rem;margin:0;font-size:clamp(1.02rem,.95rem + .3vw,1.18rem);line-height:1.6;color:rgb(255 255 255/.86)}
+.ev26-nums{list-style:none;margin:clamp(1.75rem,1.2rem + 1.5vw,2.5rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:60rem;border-top:1px solid rgb(255 255 255/.22)}
+.ev26-nums li{display:grid;gap:.3rem;align-content:start;padding:1.1rem 1rem 0 0}
+.ev26-nums li+li{padding-left:1.25rem;border-left:1px solid rgb(255 255 255/.18)}
+.ev26-nums b{font-family:var(--f-display);font-weight:500;font-size:clamp(2.2rem,1.6rem + 2vw,3.2rem);line-height:1;color:#fff}
+.ev26-nums span{font-size:.88rem;line-height:1.35;color:rgb(255 255 255/.75)}
+
+.ev26-cards{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,.6rem + 1.4vw,1.75rem);margin-top:clamp(-8rem,-5rem - 4vw,-6rem)}
+.ev26-card{display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:var(--bg,#fff);border:1px solid var(--line);box-shadow:0 24px 50px -28px rgb(13 43 62/.55);transition:transform .3s,box-shadow .3s}
+.ev26-card:hover{transform:translateY(-4px);box-shadow:0 30px 60px -28px rgb(13 43 62/.6)}
+.ev26-media{position:relative;display:block;overflow:hidden;line-height:0}
+.ev26-media picture,.ev26-media img{display:block;width:100%;height:auto}
+.ev26-media:not(.ev26-anais) img{transition:transform .6s ease}
+.ev26-card:hover .ev26-media:not(.ev26-anais) img{transform:scale(1.025)}
+
+/* Painel dos anais (mesma proporção da arte do Simpósio, para os dois cards ficarem alinhados) */
+.ev26-anais{aspect-ratio:1774/768;display:flex;align-items:center;gap:clamp(1rem,2.4vw,2rem);padding:0 clamp(1.25rem,3vw,2.25rem);line-height:1.3;text-decoration:none;color:#fff;background:radial-gradient(120% 140% at 0% 100%,#2c8a5c 0%,transparent 55%),linear-gradient(120deg,#123f2c,#1d5a42 55%,#0d2b3e)}
+.ev26-anais picture{flex:none;height:84%;width:auto;transform:rotate(-3deg);transition:transform .4s ease}
+.ev26-anais img{height:100%;width:auto;border-radius:3px;box-shadow:0 18px 30px -12px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.15)}
+.ev26-card:hover .ev26-anais picture{transform:rotate(0) scale(1.03)}
+.ev26-anais-txt{display:grid;gap:.25rem;min-width:0}
+.ev26-anais-txt small{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#f5c96a}
+.ev26-anais-txt b{font-family:var(--f-display);font-weight:500;font-size:clamp(1.6rem,1.1rem + 1.6vw,2.4rem);line-height:1.05}
+.ev26-anais-txt span{font-size:.85rem;color:rgb(255 255 255/.8)}
+.ev26-anais-txt em{margin-top:.5rem;font-style:normal;font-weight:600;font-size:.9rem;color:#fff;text-decoration:underline;text-underline-offset:3px}
+
+.ev26-body{border-top:4px solid var(--c);display:flex;flex-direction:column;gap:.85rem;flex:1;padding:clamp(1.4rem,1rem + 1.4vw,2.1rem)}
+.ev26-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.ev26-tag{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .75rem;border-radius:999px;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.ev26-tag::before{content:"✓";font-size:.8rem}
+.ev26-date{font-size:.92rem;font-weight:600;color:var(--ink)}
+.ev26-body h3{margin:0;font-size:clamp(1.45rem,1.15rem + 1vw,1.95rem);line-height:1.15}
+.ev26-body p{margin:0;font-size:1.02rem;line-height:1.6;color:var(--muted)}
+.ev26-facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.45rem}
+.ev26-facts li{padding:.35rem .7rem;border:1px solid var(--line);border-radius:8px;font-size:.85rem;font-weight:500;background:var(--surface)}
+.ev26-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:auto;padding-top:.4rem}
+.ev26-foot{margin-top:1.5rem;text-align:right}
+.ev26-foot a{font-weight:600;color:var(--green,#17603f)}
+
+@media (max-width:900px){
+  .ev26-cards{grid-template-columns:1fr}
+  .ev26-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ev26-nums li:nth-child(3){padding-left:0;border-left:0}
+  .ev26-foot{text-align:left}
+}
+@media (max-width:520px){
+  .ev26-anais{aspect-ratio:auto;padding-block:1.25rem}
+  .ev26-anais picture{height:auto;width:34%}
+  .ev26-anais img{width:100%;height:auto}
+}
+@media (prefers-reduced-motion:reduce){.ev26-card,.ev26-card *{transition:none!important}}
