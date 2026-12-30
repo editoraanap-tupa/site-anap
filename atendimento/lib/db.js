@@ -1,3 +1,4 @@
+import fs from "node:fs";
 // Banco de dados (MySQL/MariaDB). As credenciais vêm de variáveis de ambiente.
 import mysql from "mysql2/promise";
 
@@ -171,6 +172,17 @@ export async function migrar() {
   }
   for (const [k, v] of Object.entries(CONFIG_PADRAO)) {
     await q("INSERT IGNORE INTO config (chave, valor) VALUES (?, ?)", [k, v]);
+  }
+  // Diretrizes e respostas-modelo enviadas pela ANAP (30/12/2026): entram uma vez na base de conhecimento, editáveis no painel.
+  const semente = await q("SELECT valor FROM config WHERE chave = 'kb_modelos_v1'");
+  if (!semente.length) {
+    const arq = new URL("../conhecimento/modelos-anap.json", import.meta.url);
+    const itens = JSON.parse(fs.readFileSync(arq, "utf8"));
+    for (const it of itens) {
+      const ja = await q("SELECT id FROM conhecimento WHERE titulo = ?", [it.titulo]);
+      if (!ja.length) await q("INSERT INTO conhecimento (titulo, conteudo) VALUES (?, ?)", [it.titulo, it.conteudo]);
+    }
+    await q("INSERT IGNORE INTO config (chave, valor) VALUES ('kb_modelos_v1', '1')");
   }
 }
 

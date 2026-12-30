@@ -3,15 +3,22 @@
 
 const sem = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 
+// Bom dia / Boa tarde / Boa noite pelo horário de Brasília.
+function periodo() {
+  const h = Number(new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+  return h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite";
+}
+export const SEM_ATENDENTES = "Agradecemos seu contato com a ANAP!\nNeste momento, nossa equipe não está disponível para atendimento imediato. Entretanto, você pode deixar sua mensagem para a equipe, com seu nome, e-mail e uma breve descrição da solicitação.\nNossa equipe dará continuidade ao atendimento assim que possível.\nAgradecemos sua compreensão e ficamos felizes com seu contato!";
+
 // Cada item: "todas" = cada grupo precisa ter ao menos uma palavra presente.
 const RESPOSTAS = [
   {
     todas: [["oi", "ola", "bom dia", "boa tarde", "boa noite", "hello"]], curta: 3,
-    resposta: "Olá! Em que posso ajudar? Posso informar sobre livros e e-books, revistas científicas, eventos, cursos e projetos da ANAP.",
+    resposta: () => `${periodo()}! Seja bem-vindo(a) ao atendimento da ANAP. 🌿 Em que posso ajudar? Posso orientar sobre eventos, revistas científicas, livros e e-books, cursos e projetos da ANAP.`,
   },
   {
     todas: [["obrigad", "valeu", "agradeco", "grato", "grata"]], curta: 6,
-    resposta: "Por nada! Se precisar de mais alguma coisa, é só escrever aqui.",
+    resposta: "Nós é que agradecemos pelo contato e pela confiança na ANAP!\nFoi um prazer atendê-lo(a). Sempre que precisar, estaremos à disposição.\nDesejamos muito sucesso em suas atividades acadêmicas e profissionais! 🌿",
   },
   {
     todas: [["fundad", "fundacao", "quando surgiu", "desde quando", "ano de criacao", "quantos anos"]],
@@ -27,19 +34,19 @@ const RESPOSTAS = [
   },
   {
     todas: [["artigo", "revista", "periodico", "submeter", "submissao"]],
-    resposta: "As revistas científicas da ANAP recebem artigos pelo portal de periódicos: https://publicacoes.amigosdanatureza.org.br/index.php/index/pt_BR. Lá você escolhe a revista, vê as normas e faz a submissão. Para saber a situação de um artigo já enviado, deixe sua mensagem para a equipe.",
+    resposta: "Agradecemos seu interesse em publicar sua pesquisa em um dos periódicos científicos da ANAP!\nNosso portal reúne revistas científicas voltadas a diferentes áreas do conhecimento, com destaque para meio ambiente, sustentabilidade, arquitetura, urbanismo, planejamento territorial e áreas correlatas.\n🔗 https://publicacoes.amigosdanatureza.org.br/\nAntes de realizar a submissão, recomendamos consultar o escopo da revista, as diretrizes para autores, as normas de formatação e as condições de publicação.\nCaso queira, informe o título ou a temática de seu artigo. Posso ajudá-lo(a) a identificar os periódicos com maior afinidade temática com sua pesquisa.",
   },
   {
     todas: [["publicar", "lancar", "orcamento", "isbn"], ["livro", "ebook", "e book", "capitulo", "obra"]],
-    resposta: "Para publicar um livro ou capítulo pela Editora ANAP, veja as condições e peça um orçamento em https://editoraanap.org/investimento.html. Para dúvidas específicas, deixe sua mensagem para a equipe da Editora.",
+    resposta: "Ficamos muito felizes com seu interesse em publicar sua obra pela Editora ANAP!\nPara que nossa equipe editorial possa conhecer sua proposta, pedimos que informe, se possível:\n• Título provisório da obra;\n• Área do conhecimento;\n• Breve apresentação do conteúdo;\n• Número aproximado de páginas;\n• Quantidade de autores ou organizadores;\n• Interesse em publicação digital ou impressa.\nConheça nossa editora e as obras já publicadas.\n🔗 https://editoraanap.org/\n📚 https://estantedaanap.org/\n📧 editoraanap@gmail.com",
   },
   {
     todas: [["livro", "ebook", "e book", "baixar", "download", "estante", "gratis", "gratuito"]],
-    resposta: "Os livros e e-books da ANAP ficam na Estante da ANAP, muitos com download gratuito: https://www.estantedaanap.org/bookstore",
+    resposta: "Que bom saber de seu interesse em nossas publicações!\nA ANAP disponibiliza um acervo de livros digitais para leitura e download gratuito, contribuindo para a democratização do acesso ao conhecimento científico.\n📚 https://estantedaanap.org/\nDesejamos uma excelente leitura! Caso esteja procurando uma obra ou temática específica, podemos ajudá-lo(a) a localizá-la.",
   },
   {
     todas: [["curso", "cursos", "edan", "capacitacao", "formacao de professores"]],
-    resposta: "Os cursos a distância da ANAP ficam na EDAN: são 35 cursos, de 30h a 180h, para professores e profissionais, com certificado verificável. Veja em https://www.edan.org.br",
+    resposta: "Será uma satisfação contar com sua participação em nossos cursos de formação e capacitação!\nA ANAP desenvolve iniciativas de educação a distância por meio da EDAN, com cursos voltados à educação ambiental, sustentabilidade, práticas pedagógicas e formação continuada.\n🎓 https://edan.org.br/\nCaso queira, informe sua área de atuação e a carga horária de que necessita. Posso ajudá-lo(a) a encontrar uma formação adequada aos seus objetivos.",
   },
   {
     todas: [["educaanap", "eco legal", "criancas", "jogos", "infantil"]],
@@ -47,15 +54,15 @@ const RESPOSTAS = [
   },
   {
     todas: [["certificado", "certificados"], ["evento", "congresso", "simposio", "forum", "participacao", "ouvinte"]],
-    resposta: "Os certificados dos eventos ficam no site de cada evento. Veja a lista em https://amigosdanatureza.org/eventos.html. Se não encontrar o seu, deixe sua mensagem para a equipe de Eventos.",
+    resposta: "Será um prazer ajudá-lo(a) a localizar seu certificado!\nPara que possamos orientar, pedimos que informe, por gentileza:\n• Nome completo;\n• Nome do evento ou curso;\n• Ano de realização;\n• Tipo de certificado (participação, apresentação de trabalho, autoria, avaliação científica, organização ou conclusão de curso).",
   },
   {
     todas: [["evento", "eventos", "congresso", "simposio", "forum", "inscricao", "inscrever"]],
-    resposta: "Os congressos, simpósios e fóruns da ANAP, com inscrições, chamadas de trabalhos, certificados e anais, estão em https://amigosdanatureza.org/eventos.html",
+    resposta: "Ficamos felizes com seu interesse em participar dos eventos científicos promovidos pela ANAP!\nRealizamos congressos, simpósios, fóruns e encontros científicos destinados à divulgação de pesquisas, ao intercâmbio de conhecimentos e à formação acadêmica e profissional.\nVocê pode consultar os eventos, as programações, os períodos de submissão e as condições de participação em nosso portal.\n🔗 https://amigosdanatureza.org/eventos.html\nCaso tenha interesse em algum evento específico, informe o nome dele para que eu possa orientá-lo(a) de maneira mais direcionada.",
   },
   {
     todas: [["anais"]],
-    resposta: "Os anais dos eventos da ANAP estão em https://amigosdanatureza.org/eventos.html#anais",
+    resposta: "Será um prazer ajudá-lo(a) a localizar sua publicação!\nOs anais dos eventos da ANAP estão em 🔗 https://amigosdanatureza.org/eventos.html#anais\nSe não encontrar seu trabalho, informe o nome do evento, o ano ou edição, o título do trabalho e o nome de um dos autores.",
   },
   {
     todas: [["atlas", "mapa", "mapas"]],
@@ -75,7 +82,7 @@ export function respostaPronta(texto) {
   const tem = (p) => (` ${t} `).includes(` ${p}`) ;
   for (const r of RESPOSTAS) {
     if (r.curta && palavras > r.curta) continue;
-    if (r.todas.every((grupo) => grupo.some(tem))) return r.resposta;
+    if (r.todas.every((grupo) => grupo.some(tem))) return typeof r.resposta === "function" ? r.resposta() : r.resposta;
   }
   return null;
 }
