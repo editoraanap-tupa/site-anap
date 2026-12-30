@@ -333,6 +333,7 @@
                   api("POST", "/financeiro/recibos/" + x.id + "/cancelar", { motivo: mot }).then(function () { aviso("Recibo cancelado."); telaRecibos(ano); }).catch(function (e) { aviso(e.message, true); });
                 } })));
           })) : h("div", { classe: "vazio", texto: "Nenhum recibo em " + ano + ". O primeiro será o " + ano + "-001." })),
+        cardAssinatura(),
         formEmitente(c),
       ]);
     }).catch(function (e) { aviso(e.message, true); });
@@ -347,6 +348,60 @@
     return h("details", { classe: "card", style: "margin-top:16px" }, h("summary", null, h("strong", { texto: "Dados da ANAP que saem no recibo" })),
       h("div", { classe: "fgrade" }, campos.map(function (x) { els[x[0]] = h("input", { type: "text", value: c[x[0]] || "", maxlength: 300 }); return h("div", { classe: "campo dupla" }, h("label", { texto: x[1] }), els[x[0]]); })),
       h("div", { style: "margin-top:12px" }, btn));
+  }
+
+  // Assinatura do recibo: a imagem é limpa no navegador (fundo branco vira transparente e as bordas são cortadas).
+  function cardAssinatura() {
+    var prev = h("div", { classe: "ass-prev" }, h("span", { classe: "ajuda", texto: "Carregando…" }));
+    var inp = h("input", { type: "file", accept: "image/png,image/jpeg", classe: "sr-only" });
+    function mostrar() {
+      fetch("/api/financeiro/recibos-assinatura?t=" + Date.now(), { credentials: "same-origin" }).then(function (r) {
+        if (!r.ok) { prev.replaceChildren(h("span", { classe: "ajuda", texto: "Nenhuma assinatura ainda. O recibo sai só com a linha para assinar à mão." })); return; }
+        return r.blob().then(function (b) {
+          return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(b); });
+        }).then(function (url) {
+          if (!url) return;
+          prev.replaceChildren(h("img", { src: url, alt: "Assinatura" }),
+            h("button", { classe: "btn perigo peq", type: "button", texto: "Tirar assinatura", onclick: function () {
+              if (confirm("Tirar a assinatura dos próximos recibos?")) api("DELETE", "/financeiro/recibos-assinatura").then(mostrar).catch(function (e) { aviso(e.message, true); });
+            } }));
+        });
+      });
+    }
+    inp.addEventListener("change", function () {
+      var f = inp.files[0]; if (!f) return;
+      var img = new Image();
+      img.onload = function () {
+        var esc = Math.min(1, 1200 / img.width), w = Math.round(img.width * esc), hh = Math.round(img.height * esc);
+        var cv = document.createElement("canvas"); cv.width = w; cv.height = hh;
+        var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, w, hh);
+        var d = cx.getImageData(0, 0, w, hh), px = d.data, x0 = w, y0 = hh, x1 = -1, y1 = -1;
+        for (var y = 0; y < hh; y++) for (var x = 0; x < w; x++) {
+          var i = (y * w + x) * 4, lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+          if (lum > 190) px[i + 3] = 0;
+          else { px[i + 3] = Math.min(255, Math.round((190 - lum) * 2.2) + 60); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < 0) return aviso("Não encontrei a assinatura na imagem.", true);
+        cx.putImageData(d, 0, 0);
+        var m = 6, cw = Math.min(w, x1 - x0 + 2 * m), ch = Math.min(hh, y1 - y0 + 2 * m);
+        var out = document.createElement("canvas"); out.width = cw; out.height = ch;
+        out.getContext("2d").drawImage(cv, Math.max(0, x0 - m), Math.max(0, y0 - m), cw, ch, 0, 0, cw, ch);
+        out.toBlob(function (b) {
+          fetch("/api/financeiro/recibos-assinatura", { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "image/png" }, body: b })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || "Erro"); }); })
+            .then(function () { aviso("Assinatura guardada. Os próximos recibos já saem assinados."); mostrar(); })
+            .catch(function (e) { aviso(e.message, true); });
+        }, "image/png");
+      };
+      img.onerror = function () { aviso("Não consegui abrir a imagem. Use PNG ou JPG.", true); };
+      // A política de segurança do painel só aceita imagens data:, então lemos o arquivo assim.
+      var fr = new FileReader(); fr.onload = function () { img.src = fr.result; }; fr.readAsDataURL(f);
+    });
+    mostrar();
+    return h("div", { classe: "card", style: "margin-top:16px" },
+      h("h3", { texto: "Assinatura do recibo" }),
+      h("p", { classe: "ajuda", style: "margin-top:-6px", texto: "Foto ou digitalização da assinatura em papel branco. Ela fica guardada só no painel e sai acima da linha, com o nome e o cargo de quem assina (em \"Dados da ANAP que saem no recibo\")." }),
+      prev, h("label", { classe: "btn sec peq", style: "margin-top:10px" }, inp, "Escolher imagem da assinatura"));
   }
 
   // ---------- Enviar à contabilidade ----------

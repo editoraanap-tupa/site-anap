@@ -7,7 +7,7 @@ import JSZip from "jszip";
 import { q, one, lerConfig, gravarConfig } from "./db.js";
 import { gerarHash } from "./auth.js";
 import { enviarEmail, emailConfigurado } from "./email.js";
-import { recibosDoPeriodo, pdfRecibo, planilhaRecibos, TABELA_RECIBOS, CONFIG_RECIBO, criarRecibo, cfgRecibo } from "./recibos.js";
+import { recibosDoPeriodo, pdfRecibo, planilhaRecibos, TABELA_RECIBOS, CONFIG_RECIBO, criarRecibo, cfgRecibo, definirCarregadorAssinatura } from "./recibos.js";
 
 // ---------- tabelas ----------
 export const TABELAS_FIN = [
@@ -58,6 +58,14 @@ export const TABELAS_FIN = [
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX (criado_em)
   ) CHARACTER SET utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS fin_imagens (
+    chave VARCHAR(40) PRIMARY KEY,
+    mime VARCHAR(40) NOT NULL,
+    cifrado TINYINT(1) NOT NULL DEFAULT 0,
+    conteudo MEDIUMBLOB NOT NULL,
+    usuario_id INT NULL,
+    atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  ) CHARACTER SET utf8mb4`,
   `CREATE TABLE IF NOT EXISTS fin_meses (
     mes CHAR(7) PRIMARY KEY,
     enviado_em DATETIME NULL,
@@ -94,6 +102,11 @@ export async function migrarFin() {
   const p = await one("SHOW COLUMNS FROM usuarios LIKE 'papel'");
   if (p && !String(p.Type).includes("contabilidade")) {
     await q("ALTER TABLE usuarios MODIFY papel ENUM('admin','atendente','contabilidade') NOT NULL DEFAULT 'atendente'");
+  }
+  if (!(await one("SELECT 1 FROM config WHERE chave = 'rec_cargo_padrao_feito'"))) {
+    await q("INSERT IGNORE INTO config (chave, valor) VALUES ('rec_cargo', 'Presidente')");
+    await q("UPDATE config SET valor = 'Presidente' WHERE chave = 'rec_cargo' AND valor = ''");
+    await q("INSERT IGNORE INTO config (chave, valor) VALUES ('rec_cargo_padrao_feito', '1')");
   }
   for (const [k, v] of Object.entries({ ...CONFIG_FIN, ...CONFIG_RECIBO })) await q("INSERT IGNORE INTO config (chave, valor) VALUES (?, ?)", [k, v]);
 }
@@ -137,6 +150,14 @@ export async function auditar(req, acao, alvo) {
     await q("INSERT INTO fin_auditoria (usuario_id, usuario, acao, alvo, ip) VALUES (?,?,?,?,?)", [req?.usuario?.id || null, req?.usuario?.email || "sistema", acao, String(alvo || "").slice(0, 300), req?.ip || null]);
   } catch (e) { console.error("Auditoria:", e.message); }
 }
+
+async function lerImagem(ch) {
+  const a = await one("SELECT mime, cifrado, conteudo FROM fin_imagens WHERE chave = ?", [ch]);
+  if (!a) return null;
+  if (a.cifrado) { if (!chave()) return null; a.conteudo = decifrar(a.conteudo); }
+  return a;
+}
+definirCarregadorAssinatura(async () => (await lerImagem("assinatura"))?.conteudo || null);
 
 // ---------- regras ----------
 export const DOCUMENTOS = ["Nota fiscal", "Cupom fiscal", "Boleto", "Fatura", "Recibo", "Ajuda de custo", "Comprovante bancário (sem nota)", "Guia de imposto", "Outro"];
@@ -796,6 +817,27 @@ export function rotasFinanceiro(exigirAdmin) {
     const c = await cfgRecibo();
     const prox = await one("SELECT COALESCE(MAX(seq), 0) + 1 AS s FROM fin_recibos WHERE ano = ?", [Number(req.query.ano) || new Date().getFullYear()]);
     res.json({ ...c, proximo: Number(prox.s) });
+  }));
+  r.get("/recibos-assinatura", assync(async (req, res) => {
+    const a = await lerImagem("assinatura");
+    if (!a) return res.status(404).json({ erro: "Sem assinatura." });
+    res.set("Content-Type", a.mime); res.set("Cache-Control", "private, no-store"); res.send(a.conteudo);
+  }));
+  r.put("/recibos-assinatura", express.raw({ type: () => true, limit: 2 * 1024 * 1024 }), assync(async (req, res) => {
+    const buf = req.body;
+    const mime = Buffer.isBuffer(buf) && buf.length ? tipoReal(buf) : null;
+    if (!mime || mime === "application/pdf") return res.status(400).json({ erro: "Envie a assinatura como imagem PNG ou JPG (até 2 MB)." });
+    if (!chave() && process.env.FIN_SEM_CIFRA !== "1") return res.status(400).json({ erro: "A assinatura só pode ser guardada depois da mudança para a hospedagem nova da ANAP (falta a chave de cifragem)." });
+    await q(`INSERT INTO fin_imagens (chave, mime, cifrado, conteudo, usuario_id) VALUES ('assinatura', ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE mime = VALUES(mime), cifrado = VALUES(cifrado), conteudo = VALUES(conteudo), usuario_id = VALUES(usuario_id)`,
+      [mime, chave() ? 1 : 0, chave() ? cifrar(buf) : buf, req.usuario.id]);
+    await auditar(req, "trocou a assinatura do recibo", `${buf.length} bytes`);
+    res.json({ ok: true });
+  }));
+  r.delete("/recibos-assinatura", assync(async (req, res) => {
+    await q("DELETE FROM fin_imagens WHERE chave = 'assinatura'");
+    await auditar(req, "removeu a assinatura do recibo", "");
+    res.json({ ok: true });
   }));
   r.put("/recibos-config", assync(async (req, res) => {
     for (const k of Object.keys(CONFIG_RECIBO)) if (req.body?.[k] !== undefined) await gravarConfig(k, txt(req.body[k], 300));

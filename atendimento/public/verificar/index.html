@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conferir recibo · ANAP</title>
+<link rel="stylesheet" href="verificar.css">
+</head>
+<body>
+<main>
+  <header><img src="logo-anap.jpg" alt=""><div><strong>Associação Amigos da Natureza da Alta Paulista – ANAP</strong><span>Conferência de recibo</span></div></header>
+  <p>Digite o número e o código que aparecem no rodapé do recibo para confirmar se ele foi emitido pela ANAP.</p>
+  <form id="f">
+    <label for="n">Número do recibo</label><input id="n" placeholder="2027-001" autocomplete="off" required>
+    <label for="c">Código de controle</label><input id="c" placeholder="10 letras e números" autocomplete="off" maxlength="10" required>
+    <button type="submit">Conferir</button>
+  </form>
+  <div id="r" role="status" aria-live="polite"></div>
+</main>
+<script src="verificar.js"></script>
+</body>
+</html>

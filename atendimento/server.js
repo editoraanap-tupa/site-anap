@@ -8,6 +8,7 @@ import { q, one, migrar, lerConfig, gravarConfig, ASSUNTOS } from "./lib/db.js";
 import { criarSessao, encerrarSessao, exigirLogin, exigirAdmin, gerarHash, conferirSenha, garantirAdmin, limparSessoesVencidas } from "./lib/auth.js";
 import { enviarEmail, emailConfigurado } from "./lib/email.js";
 import { analisarMensagem, conversarAssistente, iaConfigurada, gastoDoMes, textoDoSite, MODELO } from "./lib/ia.js";
+import { migrarConversas, limparConversasAntigas, rotasPublicas as rotasConversaPublicas, rotasPainel as rotasConversaPainel, conversasAtivas } from "./lib/conversas.js";
 import { migrarFin, rotasFinanceiro, rotasContabilidade, verificarFechamento } from "./lib/financeiro.js";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
@@ -166,6 +167,16 @@ function cors(req, res, next) {
 app.use("/api/publico", cors);
 
 app.get("/api/publico/assuntos", (req, res) => res.json({ assuntos: ASSUNTOS }));
+// Conferência pública de recibo: só confirma número, data, valor e situação (sem dados pessoais além das iniciais).
+app.get("/api/publico/recibo", assync(async (req, res) => {
+  if (!limitar("recibo:" + req.ip, 20, 15 * 60e3)) return res.status(429).json({ erro: "Muitas consultas. Aguarde alguns minutos." });
+  const numero = txt(req.query.numero, 20), codigo = txt(req.query.codigo, 10).toUpperCase();
+  if (!/^\d{4}-\d{3,}$/.test(numero) || !/^[0-9A-F]{10}$/.test(codigo)) return res.status(400).json({ erro: "Confira o número (ex.: 2027-001) e o código de 10 letras e números." });
+  const r = await one("SELECT numero, data, valor, nome, cancelado FROM fin_recibos WHERE numero = ? AND codigo = ?", [numero, codigo]);
+  if (!r) return res.json({ encontrado: false });
+  const iniciais = String(r.nome).replace(/[^\p{L}\s]/gu, " ").trim().split(/\s+/).filter((p) => p && !/^(de|da|do|das|dos|e)$/i.test(p)).map((p) => p[0].toUpperCase() + ".").join(" ");
+  res.json({ encontrado: true, numero: r.numero, data: String(r.data).slice(0, 10), valor: Number(r.valor), pagador: iniciais, cancelado: !!r.cancelado });
+}));
 
 app.post("/api/publico/mensagem", assync(async (req, res) => {
   const b = req.body || {};
@@ -205,21 +216,7 @@ async function assistenteAtivo() {
 app.get("/api/publico/assistente", assync(async (req, res) => {
   res.json({ ativo: await assistenteAtivo(), assuntos: ASSUNTOS });
 }));
-app.post("/api/publico/assistente", assync(async (req, res) => {
-  const ip = req.ip || "?";
-  // Limites por visitante: 20 perguntas por hora e 60 por dia.
-  if (!limitar("chat:h:" + ip, 20, 3600e3) || !limitar("chat:d:" + ip, 60, 24 * 3600e3))
-    return res.status(429).json({ erro: "Você fez muitas perguntas seguidas. Tente de novo mais tarde ou deixe uma mensagem para a equipe.", encaminhar: true });
-  const h = Array.isArray(req.body?.historico) ? req.body.historico.slice(-12) : [];
-  const historico = h.map((x) => ({ de: x?.de === "anap" ? "anap" : "visitante", texto: txt(x?.texto, 1200) })).filter((x) => x.texto);
-  if (!historico.length || historico[historico.length - 1].de !== "visitante") return res.status(400).json({ erro: "Escreva sua pergunta." });
-  if (historico.filter((x) => x.de === "visitante").length > 8)
-    return res.json({ resposta: "Esta conversa ficou longa. Para continuar, deixe sua mensagem para a equipe da ANAP, que responde por e-mail.", encaminhar: true, assunto: "Outro assunto" });
-  if (!(await assistenteAtivo())) return res.status(503).json({ erro: "O assistente está indisponível agora. Deixe sua mensagem para a equipe.", encaminhar: true });
-  const r = await conversarAssistente(historico, ASSUNTOS);
-  if (!r.ok) return res.status(503).json({ erro: "Não consegui responder agora. Deixe sua mensagem para a equipe, que responde por e-mail.", encaminhar: true });
-  res.json({ resposta: r.resposta, encaminhar: !!r.encaminhar, assunto: ASSUNTOS.includes(r.assunto) ? r.assunto : "Outro assunto" });
-}));
+rotasConversaPublicas(app, { assync, limitar, txt, assistenteAtivo, conversarAssistente, ASSUNTOS });
 
 // ---------- login ----------
 app.post("/api/login", assync(async (req, res) => {
@@ -248,6 +245,7 @@ painel.use((req, res, next) => {
 painel.use("/financeiro", rotasFinanceiro(exigirAdmin));
 painel.use("/contabilidade", rotasContabilidade());
 app.use("/api", painel);
+rotasConversaPainel(painel, { assync, txt });
 
 painel.get("/eu", assync(async (req, res) => {
   const ss = await q("SELECT setor_id FROM usuario_setor WHERE usuario_id = ?", [req.usuario.id]);
@@ -284,6 +282,7 @@ painel.get("/resumo", assync(async (req, res) => {
     porStatus, paraResponder: porStatus.nova + porStatus.aguardando, naoLidas: Number(naoLidas.n), ultimosDias: semana,
     ia: { configurada: iaConfigurada(), ativa: cfg.ia_ativa === "1", respondeSozinha: cfg.ia_responde_sozinha === "1", modelo: MODELO, gastoMes: gasto.total, chamadasMes: gasto.chamadas, limite: Number(cfg.limite_mensal_usd) },
     email: { configurado: emailConfigurado() },
+    conversas: await conversasAtivas(),
   });
 }));
 
@@ -509,6 +508,7 @@ painel.put("/setores/:id", exigirAdmin, assync(async (req, res) => {
 }));
 
 // ---------- arquivos do painel ----------
+app.use("/verificar", express.static(path.join(aqui, "public", "verificar"), { index: "index.html", maxAge: "1h" }));
 app.use("/painel", express.static(path.join(aqui, "public", "painel"), { index: "index.html", maxAge: "1h" }));
 app.get("/", (req, res) => res.redirect("/painel/"));
 app.get("/saude", (req, res) => res.json({ ok: true }));
@@ -526,6 +526,8 @@ async function preparar(tentativa = 1) {
   try {
     await migrar();
     await migrarFin();
+    await migrarConversas();
+    await limparConversasAntigas();
     await garantirAdmin();
     await limparSessoesVencidas();
   } catch (e) {
@@ -535,6 +537,7 @@ async function preparar(tentativa = 1) {
 }
 preparar();
 setInterval(() => limparSessoesVencidas().catch(() => {}), 6 * 3600e3).unref();
+setInterval(() => limparConversasAntigas().catch(() => {}), 24 * 3600e3).unref();
 // Fechamento mensal do financeiro (envio ou lembrete no dia configurado, padrão dia 10).
 setInterval(() => verificarFechamento().catch((e) => console.error("Fechamento do financeiro:", e.message)), 3600e3).unref();
 setTimeout(() => verificarFechamento().catch(() => {}), 120e3).unref();
