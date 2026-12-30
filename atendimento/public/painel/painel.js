@@ -115,7 +115,7 @@
     if (EU.papel === "contabilidade") return [{ nome: "Contabilidade", icone: "📒", itens: [["#/contabilidade", "Meses e documentos"]] }];
     var lista = [
       { nome: null, itens: [["#/", "Visão geral", "⌂"]] },
-      { nome: "Atendimento", icone: "✉", itens: [["#/atendimento", "Resumo"], ["#/mensagens", "Mensagens", null, n], ["#/conhecimento", "Base de conhecimento"], ["#/config", "Equipe, setores e IA"]] },
+      { nome: "Atendimento", icone: "✉", itens: [["#/atendimento", "Resumo"], ["#/conversas", "Conversas ao vivo", null, RESUMO && RESUMO.conversas ? RESUMO.conversas.naoLidas : 0], ["#/mensagens", "Mensagens", null, n], ["#/conhecimento", "Base de conhecimento"], ["#/config", "Equipe, setores e IA"]] },
     ];
     if (EU.papel === "admin") {
       lista.push({ nome: "Financeiro", icone: "R$", itens: [["#/financeiro", "Despesas e entradas"], ["#/financeiro/extratos", "Extratos bancários"], ["#/financeiro/recibos", "Recibos"], ["#/financeiro/envio", "Enviar à contabilidade"], ["#/financeiro/config", "Configurações"]] });
@@ -611,6 +611,7 @@
     if (EU.papel === "contabilidade") { if (p[0] !== "contabilidade") history.replaceState(null, "", "#/contabilidade"); return window.ANAPFIN.contabilidade(p[0] === "contabilidade" ? p.slice(1) : []); }
     if (p[0] === "financeiro" && EU.papel === "admin") return window.ANAPFIN.financeiro(p.slice(1));
     if (p[0] === "contabilidade" && EU.papel === "admin") return window.ANAPFIN.contabilidade(p.slice(1));
+    if (p[0] === "conversas" && window.ANAPCONV) return window.ANAPCONV.tela(p[1]);
     if (p[0] === "mensagens") telaMensagens(p[1] || "responder", null, p[2] || "");
     else if (p[0] === "m" && p[1]) telaMensagens(null, p[1]);
     else if (p[0] === "conhecimento") telaConhecimento();

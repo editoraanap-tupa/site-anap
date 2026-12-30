@@ -8,6 +8,7 @@ import { q, one, migrar, lerConfig, gravarConfig, ASSUNTOS } from "./lib/db.js";
 import { criarSessao, encerrarSessao, exigirLogin, exigirAdmin, gerarHash, conferirSenha, garantirAdmin, limparSessoesVencidas } from "./lib/auth.js";
 import { enviarEmail, emailConfigurado } from "./lib/email.js";
 import { analisarMensagem, conversarAssistente, iaConfigurada, gastoDoMes, textoDoSite, MODELO } from "./lib/ia.js";
+import { migrarConversas, limparConversasAntigas, rotasPublicas as rotasConversaPublicas, rotasPainel as rotasConversaPainel, conversasAtivas } from "./lib/conversas.js";
 import { migrarFin, rotasFinanceiro, rotasContabilidade, verificarFechamento } from "./lib/financeiro.js";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
@@ -215,21 +216,7 @@ async function assistenteAtivo() {
 app.get("/api/publico/assistente", assync(async (req, res) => {
   res.json({ ativo: await assistenteAtivo(), assuntos: ASSUNTOS });
 }));
-app.post("/api/publico/assistente", assync(async (req, res) => {
-  const ip = req.ip || "?";
-  // Limites por visitante: 20 perguntas por hora e 60 por dia.
-  if (!limitar("chat:h:" + ip, 20, 3600e3) || !limitar("chat:d:" + ip, 60, 24 * 3600e3))
-    return res.status(429).json({ erro: "Você fez muitas perguntas seguidas. Tente de novo mais tarde ou deixe uma mensagem para a equipe.", encaminhar: true });
-  const h = Array.isArray(req.body?.historico) ? req.body.historico.slice(-12) : [];
-  const historico = h.map((x) => ({ de: x?.de === "anap" ? "anap" : "visitante", texto: txt(x?.texto, 1200) })).filter((x) => x.texto);
-  if (!historico.length || historico[historico.length - 1].de !== "visitante") return res.status(400).json({ erro: "Escreva sua pergunta." });
-  if (historico.filter((x) => x.de === "visitante").length > 8)
-    return res.json({ resposta: "Esta conversa ficou longa. Para continuar, deixe sua mensagem para a equipe da ANAP, que responde por e-mail.", encaminhar: true, assunto: "Outro assunto" });
-  if (!(await assistenteAtivo())) return res.status(503).json({ erro: "O assistente está indisponível agora. Deixe sua mensagem para a equipe.", encaminhar: true });
-  const r = await conversarAssistente(historico, ASSUNTOS);
-  if (!r.ok) return res.status(503).json({ erro: "Não consegui responder agora. Deixe sua mensagem para a equipe, que responde por e-mail.", encaminhar: true });
-  res.json({ resposta: r.resposta, encaminhar: !!r.encaminhar, assunto: ASSUNTOS.includes(r.assunto) ? r.assunto : "Outro assunto" });
-}));
+rotasConversaPublicas(app, { assync, limitar, txt, assistenteAtivo, conversarAssistente, ASSUNTOS });
 
 // ---------- login ----------
 app.post("/api/login", assync(async (req, res) => {
@@ -258,6 +245,7 @@ painel.use((req, res, next) => {
 painel.use("/financeiro", rotasFinanceiro(exigirAdmin));
 painel.use("/contabilidade", rotasContabilidade());
 app.use("/api", painel);
+rotasConversaPainel(painel, { assync, txt });
 
 painel.get("/eu", assync(async (req, res) => {
   const ss = await q("SELECT setor_id FROM usuario_setor WHERE usuario_id = ?", [req.usuario.id]);
@@ -294,6 +282,7 @@ painel.get("/resumo", assync(async (req, res) => {
     porStatus, paraResponder: porStatus.nova + porStatus.aguardando, naoLidas: Number(naoLidas.n), ultimosDias: semana,
     ia: { configurada: iaConfigurada(), ativa: cfg.ia_ativa === "1", respondeSozinha: cfg.ia_responde_sozinha === "1", modelo: MODELO, gastoMes: gasto.total, chamadasMes: gasto.chamadas, limite: Number(cfg.limite_mensal_usd) },
     email: { configurado: emailConfigurado() },
+    conversas: await conversasAtivas(),
   });
 }));
 
@@ -537,6 +526,8 @@ async function preparar(tentativa = 1) {
   try {
     await migrar();
     await migrarFin();
+    await migrarConversas();
+    await limparConversasAntigas();
     await garantirAdmin();
     await limparSessoesVencidas();
   } catch (e) {
@@ -546,6 +537,7 @@ async function preparar(tentativa = 1) {
 }
 preparar();
 setInterval(() => limparSessoesVencidas().catch(() => {}), 6 * 3600e3).unref();
+setInterval(() => limparConversasAntigas().catch(() => {}), 24 * 3600e3).unref();
 // Fechamento mensal do financeiro (envio ou lembrete no dia configurado, padrão dia 10).
 setInterval(() => verificarFechamento().catch((e) => console.error("Fechamento do financeiro:", e.message)), 3600e3).unref();
 setTimeout(() => verificarFechamento().catch(() => {}), 120e3).unref();
