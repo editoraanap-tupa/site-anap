@@ -176,3 +176,27 @@
     }
   } catch (e) { console.warn("ANAP rv:", e && e.message); }
 })();
+
+/* Logo animado no cabeçalho: uma vez por visita (sessionStorage), respeita "reduzir movimento" */
+(function () {
+  try {
+    var img = document.querySelector("header.site .brand img.logo-em");
+    if (!img || !window.Promise) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try { if (sessionStorage.getItem("anapLogoAnim")) return; } catch (e) { return; }
+    var base = img.getAttribute("src").replace(/emblema-anap\.webp.*$/, "anim/");
+    var nomes = ["fundo", "globo", "folha"];
+    var imgs = nomes.map(function (n) { var i = new Image(); i.alt = ""; i.className = "la-" + n; i.src = base + n + ".webp"; return i; });
+    Promise.all(imgs.map(function (i) { return i.decode ? i.decode() : new Promise(function (ok, no) { i.onload = ok; i.onerror = no; }); }))
+      .then(function () {
+        if (!img.parentNode) return;
+        var s = document.createElement("span");
+        s.className = img.className + " logo-anim";
+        s.setAttribute("aria-hidden", "true");
+        imgs.forEach(function (i) { s.appendChild(i); });
+        img.parentNode.replaceChild(s, img);
+        s.parentNode.classList.add("la-on");
+        try { sessionStorage.setItem("anapLogoAnim", "1"); } catch (e) {}
+      }).catch(function () {});
+  } catch (e) { console.warn("ANAP logo:", e && e.message); }
+})();

@@ -321,3 +321,17 @@ header.site .brand .bn .bn-n{display:block;font-family:var(--f-body);font-weight
 .pn-brand b,#pn-home-h a{font-family:var(--f-body);font-weight:700;letter-spacing:.07em;color:#10231b}
 .pn-brand b i,#pn-home-h a em{font-family:var(--f-display);letter-spacing:-.01em;margin-left:.15em}
 #pn-home-h a em{font-weight:400}
+
+/* Logo animado no cabeçalho (2027-01-01): toca uma vez por visita (js/extra.js) */
+header.site .brand .logo-anim{position:relative;display:block;flex:0 0 auto;overflow:hidden}
+header.site .brand .logo-anim img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.logo-anim{animation:la-quadro .6s cubic-bezier(.2,.8,.2,1) both}
+.logo-anim .la-fundo{animation:la-fade .8s ease-out .1s both}
+.logo-anim .la-globo{transform-origin:55.7% 53.4%;animation:la-globo 1.6s cubic-bezier(.16,.84,.24,1) .15s both}
+.logo-anim .la-folha{transform-origin:100% 0;animation:la-folha 1.05s cubic-bezier(.65,0,.2,1) .75s both}
+header.site .brand.la-on .bn{animation:la-nome .7s cubic-bezier(.2,.8,.2,1) 1.2s both}
+@keyframes la-quadro{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes la-fade{from{opacity:0}to{opacity:1}}
+@keyframes la-globo{from{opacity:0;transform:scale(.86) rotate(-7deg)}40%{opacity:1}to{opacity:1;transform:none}}
+@keyframes la-folha{from{clip-path:polygon(-100% -200%,400% -200%,400% 300%);transform:scale(.97)}to{clip-path:polygon(-300% -200%,200% -200%,200% 300%);transform:none}}
+@keyframes la-nome{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
