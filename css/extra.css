@@ -316,3 +316,8 @@ header.site .brand .bn .bn-n{display:block;font-family:var(--f-body);font-weight
   header.site .brand .bn .bn-x{display:none}
 }
 @media (max-width:340px){header.site .brand .bn .bn-n{font-size:.54rem}}
+
+/* "ANAP" de ANAP Notícias com a mesma letra da marca do cabeçalho (2027-01-01) */
+.pn-brand b,#pn-home-h a{font-family:var(--f-body);font-weight:700;letter-spacing:.07em;color:#10231b}
+.pn-brand b i,#pn-home-h a em{font-family:var(--f-display);letter-spacing:-.01em;margin-left:.15em}
+#pn-home-h a em{font-weight:400}
