@@ -542,8 +542,372 @@ try{(function () {
    Para atualizar: edite portal_data.py (ou os arrays PN_ARTIGOS e PN_BIOMAS abaixo).
    Cada matéria é texto próprio da ANAP e precisa ter a fonte primária (veículo, data e link). */
 var PN_EDITORIAS = {"clima": {"nome": "Clima", "cor": "#b4572e", "desc": "Aquecimento global, eventos extremos, El Niño e as negociações do clima."}, "biomas": {"nome": "Florestas e biomas", "cor": "#17603f", "desc": "Desmatamento, queimadas e a situação da Amazônia, Cerrado, Caatinga, Mata Atlântica, Pantanal e Pampa."}, "bio": {"nome": "Biodiversidade", "cor": "#5b6b1f", "desc": "Fauna, flora, áreas protegidas e a ciência da conservação."}, "oceanos": {"nome": "Oceanos e água", "cor": "#1d5f8a", "desc": "Mar, rios, recursos hídricos e a exploração dos oceanos."}, "poluicao": {"nome": "Poluição", "cor": "#6b4c8a", "desc": "Plásticos, resíduos, contaminação do ar, da água e do solo."}, "politica": {"nome": "Política e economia", "cor": "#8a6a10", "desc": "Leis, acordos internacionais, financiamento e subsídios ambientais."}};
-var PN_FOTOS = {"piracema-2026-2027-fiscalizacao-nos-rios-da-regiao": {"src": "img/noticias/s.jpg", "leg": "Dourado (Salminus brasiliensis), um dos peixes que sobem os rios na piracema", "cred": "David Morimoto / Wikimedia Commons (CC BY-SA 2.0)"}, "poluicao-do-tiete-cai-e-agua-melhora-a-caminho-do-interior": {"src": "img/noticias/t.jpg", "leg": "Rio Tietê em Barra Bonita (SP), com a usina ao fundo", "cred": "José Reynaldo da Fonseca / Wikimedia Commons (CC BY 2.5)"}, "exposicao-revela-biodiversidade-do-pontal-do-paranapanema": {"src": "img/noticias/u.jpg", "leg": "Mico-leão-preto, espécie símbolo do Pontal do Paranapanema", "cred": "Alan Hill / Wikimedia Commons (CC BY-SA 2.0)"}, "escolas-do-interior-usam-ia-e-horta-para-cuidar-do-ambiente": {"src": "img/noticias/v.jpg", "leg": "Horta comunitária (imagem ilustrativa)", "cred": "Dornicke / Wikimedia Commons (CC BY-SA 4.0)"}, "cobranca-pela-agua-do-paranapanema-fica-para-2027": {"src": "img/noticias/w.jpg", "leg": "Rio Paranapanema entre Bernardino de Campos e Timburi (SP)", "cred": "José Reynaldo da Fonseca / Wikimedia Commons (CC BY-SA 3.0)"}, "amazonia-pior-novembro-de-queimadas-em-22-anos": {"src": "img/noticias/a.jpg", "leg": "Queimada em Rio Branco (AC), agosto de 2020", "cred": "Sérgio Vale/Amazônia Real / Wikimedia Commons (CC BY 2.0)"}, "planeta-passa-de-2-graus-pela-primeira-vez-em-um-mes": {"src": "img/noticias/b.jpg", "leg": "Termômetro de rua marca 39 °C durante onda de calor", "cred": "Radosław Drożdżewski / Wikimedia Commons (CC BY-SA 4.0)"}, "el-nino-mais-forte-desde-1950-deve-durar-ate-marco": {"src": "img/noticias/c.jpg", "leg": "Seca na Amazônia em outubro de 2023", "cred": "Judison Godinho de Sousa / Wikimedia Commons (CC BY 4.0)"}, "cop31-termina-sem-consenso-sobre-texto-final": {"src": "img/noticias/d.jpg", "leg": "Plenária da COP31, em Antalya (Turquia), novembro de 2026", "cred": "Press Information Department / Wikimedia Commons (Domínio público)"}, "2026-deve-empatar-com-2024-como-ano-mais-quente": {"src": "img/noticias/e.jpg", "leg": "Solo rachado pela seca", "cred": "CSIRO / Wikimedia Commons (CC BY 3.0)"}, "desmatamento-na-amazonia-e-no-cerrado-cai-ao-menor-nivel": {"src": "img/noticias/f.jpg", "leg": "Vista aérea da Floresta Amazônica", "cred": "lubasi / Wikimedia Commons (CC BY-SA 2.0)"}, "mapbiomas-desmatamento-no-brasil-fica-abaixo-de-1-milhao-de-hectares": {"src": "img/noticias/g.jpg", "leg": "Área desmatada e queimada na Amazônia, 2020", "cred": "Amazônia Real / Wikimedia Commons (CC BY 2.0)"}, "desmatamento-em-unidades-de-conservacao-cai-17-por-cento": {"src": "img/noticias/h.jpg", "leg": "Floresta Nacional do Tapajós (PA)", "cred": "Mariana Cenedesi / Wikimedia Commons (CC BY-SA 4.0)"}, "estudo-na-nature-liga-emissoes-da-amazonia-a-acao-humana": {"src": "img/noticias/i.jpg", "leg": "Torre ATTO, observatório de clima no meio da Floresta Amazônica", "cred": "MCTI / Wikimedia Commons (CC BY 2.0)"}, "fundo-florestas-tropicais-para-sempre-abaixo-da-meta": {"src": "img/noticias/j.jpg", "leg": "Rio cercado de floresta na Amazônia", "cred": "Neil Palmer/CIAT / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-aprova-roteiro-para-zerar-desmatamento-ate-2030": {"src": "img/noticias/k.jpg", "leg": "Fiscais do Ibama em operação contra garimpo ilegal na Terra Indígena Tenharim do Igarapé Preto (AM)", "cred": "Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "eua-arrendam-area-do-pacifico-para-mineracao-em-mar-profundo": {"src": "img/noticias/l.jpg", "leg": "Nódulos de manganês no fundo do Pacífico, a mais de 4 mil metros", "cred": "ROV Kiel 6000/GEOMAR / Wikimedia Commons (CC BY 4.0)"}, "tratado-global-contra-o-plastico-segue-sem-acordo": {"src": "img/noticias/m.jpg", "leg": "Lixo plástico em praia de Acra, Gana", "cred": "Muntaka Chasant / Wikimedia Commons (CC BY-SA 4.0)"}, "combustiveis-fosseis-ficam-com-70-por-cento-dos-subsidios": {"src": "img/noticias/n.jpg", "leg": "Plataforma de petróleo P-51 na Bacia de Campos", "cred": "Divulgação Petrobras/Agência Brasil / Wikimedia Commons (CC BY 3.0 BR)"}, "dezembro-deve-ter-calor-acima-da-media": {"src": "img/noticias/o.jpg", "leg": "Praia de Ipanema lotada em dia de calor, no Rio de Janeiro", "cred": "DiegoL569 / Wikimedia Commons (CC BY-SA 4.0)"}, "oncas-pintadas-do-pantanal-sao-mais-sociaveis": {"src": "img/noticias/p.jpg", "leg": "Onça-pintada no Parque Estadual Encontro das Águas, no Pantanal (MT)", "cred": "Thomas Fuhrmann / Wikimedia Commons (CC BY-SA 4.0)"}, "guterres-nao-se-pode-construir-a-paz-num-planeta-em-chamas": {"src": "img/noticias/q.jpg", "leg": "António Guterres na COP31, em Antalya", "cred": "Xuthoria / Wikimedia Commons (CC BY-SA 4.0)"}, "o-que-a-ciencia-mostrou-manguezais-sargaco-areas-protegidas": {"src": "img/noticias/r.jpg", "leg": "Ilhota de manguezal", "cred": "Armusaofficial / Wikimedia Commons (CC BY-SA 4.0)"}, "relatorio-do-artico-2026-acidificacao-e-recorde-de-verde": {"src": "img/noticias/x.jpg", "leg": "Gelo marinho no Ártico visto de avião durante levantamento da NASA", "cred": "NASA Goddard Space Flight Center / Wikimedia Commons (Domínio público)"}, "enfraquecimento-de-corrente-do-atlantico-nao-deve-esfriar-a-europa": {"src": "img/noticias/y.jpg", "leg": "Ondas do Oceano Atlântico Norte", "cred": "Gordon Hatton / Wikimedia Commons (CC BY-SA 2.0)"}, "recifes-mais-quentes-ajudam-corais-a-se-adaptar": {"src": "img/noticias/z.jpg", "leg": "Corais sob estresse de calor ficam coloridos antes de branquear", "cred": "Ryan Goehrung / Wikimedia Commons (CC BY-SA 4.0)"}, "governo-dobra-efetivo-contra-incendios-no-para": {"src": "img/noticias/za.jpg", "leg": "Brigadistas do Prevfogo/Ibama em combate a incêndio (imagem de arquivo)", "cred": "Augusto Dauster/Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-ganha-primeiro-mapa-dos-habitats-do-fundo-do-mar": {"src": "img/noticias/zb.jpg", "leg": "Peixes e corais no recife de Abrolhos (BA)", "cred": "Amgauna / Wikimedia Commons (CC BY-SA 4.0)"}, "conama-aprova-novas-regras-para-solo-nascentes-e-poluentes": {"src": "img/noticias/zc.jpg", "leg": "Nascente de água (imagem ilustrativa)", "cred": "Carlospeixottodf / Wikimedia Commons (CC BY-SA 4.0)"}, "mma-reconhece-onze-rppns-e-mosaico-dos-veadeiros": {"src": "img/noticias/zd.jpg", "leg": "Saltos do Rio Preto, na Chapada dos Veadeiros (GO)", "cred": "Marcelo Camargo/Agência Brasil / Wikimedia Commons (CC BY 3.0 BR)"}, "tupa-fica-entre-as-5-melhores-no-ranking-ambiental-paulista": {"src": "img/noticias/ze.jpg", "leg": "Vista de Tupã a partir do Edifício Cinquentenário", "cred": "CoelhoVoador.net / Wikimedia Commons (CC BY 3.0)"}, "manchas-de-oleo-atingem-praias-do-nordeste": {"src": "img/noticias/zf.jpg", "leg": "Voluntários retiram óleo de praia do Nordeste em 2019 (imagem de arquivo)", "cred": "Joyca Farias / Wikimedia Commons (CC BY 2.0)"}, "livro-vermelho-60-por-cento-da-flora-avaliada-ameacada": {"src": "img/noticias/zg.jpg", "leg": "Cacto Tacinga palmadora em flor na Caatinga da Paraíba", "cred": "Renalle Ruana Pessoa Ramos / Wikimedia Commons (CC BY-SA 3.0)"}, "brasil-tem-8-3-milhoes-de-hectares-em-recuperacao": {"src": "img/noticias/zh.jpg", "leg": "Produção de mudas de espécies nativas para restauração (imagem ilustrativa)", "cred": "Tatiana de Lima / Wikimedia Commons (CC BY-SA 4.0)"}, "vazamento-de-produto-toxico-em-lajinha-ameaca-bacia-do-rio-doce": {"src": "img/noticias/zi.jpg", "leg": "Rio Doce em Galileia (MG) (imagem de arquivo)", "cred": "Eurico Zimbres / Wikimedia Commons (CC BY-SA 3.0)"}, "oleo-no-nordeste-sem-novas-manchas-amostras-em-analise": {"src": "img/noticias/zj.jpg", "leg": "Praia de Pitimbu (PB), município mais atingido pelas manchas de óleo (imagem de arquivo)", "cred": "Eduardo Ribeiro de Paiva / Wikimedia Commons (CC BY-SA 4.0)"}, "fundo-amazonia-aprova-66-milhoes-para-monitorar-florestas": {"src": "img/noticias/zk.jpg", "leg": "Vista aérea da Floresta Amazônica perto de Manaus (AM)", "cred": "Neil Palmer/CIAT / Wikimedia Commons (CC BY-SA 2.0)"}, "br-319-ganha-plano-de-muro-verde-com-bndes": {"src": "img/noticias/zl.jpg", "leg": "Trecho da BR-319 em meio à floresta, no Amazonas (imagem de arquivo)", "cred": "Ben Sutherland / Wikimedia Commons (CC BY 2.0)"}, "el-nino-recorde-ja-afeta-lavouras-e-criancas-na-africa-e-na-asia": {"src": "img/noticias/zm.jpg", "leg": "Família em lavoura de milho castigada pela seca na África (imagem ilustrativa)", "cred": "Hannahlongole / Wikimedia Commons (CC BY-SA 4.0)"}, "conferencia-da-onu-sobre-agua-termina-com-53-bilhoes": {"src": "img/noticias/zn.jpg", "leg": "Água de nascente corre por cano de bambu nas montanhas Uluguru, na Tanzânia", "cred": "Erasmus Kamugisha / Wikimedia Commons (CC BY-SA 4.0)"}, "sp-reune-29-bilhoes-em-plano-de-resiliencia-climatica": {"src": "img/noticias/zo.jpg", "leg": "Rio Tietê em Araçatuba (SP)", "cred": "Barão de Itararé / Wikimedia Commons (CC BY-SA 4.0)"}, "fogo-em-areas-umidas-leva-fumaca-a-santarem": {"src": "img/noticias/zp.jpg", "leg": "Imagem de satélite da NASA mostra focos de incêndio e fumaça perto do rio Xingu, no Pará", "cred": "Jesse Allen/NASA Earth Observatory / Wikimedia Commons (Domínio público)"}, "brigadista-florestal-vira-profissao-regulamentada": {"src": "img/noticias/zq.jpg", "leg": "Brigadistas do Ibama em ação de combate a incêndio florestal", "cred": "Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-tem-plano-nacional-contra-o-calor-extremo": {"src": "img/noticias/zr.jpg", "leg": "Rua arborizada no Ipiranga, em São Paulo: a sombra das árvores reduz a temperatura", "cred": "Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons (CC0)"}, "oleo-no-nordeste-chega-a-13-municipios-em-dez-dias": {"src": "img/noticias/zs.jpg", "leg": "Caranguejo maria-farinha (Ocypode quadrata) na areia da praia", "cred": "João D'Andretta / Wikimedia Commons (CC BY 4.0)"}, "novo-mapa-da-lei-da-mata-atlantica-75-por-cento-de-sp": {"src": "img/noticias/zt.jpg", "leg": "Mata Atlântica no Parque Estadual Intervales, no sul de São Paulo", "cred": "Bjørn Christian Tørrissen / Wikimedia Commons (CC BY-SA 3.0)"}, "chuvas-do-el-nino-matam-mais-de-100-no-equador": {"src": "img/noticias/zu.jpg", "leg": "Rua alagada pela chuva em Puyo, no Equador (foto de arquivo)", "cred": "Wendy Jimpikit / Wikimedia Commons (CC BY-SA 4.0)"}, "areia-para-construcao-esta-acabando-alerta-pnuma": {"src": "img/noticias/zv.jpg", "leg": "Draga de areia em rio do condado de Tongshan, na China", "cred": "Vmenkov / Wikimedia Commons (CC BY-SA 3.0)"}};
+var PN_FOTOS = {"piracema-2026-2027-fiscalizacao-nos-rios-da-regiao": {"src": "img/noticias/s.jpg", "leg": "Dourado (Salminus brasiliensis), um dos peixes que sobem os rios na piracema", "cred": "David Morimoto / Wikimedia Commons (CC BY-SA 2.0)"}, "poluicao-do-tiete-cai-e-agua-melhora-a-caminho-do-interior": {"src": "img/noticias/t.jpg", "leg": "Rio Tietê em Barra Bonita (SP), com a usina ao fundo", "cred": "José Reynaldo da Fonseca / Wikimedia Commons (CC BY 2.5)"}, "exposicao-revela-biodiversidade-do-pontal-do-paranapanema": {"src": "img/noticias/u.jpg", "leg": "Mico-leão-preto, espécie símbolo do Pontal do Paranapanema", "cred": "Alan Hill / Wikimedia Commons (CC BY-SA 2.0)"}, "escolas-do-interior-usam-ia-e-horta-para-cuidar-do-ambiente": {"src": "img/noticias/v.jpg", "leg": "Horta comunitária (imagem ilustrativa)", "cred": "Dornicke / Wikimedia Commons (CC BY-SA 4.0)"}, "cobranca-pela-agua-do-paranapanema-fica-para-2027": {"src": "img/noticias/w.jpg", "leg": "Rio Paranapanema entre Bernardino de Campos e Timburi (SP)", "cred": "José Reynaldo da Fonseca / Wikimedia Commons (CC BY-SA 3.0)"}, "amazonia-pior-novembro-de-queimadas-em-22-anos": {"src": "img/noticias/a.jpg", "leg": "Queimada em Rio Branco (AC), agosto de 2020", "cred": "Sérgio Vale/Amazônia Real / Wikimedia Commons (CC BY 2.0)"}, "planeta-passa-de-2-graus-pela-primeira-vez-em-um-mes": {"src": "img/noticias/b.jpg", "leg": "Termômetro de rua marca 39 °C durante onda de calor", "cred": "Radosław Drożdżewski / Wikimedia Commons (CC BY-SA 4.0)"}, "el-nino-mais-forte-desde-1950-deve-durar-ate-marco": {"src": "img/noticias/c.jpg", "leg": "Seca na Amazônia em outubro de 2023", "cred": "Judison Godinho de Sousa / Wikimedia Commons (CC BY 4.0)"}, "cop31-termina-sem-consenso-sobre-texto-final": {"src": "img/noticias/d.jpg", "leg": "Plenária da COP31, em Antalya (Turquia), novembro de 2026", "cred": "Press Information Department / Wikimedia Commons (Domínio público)"}, "2026-deve-empatar-com-2024-como-ano-mais-quente": {"src": "img/noticias/e.jpg", "leg": "Solo rachado pela seca", "cred": "CSIRO / Wikimedia Commons (CC BY 3.0)"}, "desmatamento-na-amazonia-e-no-cerrado-cai-ao-menor-nivel": {"src": "img/noticias/f.jpg", "leg": "Vista aérea da Floresta Amazônica", "cred": "lubasi / Wikimedia Commons (CC BY-SA 2.0)"}, "mapbiomas-desmatamento-no-brasil-fica-abaixo-de-1-milhao-de-hectares": {"src": "img/noticias/g.jpg", "leg": "Área desmatada e queimada na Amazônia, 2020", "cred": "Amazônia Real / Wikimedia Commons (CC BY 2.0)"}, "desmatamento-em-unidades-de-conservacao-cai-17-por-cento": {"src": "img/noticias/h.jpg", "leg": "Floresta Nacional do Tapajós (PA)", "cred": "Mariana Cenedesi / Wikimedia Commons (CC BY-SA 4.0)"}, "estudo-na-nature-liga-emissoes-da-amazonia-a-acao-humana": {"src": "img/noticias/i.jpg", "leg": "Torre ATTO, observatório de clima no meio da Floresta Amazônica", "cred": "MCTI / Wikimedia Commons (CC BY 2.0)"}, "fundo-florestas-tropicais-para-sempre-abaixo-da-meta": {"src": "img/noticias/j.jpg", "leg": "Rio cercado de floresta na Amazônia", "cred": "Neil Palmer/CIAT / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-aprova-roteiro-para-zerar-desmatamento-ate-2030": {"src": "img/noticias/k.jpg", "leg": "Fiscais do Ibama em operação contra garimpo ilegal na Terra Indígena Tenharim do Igarapé Preto (AM)", "cred": "Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "eua-arrendam-area-do-pacifico-para-mineracao-em-mar-profundo": {"src": "img/noticias/l.jpg", "leg": "Nódulos de manganês no fundo do Pacífico, a mais de 4 mil metros", "cred": "ROV Kiel 6000/GEOMAR / Wikimedia Commons (CC BY 4.0)"}, "tratado-global-contra-o-plastico-segue-sem-acordo": {"src": "img/noticias/m.jpg", "leg": "Lixo plástico em praia de Acra, Gana", "cred": "Muntaka Chasant / Wikimedia Commons (CC BY-SA 4.0)"}, "combustiveis-fosseis-ficam-com-70-por-cento-dos-subsidios": {"src": "img/noticias/n.jpg", "leg": "Plataforma de petróleo P-51 na Bacia de Campos", "cred": "Divulgação Petrobras/Agência Brasil / Wikimedia Commons (CC BY 3.0 BR)"}, "dezembro-deve-ter-calor-acima-da-media": {"src": "img/noticias/o.jpg", "leg": "Praia de Ipanema lotada em dia de calor, no Rio de Janeiro", "cred": "DiegoL569 / Wikimedia Commons (CC BY-SA 4.0)"}, "oncas-pintadas-do-pantanal-sao-mais-sociaveis": {"src": "img/noticias/p.jpg", "leg": "Onça-pintada no Parque Estadual Encontro das Águas, no Pantanal (MT)", "cred": "Thomas Fuhrmann / Wikimedia Commons (CC BY-SA 4.0)"}, "guterres-nao-se-pode-construir-a-paz-num-planeta-em-chamas": {"src": "img/noticias/q.jpg", "leg": "António Guterres na COP31, em Antalya", "cred": "Xuthoria / Wikimedia Commons (CC BY-SA 4.0)"}, "o-que-a-ciencia-mostrou-manguezais-sargaco-areas-protegidas": {"src": "img/noticias/r.jpg", "leg": "Ilhota de manguezal", "cred": "Armusaofficial / Wikimedia Commons (CC BY-SA 4.0)"}, "relatorio-do-artico-2026-acidificacao-e-recorde-de-verde": {"src": "img/noticias/x.jpg", "leg": "Gelo marinho no Ártico visto de avião durante levantamento da NASA", "cred": "NASA Goddard Space Flight Center / Wikimedia Commons (Domínio público)"}, "enfraquecimento-de-corrente-do-atlantico-nao-deve-esfriar-a-europa": {"src": "img/noticias/y.jpg", "leg": "Ondas do Oceano Atlântico Norte", "cred": "Gordon Hatton / Wikimedia Commons (CC BY-SA 2.0)"}, "recifes-mais-quentes-ajudam-corais-a-se-adaptar": {"src": "img/noticias/z.jpg", "leg": "Corais sob estresse de calor ficam coloridos antes de branquear", "cred": "Ryan Goehrung / Wikimedia Commons (CC BY-SA 4.0)"}, "governo-dobra-efetivo-contra-incendios-no-para": {"src": "img/noticias/za.jpg", "leg": "Brigadistas do Prevfogo/Ibama em combate a incêndio (imagem de arquivo)", "cred": "Augusto Dauster/Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-ganha-primeiro-mapa-dos-habitats-do-fundo-do-mar": {"src": "img/noticias/zb.jpg", "leg": "Peixes e corais no recife de Abrolhos (BA)", "cred": "Amgauna / Wikimedia Commons (CC BY-SA 4.0)"}, "conama-aprova-novas-regras-para-solo-nascentes-e-poluentes": {"src": "img/noticias/zc.jpg", "leg": "Nascente de água (imagem ilustrativa)", "cred": "Carlospeixottodf / Wikimedia Commons (CC BY-SA 4.0)"}, "mma-reconhece-onze-rppns-e-mosaico-dos-veadeiros": {"src": "img/noticias/zd.jpg", "leg": "Saltos do Rio Preto, na Chapada dos Veadeiros (GO)", "cred": "Marcelo Camargo/Agência Brasil / Wikimedia Commons (CC BY 3.0 BR)"}, "tupa-fica-entre-as-5-melhores-no-ranking-ambiental-paulista": {"src": "img/noticias/ze.jpg", "leg": "Vista de Tupã a partir do Edifício Cinquentenário", "cred": "CoelhoVoador.net / Wikimedia Commons (CC BY 3.0)"}, "manchas-de-oleo-atingem-praias-do-nordeste": {"src": "img/noticias/zf.jpg", "leg": "Voluntários retiram óleo de praia do Nordeste em 2019 (imagem de arquivo)", "cred": "Joyca Farias / Wikimedia Commons (CC BY 2.0)"}, "livro-vermelho-60-por-cento-da-flora-avaliada-ameacada": {"src": "img/noticias/zg.jpg", "leg": "Cacto Tacinga palmadora em flor na Caatinga da Paraíba", "cred": "Renalle Ruana Pessoa Ramos / Wikimedia Commons (CC BY-SA 3.0)"}, "brasil-tem-8-3-milhoes-de-hectares-em-recuperacao": {"src": "img/noticias/zh.jpg", "leg": "Produção de mudas de espécies nativas para restauração (imagem ilustrativa)", "cred": "Tatiana de Lima / Wikimedia Commons (CC BY-SA 4.0)"}, "vazamento-de-produto-toxico-em-lajinha-ameaca-bacia-do-rio-doce": {"src": "img/noticias/zi.jpg", "leg": "Rio Doce em Galileia (MG) (imagem de arquivo)", "cred": "Eurico Zimbres / Wikimedia Commons (CC BY-SA 3.0)"}, "oleo-no-nordeste-sem-novas-manchas-amostras-em-analise": {"src": "img/noticias/zj.jpg", "leg": "Praia de Pitimbu (PB), município mais atingido pelas manchas de óleo (imagem de arquivo)", "cred": "Eduardo Ribeiro de Paiva / Wikimedia Commons (CC BY-SA 4.0)"}, "fundo-amazonia-aprova-66-milhoes-para-monitorar-florestas": {"src": "img/noticias/zk.jpg", "leg": "Vista aérea da Floresta Amazônica perto de Manaus (AM)", "cred": "Neil Palmer/CIAT / Wikimedia Commons (CC BY-SA 2.0)"}, "br-319-ganha-plano-de-muro-verde-com-bndes": {"src": "img/noticias/zl.jpg", "leg": "Trecho da BR-319 em meio à floresta, no Amazonas (imagem de arquivo)", "cred": "Ben Sutherland / Wikimedia Commons (CC BY 2.0)"}, "el-nino-recorde-ja-afeta-lavouras-e-criancas-na-africa-e-na-asia": {"src": "img/noticias/zm.jpg", "leg": "Família em lavoura de milho castigada pela seca na África (imagem ilustrativa)", "cred": "Hannahlongole / Wikimedia Commons (CC BY-SA 4.0)"}, "conferencia-da-onu-sobre-agua-termina-com-53-bilhoes": {"src": "img/noticias/zn.jpg", "leg": "Água de nascente corre por cano de bambu nas montanhas Uluguru, na Tanzânia", "cred": "Erasmus Kamugisha / Wikimedia Commons (CC BY-SA 4.0)"}, "sp-reune-29-bilhoes-em-plano-de-resiliencia-climatica": {"src": "img/noticias/zo.jpg", "leg": "Rio Tietê em Araçatuba (SP)", "cred": "Barão de Itararé / Wikimedia Commons (CC BY-SA 4.0)"}, "fogo-em-areas-umidas-leva-fumaca-a-santarem": {"src": "img/noticias/zp.jpg", "leg": "Imagem de satélite da NASA mostra focos de incêndio e fumaça perto do rio Xingu, no Pará", "cred": "Jesse Allen/NASA Earth Observatory / Wikimedia Commons (Domínio público)"}, "brigadista-florestal-vira-profissao-regulamentada": {"src": "img/noticias/zq.jpg", "leg": "Brigadistas do Ibama em ação de combate a incêndio florestal", "cred": "Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "brasil-tem-plano-nacional-contra-o-calor-extremo": {"src": "img/noticias/zr.jpg", "leg": "Rua arborizada no Ipiranga, em São Paulo: a sombra das árvores reduz a temperatura", "cred": "Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons (CC0)"}, "oleo-no-nordeste-chega-a-13-municipios-em-dez-dias": {"src": "img/noticias/zs.jpg", "leg": "Caranguejo maria-farinha (Ocypode quadrata) na areia da praia", "cred": "João D'Andretta / Wikimedia Commons (CC BY 4.0)"}, "novo-mapa-da-lei-da-mata-atlantica-75-por-cento-de-sp": {"src": "img/noticias/zt.jpg", "leg": "Mata Atlântica no Parque Estadual Intervales, no sul de São Paulo", "cred": "Bjørn Christian Tørrissen / Wikimedia Commons (CC BY-SA 3.0)"}, "chuvas-do-el-nino-matam-mais-de-100-no-equador": {"src": "img/noticias/zu.jpg", "leg": "Rua alagada pela chuva em Puyo, no Equador (foto de arquivo)", "cred": "Wendy Jimpikit / Wikimedia Commons (CC BY-SA 4.0)"}, "areia-para-construcao-esta-acabando-alerta-pnuma": {"src": "img/noticias/zv.jpg", "leg": "Draga de areia em rio do condado de Tongshan, na China", "cred": "Vmenkov / Wikimedia Commons (CC BY-SA 3.0)"}, "jorge-viana-sera-o-novo-ministro-do-meio-ambiente": {"src": "img/noticias/zw.jpg", "leg": "Jorge Viana discursa no plenário do Senado, em 2016, quando era senador pelo Acre", "cred": "Waldemir Barreto/Agência Senado / Wikimedia Commons (CC BY 2.0)"}, "para-ganha-103-milhoes-e-mais-brigadistas-contra-incendios": {"src": "img/noticias/zx.jpg", "leg": "Sobrevoo do Ibama sobre área atingida por incêndio na Amazônia (foto de arquivo)", "cred": "Ibama / Wikimedia Commons (CC BY-SA 2.0)"}, "oleo-no-nordeste-aparece-em-5-de-36-praias-vistoriadas": {"src": "img/noticias/zy.jpg", "leg": "Via Costeira de Natal (RN), um dos trechos onde a Marinha encontrou fragmentos de óleo", "cred": "Patrick-br / Wikimedia Commons (CC BY-SA 3.0)"}, "conama-define-regras-para-proteger-nascentes-e-olhos-dagua": {"src": "img/noticias/zz.jpg", "leg": "Nascente em meio à mata: o entorno passa a ter regras nacionais de proteção", "cred": "Kleitim do Chinelo / Wikimedia Commons (CC0)"}, "ariranha-e-pintado-entram-na-lista-de-especies-migratorias": {"src": "img/noticias/zza.jpg", "leg": "Ariranha (Pteronura brasiliensis) come um peixe no Parque Estadual Encontro das Águas, no Pantanal", "cred": "Giles Laurent / Wikimedia Commons (CC BY-SA 4.0)"}, "cabo-verde-colheita-de-milho-55-por-cento-abaixo-da-media": {"src": "img/noticias/zzb.jpg", "leg": "Milharal em Achada Falcão, na ilha de Santiago, em Cabo Verde", "cred": "Xandu / Wikimedia Commons (Domínio público)"}, "comercio-de-produtos-florestais-chega-a-489-bilhoes-de-dolares": {"src": "img/noticias/zzc.jpg", "leg": "Plantação de eucalipto no Parque do Itaim, em Taubaté (SP)", "cred": "Themium / Wikimedia Commons (CC0)"}};
 var PN_ARTIGOS = [
+{
+"slug": "para-ganha-103-milhoes-e-mais-brigadistas-contra-incendios",
+"ed": "biomas",
+"regiao": "brasil",
+"data": "2026-12-31",
+"titulo": "Combate ao fogo no Pará ganha R$ 103 milhões e mais brigadistas; multas já passam de R$ 265 milhões",
+"linha": "Governo federal, prefeitura de Santarém e equipe do governador eleito combinaram manter o combate durante a troca de governo.",
+"num": "R$ 103,1 mi",
+"numTxt": "em crédito extraordinário para Ibama e ICMBio",
+"corpo": [
+"O governo federal anunciou na quinta-feira (31) um crédito extraordinário de R$ 103,1 milhões para o Ibama e o ICMBio e o reforço de brigadistas no combate aos incêndios no oeste do Pará. O anúncio foi feito em Santarém, ao fim de uma missão de cinco ministérios, que também combinou com a prefeitura e com a equipe do governador eleito, Daniel Santos, a continuidade das ações durante a troca de governo estadual.",
+"O dinheiro veio de duas medidas provisórias publicadas em 30 de dezembro. O Ibama fica com R$ 87,2 milhões, sendo R$ 46,9 milhões para prevenção e controle de incêndios e R$ 40,3 milhões para fiscalização. O ICMBio recebe R$ 15,9 milhões. O órgão está contratando 60 brigadistas em caráter emergencial, e o governo vai fornecer equipamentos de proteção a brigadistas voluntários de comunidades indígenas.",
+[
+"h",
+"Quase 5 milhões de litros de água"
+],
+"Mais de mil profissionais federais atuam no Pará, quase 900 deles no oeste do estado, com 19 aeronaves. Até 30 de dezembro, foram 2.251 lançamentos de água, com cerca de 4,8 milhões de litros. A prioridade segue sendo Porto de Moz, onde fica a Reserva Extrativista Verde para Sempre. Na quarta-feira, aviões KC-390 da Força Aérea fizeram cinco lançamentos na área. A partir de 6 de janeiro, o novo governo estadual pretende remanejar brigadistas para reforçar o trabalho.",
+"A fiscalização aplicou 138 autos de infração no oeste do Pará, que somam R$ 265,2 milhões em multas, e embargou 152 mil hectares, a maioria de floresta queimada ilegalmente. O embargo proíbe o uso da área atingida, e os autos são enviados à Polícia Federal, que investiga a origem dos incêndios."
+],
+"entenda": [
+"Crédito extraordinário é um reforço no orçamento, liberado por medida provisória em situações urgentes e imprevisíveis.",
+"O embargo impede plantar ou criar gado numa área desmatada ou queimada ilegalmente, para que ela possa se recuperar.",
+"Brigadistas voluntários de comunidades indígenas atuam na prevenção e no primeiro combate ao fogo em seus territórios."
+],
+"numeros": [
+[
+"R$ 265,2 mi",
+"em multas no oeste do Pará"
+],
+[
+"152 mil ha",
+"embargados"
+],
+[
+"2.251",
+"lançamentos de água"
+],
+[
+"19",
+"aeronaves em operação"
+]
+],
+"importa": "A troca de governos estaduais em 1º de janeiro poderia interromper o combate no pior momento. O acordo entre União, estado e prefeitura tenta evitar essa lacuna, enquanto a fumaça segue afetando a saúde de quem vive em Santarém.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "Governo Federal reforça combate a incêndios no Pará e alinha continuidade com novo governo estadual e prefeitura",
+"data": "2026-12-31",
+"link": "https://www.gov.br/mma/pt-br/noticias/governo-federal-reforca-combate-a-incendios-no-para-e-alinha-continuidade-com-novo-governo-estadual-e-prefeitura"
+},
+"dados": "MMA, Ibama e ICMBio"
+},
+{
+"slug": "ariranha-e-pintado-entram-na-lista-de-especies-migratorias",
+"ed": "bio",
+"regiao": "brasil",
+"data": "2026-12-31",
+"titulo": "Ariranha, pintado e tubarões-martelo entram na lista brasileira de espécies migratórias protegidas",
+"linha": "Portaria do MMA inclui 40 novos grupos de animais aprovados na conferência da ONU realizada em Campo Grande. Lista tem 513 táxons, 157 com registro no Brasil.",
+"num": "40",
+"numTxt": "novos táxons incluídos na lista de espécies migratórias",
+"corpo": [
+"O Ministério do Meio Ambiente e Mudança do Clima (MMA) publicou a Portaria nº 1.872, de 29 de dezembro de 2026, que atualiza a lista de animais silvestres migratórios protegidos pela Convenção sobre Espécies Migratórias (CMS), tratado ligado à ONU. A nova lista inclui 40 táxons, entre espécies, subespécies e grupos de animais, aprovados pelos países na COP15 da CMS, realizada em março de 2026 em Campo Grande (MS).",
+"Entre os animais que vivem no Brasil e passam a integrar a lista estão o pintado (Pseudoplatystoma corruscans), peixe que sobe os rios da bacia do Paraná para se reproduzir, e a ariranha (Pteronura brasiliensis). Também entraram tubarões, como o tubarão-martelo-comum e o tubarão-raposa, e aves que percorrem longas distâncias, como maçaricos que vêm da América do Norte e o caboclinho-do-pantanal.",
+[
+"h",
+"513 táxons no total"
+],
+"A lista reúne 513 táxons: 301 aves, 134 mamíferos, 66 peixes, 11 répteis e um inseto. Do total, 157 têm registro no Brasil, sendo 53 no Anexo I da Convenção, para espécies ameaçadas, com proibição de captura, e 104 no Anexo II, para espécies que precisam de cooperação internacional para seu manejo.",
+"Com a COP15, o Brasil assumiu a presidência da Convenção até 2029. O MMA, o MCTI e o CNPq preveem lançar em 2027 uma chamada pública para financiar pesquisas sobre aves migratórias das rotas das Américas, incluindo as áreas onde elas descansam e se alimentam."
+],
+"entenda": [
+"Táxon é qualquer grupo usado na classificação dos seres vivos, como uma espécie ou uma subespécie.",
+"Espécies migratórias cruzam fronteiras, por isso sua proteção depende de acordos entre países.",
+"O pintado faz a piracema: sobe os rios na época de chuvas para desovar, o que exige rios sem barreiras e com matas ciliares."
+],
+"numeros": [
+[
+"513",
+"táxons na lista"
+],
+[
+"157",
+"com ocorrência no Brasil"
+],
+[
+"301",
+"aves"
+],
+[
+"2029",
+"fim da presidência brasileira da CMS"
+]
+],
+"importa": "O pintado é um peixe importante dos rios do interior paulista, como o Paraná, o Tietê e o Paranapanema. Sua inclusão reforça a necessidade de proteger a piracema e de garantir passagem para os peixes nas barragens.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "MMA atualiza lista de espécies migratórias protegidas por convenção internacional",
+"data": "2026-12-31",
+"link": "https://www.gov.br/mma/pt-br/noticias/mma-atualiza-lista-de-especies-migratorias-protegidas-por-convencao-internacional"
+},
+"dados": "MMA (Portaria GM/MMA nº 1.872/2026) e CMS"
+},
+{
+"slug": "cabo-verde-colheita-de-milho-55-por-cento-abaixo-da-media",
+"ed": "clima",
+"regiao": "mundo",
+"data": "2026-12-31",
+"titulo": "Chuva atrasada derruba colheita de milho em Cabo Verde para 55% abaixo da média, alerta FAO",
+"linha": "Milho é praticamente o único cereal cultivado no arquipélago. Preço no varejo subiu até 25%, e 33,5 mil pessoas estão em insegurança alimentar grave.",
+"num": "−55%",
+"numTxt": "na produção de milho em relação à média dos cinco anos anteriores",
+"corpo": [
+"A produção de milho em Cabo Verde em 2026 deve ficar em cerca de 912 toneladas, aproximadamente 55% abaixo da média dos cinco anos anteriores, que já era baixa. A previsão é da Organização das Nações Unidas para a Alimentação e a Agricultura (FAO), com base em dados oficiais, e foi divulgada pela ONU News em 31 de dezembro. O milho é praticamente o único cereal plantado no arquipélago, e a colheita termina em janeiro.",
+"As chuvas chegaram com atraso, só no fim de setembro, na maioria das áreas produtoras, o que prejudicou o plantio e a germinação e obrigou agricultores a semear de novo. Em Santiago e no Fogo, o volume ficou perto da média, mas mal distribuído. Nas ilhas de Maio, Santo Antão e São Vicente, choveu abaixo do normal. A área plantada caiu cerca de um terço.",
+[
+"h",
+"Milho mais caro"
+],
+"Entre junho e novembro, o preço do milho local no varejo subiu até 25% nos mercados acompanhados. Já a farinha de trigo e o arroz importados ficaram com preços próximos aos do ano anterior. Cerca de 33,5 mil pessoas enfrentaram insegurança alimentar aguda em nível de crise entre junho e agosto, 7% da população analisada.",
+"Com menos pasto e forragem para os animais, o governo cabo-verdiano criou em outubro um subsídio de 50% para a compra de ração, válido até o fim de 2026."
+],
+"entenda": [
+"Cabo Verde é um país de língua portuguesa formado por dez ilhas no Atlântico, a oeste da costa africana, com clima muito seco.",
+"Insegurança alimentar aguda em nível de crise (Fase 3) significa que as famílias já não conseguem se alimentar sem vender bens ou cortar gastos essenciais.",
+"Chuva mal distribuída pode prejudicar a lavoura mesmo quando o total do ano fica perto da média."
+],
+"numeros": [
+[
+"912 t",
+"de milho previstas em 2026"
+],
+[
+"+25%",
+"no preço do milho local"
+],
+[
+"33,5 mil",
+"pessoas em insegurança alimentar grave"
+],
+[
+"−1/3",
+"de área plantada"
+]
+],
+"importa": "O caso mostra como pequenos países insulares dependem da regularidade das chuvas, algo cada vez mais incerto com a mudança do clima. Cabo Verde é parceiro do Brasil na comunidade de países de língua portuguesa.",
+"fonte": {
+"veiculo": "ONU News",
+"autor": "Redação",
+"titulo": "Cabo Verde deve ter colheita de milho 55% abaixo da média, alerta FAO",
+"data": "2026-12-31",
+"link": "https://news.un.org/pt/story/2026/12/1855286"
+},
+"dados": "FAO (Organização das Nações Unidas para a Alimentação e a Agricultura)"
+},
+{
+"slug": "comercio-de-produtos-florestais-chega-a-489-bilhoes-de-dolares",
+"ed": "biomas",
+"regiao": "mundo",
+"data": "2026-12-31",
+"titulo": "Comércio mundial de produtos florestais volta a crescer e chega a US$ 489 bilhões; Brasil é o 2º maior exportador líquido",
+"linha": "Relatório da FAO mostra recorde na produção de papel e papelão e alta de 7% nos pellets de madeira e nos produtos florestais não madeireiros.",
+"num": "US$ 15 bi",
+"numTxt": "de saldo comercial do Brasil em produtos florestais",
+"corpo": [
+"O comércio internacional de madeira, celulose e papel cresceu 0,3% em 2025 e chegou a US$ 489 bilhões, encerrando a queda observada depois da pandemia, segundo o relatório anual da FAO sobre produtos florestais, divulgado em Roma e destacado pela ONU News em 31 de dezembro. O valor ainda está abaixo do recorde de US$ 549 bilhões, de 2022.",
+"A China teve o maior saldo positivo no setor, de US$ 19 bilhões, seguida pelo Brasil, com US$ 15 bilhões. Os Estados Unidos foram os maiores importadores líquidos, com déficit de US$ 38 bilhões. Desde 2021, o consumo de madeira em tora para uso industrial vem crescendo no Brasil, enquanto cai em grandes produtores como Canadá, Rússia e Estados Unidos.",
+[
+"h",
+"Papel de embalagem em alta"
+],
+"A produção mundial de papel e papelão bateu recorde, com 424 milhões de toneladas, puxada por embalagens e papéis sanitários, que compensaram a queda do papel para impressão. A produção de pellets de madeira, usados como combustível, cresceu 7% e também atingiu o maior nível já registrado. As exportações de produtos florestais não madeireiros, como borracha natural, bambu, cortiça, cogumelos e castanhas, subiram 7% e chegaram a US$ 28 bilhões.",
+"A extração de madeira para energia somou 1,96 bilhão de metros cúbicos, praticamente estável desde 2021. A África respondeu por 38% desse total e produziu dois terços dos cerca de 59 milhões de toneladas de carvão vegetal do mundo."
+],
+"entenda": [
+"Exportador líquido é o país que vende mais do que compra em determinado setor.",
+"Pellets são pequenos cilindros de serragem prensada usados para gerar calor e energia.",
+"Produtos florestais não madeireiros são os que se tiram da floresta sem derrubar árvores, como castanhas, óleos, borracha e frutos."
+],
+"numeros": [
+[
+"US$ 489 bi",
+"em comércio de produtos florestais"
+],
+[
+"424 mi t",
+"de papel e papelão, recorde"
+],
+[
+"+7%",
+"nos pellets de madeira"
+],
+[
+"US$ 28 bi",
+"em produtos não madeireiros"
+]
+],
+"importa": "O Brasil é potência em celulose e papel, grande parte vinda de plantações de eucalipto, inclusive em São Paulo. O crescimento dos produtos não madeireiros mostra que a floresta em pé também gera renda.",
+"fonte": {
+"veiculo": "ONU News",
+"autor": "Redação",
+"titulo": "Comércio internacional de produtos florestais atinge US$ 489 bilhões",
+"data": "2026-12-31",
+"link": "https://news.un.org/pt/story/2026/12/1855282"
+},
+"dados": "FAO, Global Forest Products Facts and Figures 2025"
+},
+{
+"slug": "jorge-viana-sera-o-novo-ministro-do-meio-ambiente",
+"ed": "politica",
+"regiao": "brasil",
+"data": "2026-12-30",
+"titulo": "Jorge Viana será o novo ministro do Meio Ambiente; posse é em 5 de janeiro",
+"linha": "Engenheiro florestal, ex-governador do Acre e aliado histórico de Chico Mendes, ele assume a pasta com a meta de zerar o desmatamento até 2030.",
+"num": "5/1",
+"numTxt": "data da posse dos novos ministros, no Palácio do Planalto",
+"corpo": [
+"O presidente Luiz Inácio Lula da Silva anunciou na quarta-feira (30) que Jorge Viana será o novo ministro do Meio Ambiente e Mudança do Clima no próximo mandato. Ele sucede João Paulo Capobianco, que comandava a pasta desde abril de 2026. A posse dos ministros está marcada para 5 de janeiro de 2027, no Palácio do Planalto, em Brasília.",
+"Nascido em Rio Branco (AC) em 1959, Viana é engenheiro florestal formado pela Universidade de Brasília. Nos anos 1980, atuou com o movimento dos seringueiros no Acre, ao lado de Chico Mendes. Foi prefeito de Rio Branco de 1993 a 1996 e governou o Acre por dois mandatos, de 1999 a 2006. No primeiro mês como governador, sancionou uma lei que criou subsídio para produtores de borracha natural, atividade que gera renda com a floresta em pé.",
+[
+"h",
+"Relator do Código Florestal"
+],
+"No Senado, onde representou o Acre de 2011 a 2019, foi primeiro vice-presidente da Casa e presidiu a comissão mista do Congresso sobre mudanças climáticas. Na Comissão de Meio Ambiente, relatou os projetos que deram origem ao Código Florestal, de 2012, e à Lei da Biodiversidade, de 2015. De 2023 a abril de 2026, presidiu a ApexBrasil, agência de promoção de exportações.",
+"Entre as tarefas do novo ministro está a política de combate ao desmatamento, que o Brasil pretende zerar até 2030. Entre agosto de 2025 e julho de 2026, o desmatamento na Amazônia foi estimado em 3.335 km², queda de 41,8% em relação ao período anterior e a menor taxa desde o início da série do Inpe, em 1988. A pasta também conduz o Plano Clima, que orienta até 2035 o corte de emissões e a adaptação do país."
+],
+"entenda": [
+"O Código Florestal define as Áreas de Preservação Permanente, como matas ciliares e topos de morro, e a Reserva Legal das propriedades rurais.",
+"A Lei da Biodiversidade regula o uso do patrimônio genético e dos conhecimentos tradicionais, com repartição de benefícios.",
+"O Plano Clima é o principal instrumento de planejamento da política climática brasileira até 2035."
+],
+"numeros": [
+[
+"3.335 km²",
+"desmatados na Amazônia (ago/2025 a jul/2026)"
+],
+[
+"−41,8%",
+"em relação ao período anterior"
+],
+[
+"1988",
+"início da série do Inpe"
+],
+[
+"2030",
+"meta de desmatamento zero"
+]
+],
+"importa": "O ministro define as prioridades de fiscalização, de financiamento e de regras ambientais que chegam às prefeituras e aos produtores rurais, inclusive no interior paulista, onde o Código Florestal orienta a recuperação de matas ciliares.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "Presidente Lula anuncia Jorge Viana como novo ministro do Meio Ambiente e Mudança do Clima",
+"data": "2026-12-30",
+"link": "https://www.gov.br/mma/pt-br/noticias/presidente-lula-anuncia-jorge-viana-como-novo-ministro-do-meio-ambiente-e-mudanca-do-clima"
+},
+"dados": "MMA e Inpe (Prodes)"
+},
+{
+"slug": "oleo-no-nordeste-aparece-em-5-de-36-praias-vistoriadas",
+"ed": "oceanos",
+"regiao": "brasil",
+"data": "2026-12-30",
+"titulo": "Óleo no Nordeste aparece em 5 de 36 praias vistoriadas; Pernambuco está há 7 dias sem registros",
+"linha": "Análises indicam que o material é petróleo cru de mesma origem. Satélite apontou duas manchas suspeitas no mar, ainda não confirmadas.",
+"num": "5 de 36",
+"numTxt": "localidades vistoriadas com vestígios de óleo em 29/12",
+"corpo": [
+"As equipes que monitoram o óleo no litoral do Nordeste vistoriaram 36 localidades na terça-feira (29) e encontraram vestígios em cinco: duas no Rio Grande do Norte e três na Paraíba. Em Pernambuco, as seis praias vistoriadas estavam limpas, e o estado completou sete dias seguidos sem novas ocorrências, segundo o Ibama. A Marinha avalia que os resíduos continuam restritos à areia, sem manchas visíveis no mar.",
+"No Rio Grande do Norte, houve pequenos fragmentos secos ao longo de cerca de dois quilômetros da Via Costeira, em Natal, e resíduos em Sibaúma, em Tibau do Sul. Na véspera, tinham sido dez pontos com ocorrência. Em Muriú, em Ceará-Mirim, onde houve a maior concentração do estado, o óleo foi classificado como esparso, cobrindo de 1% a 10% da areia. Na Paraíba, houve vestígios em Mataraca, na Baía da Traição e em Rio Tinto.",
+[
+"h",
+"Mesma origem"
+],
+"As análises feitas pela Petrobras classificaram as amostras do Rio Grande do Norte e da Paraíba como petróleo cru e mostraram que os óleos têm a mesma identidade. Imagens de satélite de 25 e 28 de dezembro indicaram duas feições suspeitas no mar, a cerca de 14 milhas de Nísia Floresta (RN) e 17 milhas de João Pessoa (PB), mas com baixo grau de confiança. Outras 14 amostras foram enviadas a laboratórios da UFRN, da ANP e da Marinha. A Polícia Federal coordena a investigação.",
+"Desde 13 de dezembro, mais de 50 praias e trechos em cerca de 20 municípios tiveram óleo em algum momento. Na Paraíba e em Pernambuco, foram recolhidas cerca de 5,2 toneladas de resíduos com areia, quase todas em Pitimbu. Em 2019, o total chegou a 5,4 mil toneladas em 130 municípios de 11 estados. O grupo de acompanhamento considera as ocorrências localizadas e, por enquanto, não vê motivo para acionar o Plano Nacional de Contingência."
+],
+"entenda": [
+"Petróleo cru é o óleo como sai do poço, antes de ser refinado em gasolina, diesel e outros produtos.",
+"Comparar a 'impressão digital' química das amostras ajuda a saber se o óleo veio de uma única fonte.",
+"O Plano Nacional de Contingência é acionado em incidentes de grande porte com óleo em águas brasileiras."
+],
+"numeros": [
+[
+"50+",
+"praias e trechos atingidos desde 13/12"
+],
+[
+"~20",
+"municípios"
+],
+[
+"5,2 t",
+"de resíduos recolhidos na PB e em PE"
+],
+[
+"5,4 mil t",
+"recolhidas no desastre de 2019"
+]
+],
+"importa": "A queda nas ocorrências é uma boa notícia para pescadores e para o turismo de verão, mas a origem do óleo segue desconhecida. Sem identificar o responsável, não há como cobrar a reparação dos danos.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "Monitoramento do Governo Federal encontra óleo em 5 das 36 localidades inspecionadas; ocorrências diminuem no Rio Grande do Norte",
+"data": "2026-12-30",
+"link": "https://www.gov.br/mma/pt-br/noticias/monitoramento-do-governo-federal-encontra-oleo-em-5-das-36-localidades-inspecionadas-ocorrencias-diminuem-no-rio-grande-do-norte"
+},
+"dados": "Grupo de Acompanhamento e Avaliação (Ibama, Marinha e ANP)"
+},
+{
+"slug": "conama-define-regras-para-proteger-nascentes-e-olhos-dagua",
+"ed": "politica",
+"regiao": "brasil",
+"data": "2026-12-30",
+"titulo": "Conama define regras nacionais para proteger nascentes e olhos d'água, inclusive as que secam no inverno",
+"linha": "Resolução segue decisão do STF: o entorno de nascentes intermitentes também é Área de Preservação Permanente, com faixa de 50 metros.",
+"num": "50 m",
+"numTxt": "de faixa de proteção no entorno de nascentes e olhos d'água",
+"corpo": [
+"O Conselho Nacional do Meio Ambiente (Conama) publicou em 24 de dezembro a Resolução nº 521/2026, que atualiza as regras de proteção de nascentes e olhos d'água e as adequa ao Código Florestal e ao entendimento do Supremo Tribunal Federal (STF). A norma cria critérios únicos para todo o país para identificar e delimitar as Áreas de Preservação Permanente (APPs) em volta desses pontos, perenes ou intermitentes, e já está em vigor.",
+"Nascentes e olhos d'água são os lugares onde a água do subsolo chega à superfície e alimenta os rios dos quais dependem a agricultura, a pecuária e o abastecimento das cidades. Muitos são intermitentes: a água brota na época das chuvas, quando o lençol freático sobe, e pode sumir na estação seca. Isso é comum no Cerrado e na Caatinga, mas o fato de secarem por um período não diminui sua importância.",
+[
+"h",
+"Decisão do STF"
+],
+"Em 2018, ao julgar o Código Florestal, o STF decidiu que o entorno de nascentes e olhos d'água intermitentes também é APP. Faltavam, porém, critérios claros sobre onde e quando identificar esses afloramentos. A nova resolução diferencia os dois: a nascente dá origem a um curso d'água, e o olho d'água pode não formar rio ou córrego. Ela também define como medir a faixa de 50 metros em volta desses pontos, com regras diferentes para afloramentos pontuais e difusos.",
+"Segundo o MMA, a regra dá segurança jurídica a proprietários que validam o Cadastro Ambiental Rural (CAR). A Associação Brasileira de Entidades Estaduais de Meio Ambiente (Abema) declarou apoio à regulamentação. \"Proteger esses lugares é proteger as próprias fontes de abastecimento dos nossos rios\", afirmou o professor Rafael Oliveira, da Unicamp."
+],
+"entenda": [
+"APP é uma área protegida por lei que deve manter a vegetação nativa, como as margens de rios e o entorno de nascentes.",
+"Nascente intermitente é a que só tem água em parte do ano, geralmente na estação chuvosa.",
+"O Cadastro Ambiental Rural (CAR) é o registro obrigatório dos imóveis rurais, com suas APPs e Reserva Legal."
+],
+"numeros": [
+[
+"nº 521",
+"número da nova resolução"
+],
+[
+"50 m",
+"de APP no entorno"
+],
+[
+"2018",
+"ano da decisão do STF"
+],
+[
+"2002",
+"ano da regra anterior (Resolução 303)"
+]
+],
+"importa": "No oeste paulista, muitas nascentes dos córregos que abastecem as cidades ficam em pastos e lavouras e secam no inverno. A regra deixa claro que elas também precisam de proteção, o que pesa na validação do CAR e nos projetos de recuperação de matas ciliares.",
+"fonte": {
+"veiculo": "Ministério do Meio Ambiente e Mudança do Clima (MMA)",
+"autor": "Redação",
+"titulo": "Conama reforça proteção de nascentes e olhos d'água para ampliar a segurança hídrica no campo e nas cidades",
+"data": "2026-12-30",
+"link": "https://www.gov.br/mma/pt-br/noticias/conama-reforca-protecao-de-nascentes-e-olhos-d2019agua-para-ampliar-a-seguranca-hidrica-no-campo-e-nas-cidades"
+},
+"dados": "Conama (Resolução nº 521/2026) e MMA"
+},
 {
 "slug": "brigadista-florestal-vira-profissao-regulamentada",
 "ed": "politica",
