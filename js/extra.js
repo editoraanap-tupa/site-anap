@@ -297,3 +297,154 @@
     }
   } catch (e) {}
 })();
+
+/* Interações 2027-01 (3ª leva): quiz da história, palpite dos números de SP, livro-surpresa */
+(function () {
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function leaves(x, y, n) {
+    if (reduce || !document.body.animate) return;
+    var cores = ["#8cc06f", "#f5b521", "#17603f", "#e2583a", "#b4dc8c"];
+    for (var i = 0; i < (n || 18); i++) {
+      var f = el("span", "leaf-fx"); f.style.background = cores[i % cores.length]; document.body.appendChild(f);
+      var a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 160, r = (Math.random() * 720 - 360);
+      f.animate([{ transform: "translate(" + x + "px," + y + "px) rotate(0) scale(.6)", opacity: 1 },
+        { transform: "translate(" + (x + Math.cos(a) * d) + "px," + (y + Math.sin(a) * d * .6 + 120) + "px) rotate(" + r + "deg) scale(1)", opacity: 0 }],
+        { duration: 1100 + Math.random() * 600, easing: "cubic-bezier(.2,.6,.3,1)" }).onfinish = (function (f) { return function () { f.remove(); }; })(f);
+    }
+  }
+  function center(e) { var r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+
+  /* ---------- Quiz: Você conhece a história da ANAP? (fatos da linha do tempo) ---------- */
+  try {
+    var qz = document.getElementById("quiz-anap");
+    if (qz) {
+      var Q = [
+        ["Em que ano a ANAP foi fundada, em Tupã?", ["2001", "2003", "2008"], 1, "Em 14 de setembro de <b>2003</b> nasceu a Associação Amigos da Natureza da Alta Paulista."],
+        ["Quantos exemplares teve a 2ª edição do jornal Eco Legal, em 2004?", ["500", "5.000", "50.000"], 1, "Foram <b>5.000 exemplares</b> de distribuição gratuita, levados a escolas e instituições."],
+        ["Em que ano a Editora ANAP publicou seus primeiros livros?", ["2004", "2014", "2021"], 1, "A Editora ANAP nasceu em <b>2014</b>."],
+        ["Quantas obras a Editora ANAP já publicou?", ["48", "121", "221"], 2, "São <b>221 obras</b>, 203 delas com download gratuito."],
+        ["Quantos jogos tem o Eco Legal Interativo, no EducaANAP?", ["48", "148", "348"], 2, "São <b>348 jogos</b> em 20 edições digitais. O Eco Legal nasceu no papel, em 2004."],
+        ["Em que ano os eventos da ANAP passaram a ser online, para todo o continente?", ["2011", "2021", "2024"], 1, "Em <b>2021</b>, com o XVII Fórum Ambiental online e o I Congresso Latino-americano de Desenvolvimento Sustentável."]
+      ];
+      var KEY = "anapQuizRecorde", cur = 0, pts = 0, res = [];
+      var rec = function () { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+      var head = "<span class=\"qz-k\">Quiz · " + Q.length + " perguntas</span><h3>" + (qz.getAttribute("data-titulo") || "Quiz") + "</h3>";
+      var draw = function () {
+        if (cur >= Q.length) return end();
+        var q = Q[cur];
+        qz.innerHTML = head + "<div class=\"qz-bar\">" + Q.map(function (_, i) { return "<i class=\"" + (i < cur ? res[i] : i === cur ? "cur" : "") + "\"></i>"; }).join("") + "</div>";
+        qz.appendChild(el("p", "qz-q", (cur + 1) + ". " + q[0]));
+        var ops = el("div", "qz-ops"); ops.setAttribute("role", "group"); ops.setAttribute("aria-label", "Respostas");
+        var fb = el("p", "qz-fb"); fb.setAttribute("aria-live", "polite");
+        var nav = el("div", "qz-nav");
+        q[1].forEach(function (t, i) {
+          var b = el("button", "qz-op"); b.type = "button"; b.textContent = t;
+          b.addEventListener("click", function () {
+            [].forEach.call(ops.children, function (x) { x.disabled = true; });
+            var ok = i === q[2]; res[cur] = ok ? "ok" : "no"; if (ok) pts++;
+            b.classList.add(ok ? "ok" : "no"); if (!ok) ops.children[q[2]].classList.add("ok");
+            fb.innerHTML = (ok ? "Isso mesmo! " : "Quase. ") + q[3];
+            if (ok) { var c = center(b); leaves(c[0], c[1], 12); }
+            var nx = el("button", "btn sun", cur < Q.length - 1 ? "Próxima pergunta →" : "Ver resultado →"); nx.type = "button";
+            nx.addEventListener("click", function () { cur++; draw(); var f = qz.querySelector(".qz-op, .btn"); if (f) f.focus(); });
+            nav.appendChild(nx); nx.focus({ preventScroll: true });
+          });
+          ops.appendChild(b);
+        });
+        qz.appendChild(ops); qz.appendChild(fb); qz.appendChild(nav);
+      };
+      var end = function () {
+        var best = Math.max(rec(), pts); try { localStorage.setItem(KEY, best); } catch (e) {}
+        var msg = pts === Q.length ? "Você conhece a ANAP de ponta a ponta!" : pts >= Q.length - 2 ? "Muito bem! Você conhece boa parte da nossa história." : "Vale descer pela linha do tempo e tentar de novo.";
+        qz.innerHTML = head + "<div class=\"qz-end\" aria-live=\"polite\"><div class=\"qz-score\">" + pts + "/" + Q.length + "</div><p>" + msg + (best > pts ? " Seu recorde neste navegador: " + best + "/" + Q.length + "." : "") + "</p></div>";
+        var nav = el("div", "qz-nav"); nav.style.justifyContent = "center";
+        var again = el("button", "btn sun", "Jogar de novo"); again.type = "button";
+        again.addEventListener("click", function () { cur = 0; pts = 0; res = []; draw(); });
+        var tl = el("a", "btn outline-light", "Rever a linha do tempo"); tl.href = "#historia";
+        tl.addEventListener("click", function (e) { e.preventDefault(); var t = document.querySelector(".tl"); if (t) t.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); });
+        nav.appendChild(again); nav.appendChild(tl); qz.querySelector(".qz-end").appendChild(nav);
+        if (pts >= Q.length - 1) { var c = center(qz.querySelector(".qz-score")); leaves(c[0], c[1], 28); }
+      };
+      draw();
+    }
+  } catch (e) { console.warn("ANAP quiz:", e && e.message); }
+
+  /* ---------- Palpite: números do estado de São Paulo (Atlas Interativo) ---------- */
+  try {
+    var pg = document.getElementById("palpite-sp");
+    if (pg) {
+      var P = [
+        ["Quantos por cento dos domicílios paulistas têm esgotamento sanitário adequado?", 94.8, "p-sanea", "Saneamento e água"],
+        ["Quantos por cento da população de SP moram em rua com árvores?", 74.4, "p-verde", "Ambiência urbana"],
+        ["Quanto do território paulista ainda tem vegetação nativa?", 20.8, "p-amb", "Natureza e território"],
+        ["Quantos por cento dos paulistas moram a até 2 km de uma UBS?", 93.3, "p-saude", "Saúde"],
+        ["Quantos por cento da população de SP vivem em favelas e comunidades urbanas?", 8.2, "p-censo", "Censo 2022"]
+      ];
+      var k = 0, errs = [];
+      var fmt = function (v) { return String(Math.round(v * 10) / 10).replace(".", ","); };
+      var show = function () {
+        if (k >= P.length) return fim();
+        var p = P[k];
+        pg.innerHTML = "<span class=\"pg-k\">Dê seu palpite · " + (k + 1) + " de " + P.length + "</span><h3>Quanto você acha?</h3><p class=\"pg-lead\">Arraste e descubra os números do estado de São Paulo calculados pelo Instituto ANAP.</p>" +
+          "<div class=\"pg-dots\">" + P.map(function (_, i) { return "<i class=\"" + (i < k ? "done" : i === k ? "on" : "") + "\"></i>"; }).join("") + "</div>";
+        pg.appendChild(el("p", "pg-q", p[0]));
+        var row = el("div", "pg-row"); var val = el("div", "pg-val", "50%"); row.appendChild(el("span", "", "<small>Seu palpite</small>")); row.appendChild(val);
+        var rg = el("input", "pg-range"); rg.type = "range"; rg.min = 0; rg.max = 100; rg.step = 1; rg.value = 50; rg.setAttribute("aria-label", "Seu palpite, em porcentagem");
+        rg.addEventListener("input", function () { val.textContent = rg.value + "%"; });
+        var sc = el("div", "pg-scale", "<span>0%</span><span>50%</span><span>100%</span>");
+        var bar = el("div", "pg-real", "<span></span>"); bar.hidden = true;
+        var fb = el("p", "pg-fb"); fb.setAttribute("aria-live", "polite");
+        var nav = el("div", "qz-nav"); var go = el("button", "btn sun", "Ver a resposta"); go.type = "button"; nav.appendChild(go);
+        go.addEventListener("click", function () {
+          if (go.dataset.done) { k++; show(); var f = pg.querySelector(".pg-range"); if (f) f.focus(); return; }
+          go.dataset.done = 1; rg.disabled = true;
+          var g = +rg.value, d = Math.abs(g - p[1]); errs.push(d);
+          bar.hidden = false; var m = el("em"); m.style.left = g + "%"; m.title = "Seu palpite"; bar.appendChild(m);
+          requestAnimationFrame(function () { requestAnimationFrame(function () { bar.firstChild.style.width = p[1] + "%"; }); });
+          fb.innerHTML = (d <= 5 ? "Na mosca! " : d <= 15 ? "Passou perto! " : "Surpreendeu? ") + "O valor é <b>" + fmt(p[1]) + "%</b> (seu palpite: " + g + "%). Veja mais no painel <a href=\"#" + p[2] + "\">" + p[3] + "</a>.";
+          if (d <= 5) { var c = center(val); leaves(c[0], c[1], 14); }
+          go.textContent = k < P.length - 1 ? "Próximo número →" : "Ver meu resultado →";
+        });
+        [row, rg, sc, bar, fb, nav].forEach(function (x) { pg.appendChild(x); });
+      };
+      var fim = function () {
+        var media = errs.reduce(function (a, b) { return a + b; }, 0) / errs.length, boas = errs.filter(function (d) { return d <= 5; }).length;
+        pg.innerHTML = "<span class=\"pg-k\">Resultado</span><h3>" + (boas >= 3 ? "Você conhece São Paulo!" : "Agora você conhece um pouco mais de São Paulo") + "</h3>" +
+          "<p class=\"pg-lead\">Você acertou em cheio " + boas + " de " + P.length + " números. Em média, seus palpites ficaram a " + fmt(media) + " pontos do valor real.</p>";
+        var nav = el("div", "qz-nav");
+        var a = el("a", "btn sun", "Explorar no Atlas Interativo →"); a.href = "atlas-sp/interativo/index.html";
+        var b = el("button", "btn outline-light", "Jogar de novo"); b.type = "button"; b.addEventListener("click", function () { k = 0; errs = []; show(); });
+        nav.appendChild(a); nav.appendChild(b); pg.appendChild(nav);
+        if (boas >= 3) { var c = center(pg.querySelector("h3")); leaves(c[0], c[1], 24); }
+      };
+      show();
+    }
+  } catch (e) { console.warn("ANAP palpite:", e && e.message); }
+
+  /* ---------- Livro-surpresa (Publicações): sorteia um livro da Estante e abre os detalhes ---------- */
+  try {
+    var sp = document.getElementById("book-surprise"), shelf = document.getElementById("shelf");
+    if (sp && shelf && typeof LIVROS !== "undefined" && LIVROS.length) {
+      var comCapa = LIVROS.map(function (b, i) { return i; }).filter(function (i) { return LIVROS[i].capa; });
+      sp.innerHTML = "<div class=\"sp-reel\" aria-hidden=\"true\"><img alt=\"\" src=\"" + LIVROS[comCapa[0]].capa + "\"></div><div class=\"sp-txt\"><b>Não sabe por onde começar?</b><span>Sorteamos um livro da Estante para você.</span></div>";
+      var btn = el("button", "btn primary", "Sortear um livro"); btn.type = "button"; sp.appendChild(btn);
+      var reel = sp.querySelector(".sp-reel"), im = reel.querySelector("img");
+      btn.addEventListener("click", function () {
+        btn.disabled = true; var n = 0, total = reduce ? 1 : 14, fim = comCapa[Math.floor(Math.random() * comCapa.length)];
+        reel.classList.add("spin");
+        (function roda() {
+          n++;
+          var i = n >= total ? fim : comCapa[Math.floor(Math.random() * comCapa.length)];
+          im.src = LIVROS[i].capa;
+          if (n < total) return setTimeout(roda, 60 + n * n * 1.6);
+          reel.classList.remove("spin"); btn.disabled = false; btn.textContent = "Sortear outro";
+          var c = center(reel); leaves(c[0], c[1], 14);
+          setTimeout(function () {
+            var li = el("li", "shelf-item"); li.dataset.i = fim; li.style.display = "none"; shelf.appendChild(li); li.click(); li.remove();
+          }, reduce ? 0 : 450);
+        })();
+      });
+    }
+  } catch (e) { console.warn("ANAP surpresa:", e && e.message); }
+})();
