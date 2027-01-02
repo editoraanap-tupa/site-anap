@@ -335,3 +335,34 @@ header.site .brand.la-on .bn{animation:la-nome .7s cubic-bezier(.2,.8,.2,1) 1.2s
 @keyframes la-globo{from{opacity:0;transform:scale(.86) rotate(-7deg)}40%{opacity:1}to{opacity:1;transform:none}}
 @keyframes la-folha{from{clip-path:polygon(-100% -200%,400% -200%,400% 300%);transform:scale(.97)}to{clip-path:polygon(-300% -200%,200% -200%,200% 300%);transform:none}}
 @keyframes la-nome{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+
+/* ===== Interações 2027-01 ===== */
+/* Abertura animada de Eventos (arte feita no SVGator: img/anim/eventos-abertura.svg) */
+.ev26-anim{position:absolute;z-index:0;right:0;top:0;width:min(68%,980px);height:auto;pointer-events:none;opacity:.95;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.ev26-band>.wrap{position:relative;z-index:1}
+@media (max-width:760px){.ev26-anim{width:120%;right:-20%;opacity:.55}}
+
+/* Barra de leitura no topo */
+.read-bar{position:fixed;left:0;top:0;z-index:200;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(var(--rp,0));background:linear-gradient(90deg,#17603f,#f5b521);pointer-events:none}
+
+/* Números que contam */
+.cnt{font-variant-numeric:tabular-nums}
+
+/* Linha do tempo que se desenha ao rolar */
+.tl.tl-live::after{content:"";position:absolute;left:7.25rem;top:.5rem;width:2px;height:calc((100% - 1rem) * var(--tl-p,0));background:linear-gradient(#17603f,#f5b521);border-radius:2px}
+.tl.tl-live li::before{background:var(--surface,#f6f4ef);box-shadow:0 0 0 4px var(--surface),inset 0 0 0 2px color-mix(in srgb,var(--green) 45%,transparent);transition:background .4s,box-shadow .4s,transform .4s;z-index:1}
+.tl.tl-live li.tl-on::before{background:var(--gold,#c9a227);box-shadow:0 0 0 4px var(--surface),0 0 0 8px rgb(245 181 33/.25);transform:scale(1.1)}
+.tl.tl-live .tl-year{transition:color .4s,transform .4s;transform-origin:100% 50%}
+.tl.tl-live li:not(.tl-on) .tl-year{color:color-mix(in srgb,var(--green) 45%,transparent)}
+@media (max-width:760px){.tl.tl-live::after{left:.4rem}.tl.tl-live li:not(.tl-on) .tl-year{transform:none}}
+
+/* Cartões que seguem o mouse (luz + leve inclinação) */
+@media (hover:hover) and (pointer:fine){
+  .fx-card{position:relative;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,0,0,1),box-shadow .3s}
+  .fx-card.fx-on{transition:transform .08s linear,box-shadow .3s}
+  .fx-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgb(255 255 255/.22),transparent 45%)}
+  .fx-card.fx-on::after{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){.fx-card{transform:none!important}.ev26-anim{display:none}}

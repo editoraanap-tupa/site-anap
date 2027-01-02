@@ -200,3 +200,89 @@
       }).catch(function () {});
   } catch (e) { console.warn("ANAP logo:", e && e.message); }
 })();
+
+/* Interações 2027-01: barra de leitura, números que contam, linha do tempo viva, cartões que seguem o mouse */
+(function () {
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+
+  /* Barra de leitura */
+  try {
+    var bar = document.createElement("div"); bar.className = "read-bar"; bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var tick = false;
+    var upd = function () { tick = false; var h = document.documentElement.scrollHeight - innerHeight; bar.style.setProperty("--rp", h > 0 ? Math.min(1, scrollY / h) : 0); };
+    addEventListener("scroll", function () { if (!tick) { tick = true; raf(upd); } }, { passive: true });
+    addEventListener("resize", upd); upd();
+  } catch (e) {}
+
+  /* Números que contam até o valor quando aparecem */
+  try {
+    if (!reduce && "IntersectionObserver" in window) {
+      var sel = ".ev26-nums b, .slide-facts b, .ia-nums b, .ph-facts b, .atl2-card li b, .atl-stats b, .ia-v-nums b, .bmh-kpis b, .educa-feats b, .num-count";
+      var re = /^([−\-+]?)(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?(.*)$/;
+      var fmt = function (v, dec) {
+        var s = v.toFixed(dec).split("."), i = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return dec ? i + "," + s[1] : i;
+      };
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (!en.isIntersecting) return; io.unobserve(en.target);
+          var el = en.target, d = el._cnt, t0 = null, dur = 1400;
+          var step = function (t) {
+            if (t0 === null) t0 = t; var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+            el.firstChild.nodeValue = d.sign + fmt(d.val * e, d.dec) + d.rest;
+            if (k < 1) raf(step); else el.firstChild.nodeValue = d.orig;
+          };
+          raf(step);
+        });
+      }, { threshold: 0.6 });
+      [].forEach.call(document.querySelectorAll(sel), function (el) {
+        var n = el.firstChild; if (!n || n.nodeType !== 3 || el.childNodes.length > 1 && el.children.length) return;
+        var txt = n.nodeValue.trim(), m = txt.match(re); if (!m) return;
+        if (/\d/.test(m[4])) return; /* "30h a 180h", "6,1 de 8": fica como está */
+        var val = parseFloat(m[2].replace(/\./g, "") + (m[3] ? "." + m[3].slice(1) : ""));
+        if (!(val > 0) || (/^(19|20)\d\d$/.test(m[2]) && !m[3] && !m[4].trim())) return; /* anos não contam */
+        el._cnt = { orig: n.nodeValue, sign: m[1], val: val, dec: m[3] ? m[3].length - 1 : 0, rest: m[4] };
+        el.classList.add("cnt");
+        var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0 && r.height) return; /* já visível ao abrir: não pisca */
+        n.nodeValue = m[1] + fmt(0, el._cnt.dec) + m[4];
+        io.observe(el);
+      });
+    }
+  } catch (e) { console.warn("ANAP cnt:", e && e.message); }
+
+  /* Linha do tempo que se desenha conforme a pessoa desce */
+  try {
+    var tl = document.querySelector("ol.tl, ul.tl");
+    if (tl && !reduce) {
+      tl.classList.add("tl-live");
+      var lis = [].slice.call(tl.children), pend = false;
+      var draw = function () {
+        pend = false; var r = tl.getBoundingClientRect(); if (!r.height) return;
+        var mid = innerHeight * 0.6, p = Math.max(0, Math.min(1, (mid - r.top) / r.height));
+        tl.style.setProperty("--tl-p", p.toFixed(4));
+        lis.forEach(function (li) { li.classList.toggle("tl-on", li.getBoundingClientRect().top + 14 < mid); });
+      };
+      addEventListener("scroll", function () { if (!pend) { pend = true; raf(draw); } }, { passive: true });
+      addEventListener("resize", draw); addEventListener("hashchange", function () { setTimeout(draw, 60); });
+      draw();
+    }
+  } catch (e) { console.warn("ANAP tl:", e && e.message); }
+
+  /* Cartões: luz que segue o mouse e leve inclinação (só com mouse) */
+  try {
+    if (!reduce && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      [].forEach.call(document.querySelectorAll(".ev26-card, .atl2-card, a.pj, .pjx-stage, .ed-card, .ia-card, .pub-card, .book-card"), function (c) {
+        c.classList.add("fx-card");
+        c.addEventListener("pointermove", function (e) {
+          var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+          c.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+          c.style.setProperty("--ry", ((x - .5) * 5).toFixed(2) + "deg"); c.style.setProperty("--rx", ((.5 - y) * 4).toFixed(2) + "deg");
+          c.classList.add("fx-on");
+        });
+        c.addEventListener("pointerleave", function () { c.classList.remove("fx-on"); c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); });
+      });
+    }
+  } catch (e) {}
+})();
