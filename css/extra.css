@@ -427,3 +427,12 @@ header.site .brand.la-on .bn{animation:la-nome .7s cubic-bezier(.2,.8,.2,1) 1.2s
 .qz .btn.sun:hover,.pg .btn.sun:hover{background:#ffc93d}
 .qz .btn.outline-light,.pg .btn.outline-light{background:transparent;color:#fff;border:1px solid rgb(255 255 255/.5)}
 .qz .btn.outline-light:hover,.pg .btn.outline-light:hover{background:rgb(255 255 255/.1)}
+/* Projetos (desktop): foto em cima, texto embaixo em faixa própria, nunca sobre a imagem */
+@media (min-width:761px){
+  .pjx-stage{display:flex;flex-direction:column;min-height:0;background:#0c3527}
+  .pjx-stage::before{content:"";display:block;width:100%;aspect-ratio:16/9;flex:0 0 auto}
+  .pjx-stage img{inset:0 0 auto 0;height:auto;aspect-ratio:16/9}
+  .pjx-stage::after{display:none}
+  .pjx-cap{align-self:stretch;max-width:none;padding:1.3rem clamp(1.25rem,2.5vw,2rem) 1.6rem;background:#0c3527;flex:1 1 auto;align-content:start;min-height:14.5rem}
+  .pjx-cap p{max-width:44rem}
+}
