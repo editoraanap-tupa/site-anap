@@ -21,6 +21,10 @@
         };
       });
       if (items.length > 1) {
+        var icoKey = function (it) {
+          var h = (it.href || "") + " " + it.title;
+          return /editoraanap/.test(h) ? "editora" : /estante/.test(h) ? "estante" : /publicacoes|Peri[oó]dicos/.test(h) ? "periodicos" : /educaanap/.test(h) ? "educa" : /edan/.test(h) ? "edan" : /evento/i.test(h) ? "eventos" : /instituto/.test(h) ? "instituto" : "";
+        };
         var wrap = document.createElement("div"); wrap.className = "pjx";
         var list = document.createElement("div"); list.className = "pjx-list"; list.setAttribute("role", "tablist"); list.setAttribute("aria-label", "Projetos da ANAP");
         var stage = document.createElement("a"); stage.className = "pjx-stage"; stage.id = "pjx-stage";
@@ -29,6 +33,12 @@
         var tabs = items.map(function (it, i) {
           var b = document.createElement("button"); b.type = "button"; b.className = "pjx-tab"; b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "pjx-stage");
           b.innerHTML = "<small></small><b></b><span class=\"pjx-bar\"></span>";
+          var ik = icoKey(it);
+          if (ik && window.ANAP_ICONES && ANAP_ICONES[ik]) {
+            var ic = document.createElement("span"); ic.className = "pjx-ico"; ic.innerHTML = ANAP_ICONES[ik]; b.prepend(ic); b.classList.add("has-ico");
+            b.addEventListener("mouseenter", function () { ic.classList.add("ico-play"); });
+            b.addEventListener("mouseleave", function () { if (b.getAttribute("aria-selected") !== "true") ic.classList.remove("ico-play"); });
+          }
           b.querySelector("small").textContent = it.tag; b.querySelector("b").textContent = it.title;
           b.addEventListener("click", function () { show(i, true); });
           b.addEventListener("mouseenter", function () { if (window.matchMedia("(hover:hover)").matches) show(i, true); });
@@ -40,6 +50,7 @@
         function show(i, user) {
           if (i === cur) return; cur = i; var it = items[i];
           tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i ? "true" : "false"); t.tabIndex = k === i ? 0 : -1; });
+          tabs.forEach(function (t, k) { var ic = t.querySelector(".pjx-ico"); if (ic) ic.classList.toggle("ico-play", k === i); });
           imgs.forEach(function (im, k) { im.classList.toggle("on", k === i); if (k === i) im.loading = "eager"; });
           stage.href = it.href; if (it.ext) { stage.target = "_blank"; stage.rel = "noopener"; } else { stage.removeAttribute("target"); stage.removeAttribute("rel"); }
           cap.innerHTML = "<small>" + esc(it.tag) + "</small><h3>" + esc(it.title) + "</h3><p>" + esc(it.text) + "</p><span class=\"pjx-go\">" + esc(it.cta.replace(/\s*→\s*$/, "")) + " →</span>";

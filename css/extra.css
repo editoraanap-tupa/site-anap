@@ -366,3 +366,10 @@ header.site .brand.la-on .bn{animation:la-nome .7s cubic-bezier(.2,.8,.2,1) 1.2s
   .fx-card.fx-on::after{opacity:1}
 }
 @media (prefers-reduced-motion:reduce){.fx-card{transform:none!important}.ev26-anim{display:none}}
+
+/* Ícones animados nas abas de projetos (home) */
+.pjx-tab.has-ico{grid-template-columns:44px minmax(0,1fr);column-gap:.85rem;align-items:center}
+.pjx-tab.has-ico .pjx-ico{grid-row:1 / span 2;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#eef3ef;color:#17603f;transition:background .2s,transform .3s cubic-bezier(.2,0,0,1)}
+.pjx-tab.has-ico .pjx-ico svg{width:34px;height:34px;overflow:visible}
+.pjx-tab.has-ico small,.pjx-tab.has-ico b{grid-column:2}
+.pjx-tab.has-ico:hover .pjx-ico,.pjx-tab.has-ico[aria-selected=true] .pjx-ico{background:#fff4d6;transform:scale(1.06)}
