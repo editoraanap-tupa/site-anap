@@ -448,3 +448,21 @@
     }
   } catch (e) { console.warn("ANAP surpresa:", e && e.message); }
 })();
+/* Atualização automática: se o site publicou versão nova (versao.txt) e esta página veio do cache, recarrega uma vez pelo endereço novo */
+(function () {
+  try {
+    var s = document.querySelector('script[src*="js/extra.js?v="]'); if (!s || !window.fetch) return;
+    var mine = (s.getAttribute("src").match(/v=(\d+)/) || [])[1]; if (!mine) return;
+    var base = s.src.replace(/js\/extra\.js.*$/, "");
+    fetch(base + "versao.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+      var v = (t || "").trim(); if (!/^\d+$/.test(v)) return;
+      var u = new URL(location.href);
+      if (Number(v) > Number(mine)) {
+        var k = "anapVer" + v; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1");
+        u.searchParams.set("atualizado", v); location.replace(u.toString());
+      } else if (u.searchParams.has("atualizado")) {
+        u.searchParams.delete("atualizado"); history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+      }
+    }).catch(function () {});
+  } catch (e) {}
+})();
